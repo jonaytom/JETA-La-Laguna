@@ -3,6 +3,13 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.53 — 2026-11-25 — Alpha 1.4.53: la Plaza de la Milagrosa y los soportales de la Trinidad
+
+- **Plaza de la Milagrosa** (Jonay, con fotos y medidas: «la plaza en sí mide 12 m de ancho, está elevada unos 4 o 5 escalones… con su parking debajo; la entrada y salida del parking tiene 3,10 de ancho; mide 150 m de largo… en medio tiene a la Virgen»): plataforma de 12 m con los extremos redondeados, muro ocre, barandilla de forja entre pilares de piedra con remates blancos, escaleras en los extremos y en el centro de cada lado, suelo de losas grises, árboles en jardinera, bancos contra el muro mirando al centro, farolas de tres brazos a pares, parterre ovalado y la Virgen en su columna con el seto redondo; debajo, el parking «La Milagrosa» con sus rampas de 3,1 m. Como la avenida baja ~7 m a lo largo de la plaza, la plataforma sigue esa pendiente, siempre 4 escalones por encima; y nunca pisa una calzada: se acorta por los extremos y se estrecha donde las calzadas se acercan (en el juego, 109 m). (La Virgen se hará en Blender.)
+- **Soportales de la Trinidad continuos** (Jonay: «el hueco bajo los edificios no tiene muros dividiéndolo, es como un túnel continuo»): desde que entraron las casas del Catastro muchas fachadas medían menos de 6 m y se quedaban sin soportal, cortando el corredor; ahora toda fachada de 2,5 m o más lo lleva, y el soportal tiene 5,1 m de fondo en vez de 5,6 (Jonay: «le quitamos 50 cm de profundidad») para que entren las casas con menos fondo.
+- **Bordillos de verdad** (Jonay: «es bastante exigente a veces con los bordillos… los escalones como mucho son de 33 cm, y los de acera en torno a 25»): las isletas y las islas de las glorietas bajan de 32–35 cm a 18–20 cm, y el personaje sube sin saltar escalones de hasta 35 cm. **Y salta un 20 % más** (de 0,88 a 1,05 m).
+- **Camino San Bartolomé de Geneto, de doble sentido en todo su recorrido** (Jonay: «toda la vía es de doble sentido»).
+
 ## 1.4.52 — 2026-11-25 — Alpha 1.4.52: calles con aparcamiento y tráfico que frena
 
 - **Calles algo más anchas donde sobra sitio** (Jonay: «las estás haciendo más estrechas de lo necesario; si sobra espacio puedes darle un poco más, siempre dentro de las normas… tiene aparcamientos a la derecha»): una calle con sitio hasta las fachadas crece hasta su norma más una banda de aparcamiento (2,2 m).

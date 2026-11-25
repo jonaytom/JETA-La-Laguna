@@ -2060,7 +2060,7 @@ function roundaboutIsland(cx, cz, R, w) {
   const G = acc(cx, cz, 'grass'),
     T = acc(cx, cz, 'trim');
   const N = 28,
-    y0 = heightAt(cx, cz) + 0.35;
+    y0 = heightAt(cx, cz) + 0.2; // (v1.4.53: kerbs of 20 cm, as the real ones)
   const kc = [0.85, 0.84, 0.8];
   for (let i = 0; i < N; i++) {
     const a0 = (i / N) * Math.PI * 2,
@@ -2073,7 +2073,7 @@ function roundaboutIsland(cx, cz, R, w) {
       P = (a, r) => {
         const x = cx + Math.cos(a) * r,
           z = cz + Math.sin(a) * r;
-        return [x, heightAt(x, z) + 0.35, z];
+        return [x, heightAt(x, z) + 0.2, z];
       };
     for (let k = 0; k < RG; k++) {
       const r0 = (Ri * k) / RG,

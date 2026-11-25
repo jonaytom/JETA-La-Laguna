@@ -326,7 +326,7 @@ function updatePlayer(dt) {
   // collisions: static
   const pUnder = PLAYER.low && underground(PLAYER.x, PLAYER.z, PLAYER.y);
   if (!pUnder) {
-    COL.qy = PLAYER.y + 0.4;
+    COL.qy = PLAYER.y + 0.35; // (v1.4.53, Jonay: «los escalones como mucho son de 33 cm, y los de acera en torno a 25»: steps up to 35 cm; the kerbs, 18 cm + 10 cm of collision margin)
     /* v1.1.4: on foot you step over kerbs and low islands (their top is 0.2 m over the road) */ const r = COL.resolve(nx, nz, 0.33);
     COL.qy = null;
     nx = r.x;
@@ -432,7 +432,7 @@ function updatePlayer(dt) {
 /** (v1.1.7, code quality) part of updatePlayer: ground surface + acoustic space (used by footsteps and landing) */
 function updatePlayerPart2(gp, dt, gy) {
   if ((pressed('Space') || (gp && gp.down(PAD_BUTTON.A)) || INPUT.touch.jump) && PLAYER.onGround) {
-    PLAYER.vy = 5.3;
+    PLAYER.vy = 5.8; // (v1.4.53, Jonay: «me gustaría que salte un 20 % más al menos»: 0.88 → 1.05 m)
     PLAYER.onGround = false;
     INPUT.touch.jump = false;
     AUDIO.jump();

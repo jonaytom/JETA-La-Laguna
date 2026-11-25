@@ -1,37 +1,35 @@
-# Pruebas 1.4.52 — 2026-11-25 17:36 — 18/19 OK
+# Pruebas 1.4.53 — 2026-11-25 18:36 — 16/17 OK
 
-Listas: cambios, version. En el PC de Jonay (`scripts\PRUEBAS*.bat`), 548 s en total.
+Listas: cambios, version. En el PC de Jonay (`scripts\PRUEBAS*.bat`), 1001 s en total.
 
 | # | Prueba | Resultado | Tiempo |
 |---|---|---|---|
 | 1 | `prueba_arranque.py` | **OK** | 1 s |
 | 2 | `prueba_bordes.py` | **OK** | 0 s |
-| 3 | `prueba_conduccion_tuneles_puentes.py` | **FALLA** (repetida aparte) | 409 s |
+| 3 | `prueba_conduccion_tuneles_puentes.py` | **FALLA** (repetida aparte) | 454 s |
 | 4 | `prueba_parking_cristo.py` | **OK** | 2 s |
 | 5 | `prueba_pendientes_faciles.py` | **OK** | 1 s |
-| 6 | `prueba_grandes.py` | **OK** | 2 s |
-| 7 | `prueba_078.py` | **OK** | 2 s |
+| 6 | `prueba_grandes.py` | **OK** | 3 s |
+| 7 | `prueba_078.py` | **OK** | 3 s |
 | 8 | `prueba_trinidad.py` | **OK** | 1 s |
-| 9 | `prueba_recorte.py` | **OK** | 0 s |
-| 10 | `prueba_coche_y_boca.py` | **OK** | 0 s |
-| 11 | `prueba_freno_mano.py` | **OK** | 0 s |
-| 12 | `prueba_peralte.py` | **OK** | 0 s |
-| 13 | `prueba_muerte_coche.py` | **OK** | 7 s |
-| 14 | `prueba_mapa_reventon_1439_gpu.py` | **OK** | 0 s |
-| 15 | `prueba_modelos_1438_gpu.py` | **OK** | 0 s |
-| 16 | `prueba_luces_pasos_1437_gpu.py` | **OK** | 0 s |
-| 17 | `audit_obstaculos.py` | **OK** | 0 s |
-| 18 | `prueba_reacciones_agua_gpu.py` | **OK** | 0 s |
-| 19 | `prueba_diario_gps_gpu.py` | **OK** | 0 s |
+| 9 | `prueba_076.py` | **OK** (repetida aparte) | 373 s |
+| 10 | `prueba_pasos.py` | **OK** | 2 s |
+| 11 | `herramientas/foto_jugador.py` | **OK** | 0 s |
+| 12 | `prueba_mapa_reventon_1439_gpu.py` | **OK** | 0 s |
+| 13 | `prueba_modelos_1438_gpu.py` | **OK** | 0 s |
+| 14 | `prueba_luces_pasos_1437_gpu.py` | **OK** | 0 s |
+| 15 | `audit_obstaculos.py` | **OK** | 0 s |
+| 16 | `prueba_reacciones_agua_gpu.py` | **OK** | 0 s |
+| 17 | `prueba_diario_gps_gpu.py` | **OK** | 0 s |
 
 ## Detalle
 
-**Archivos cambiados desde la última tanda de pruebas** (eligen las pruebas): `data/carriles.json`, `scripts/publicar.log`, `src/04_world.js`, `src/04b_recorte.js`, `src/05_scenery.js`, `src/05p_casas.js`, `src/05q_inicio.js`, `src/05x_pasajes.js`, `src/05y_muros.js`, `src/07_vehicles.js`
+**Archivos cambiados desde la última tanda de pruebas** (eligen las pruebas): `data/carriles.json`, `src/04_world.js`, `src/04f_cebreados.js`, `src/05_scenery.js`, `src/05m_parking.js`, `src/05mm_milagrosa.js`, `src/05p_casas.js`, `src/05q_inicio.js`, `src/05u_trinidad.js`, `src/05x_pasajes.js`, `src/08_player.js`
 
 ### 1. prueba_arranque.py — OK
 
 ```
-30 pasos (ms): {'mediana': 43, 'peor': 119, 'estado': 'play'}
+30 pasos (ms): {'mediana': 56, 'peor': 135, 'estado': 'play'}
 errores JS []
 ARRANQUE OK
 ```
@@ -53,12 +51,14 @@ ARRANQUE OK
 En la carga compartida falló por:
 CONDUCCION FALLA
 --- repetida aparte:
-shot ms 11.5
-{"frame":1384,"calls":977,"triangles":10851291,"points":0,"lines":0} calls:977
+shot ms 54.8999999910593
+{"frame":1384,"calls":979,"triangles":10995632,"points":0,"lines":0} calls:979
 roads 133
-FAIL {'off': 6.7, 'dy': 6.6, 'col': True, 'low': False, 'ri': 307, 't': 9, 'name': '', 'L': 50, 'done': False, 'left': 44, 'time': 5.7, 'x': -1224, 'z': -7, 'y': 18}
+FAIL {'off': 6.8, 'dy': 6.6, 'col': True, 'low': False, 'ri': 307, 't': 9, 'name': '', 'L': 50, 'done': False, 'left': 45, 'time': 5.7, 'x': -1224, 'z': -7, 'y': 17.9}
 snap df_307
-failed 1 of 133 · conocidos 0
+FAIL {'off': 0, 'dy': 0.2, 'col': False, 'low': False, 'ri': 4757, 't': 0, 'name': 'Autopista del Norte', 'L': 1499, 'done': False, 'left': 466, 'time': 202.4, 'x': -4277, 'z': -387, 'y': 60.3}
+snap df_4757
+failed 2 of 133 · conocidos 0
 CONDUCCION FALLA
 ```
 
@@ -81,7 +81,7 @@ telepisa_gran_tienda False
 telepisa [-213, 440]
 telepisa_edificio {'alto': 21, 'cx': -209, 'cz': 450}
 edificios [[73, 234, 0], [-909, -408, 0]]
-recortados 6374
+recortados 6377
 foto faciles_cruce_brasil
 foto faciles_rotonda_alto
 foto faciles_telepisa
@@ -95,7 +95,7 @@ FACILES OK
 
 ```
 obispado {'vanos': 2, 'largo': 18, 'puerta': [-41, -237]}
-tranvia {'prof_600': 6.4, 'prof_400': 0, 'cubierta': 1, 'cortes': 1136, 'p520': [-282, 606], 'punto': [-307, 682], 'bajo_suelo': 6.3}
+tranvia {'prof_600': 6.4, 'prof_400': 0, 'cubierta': 1, 'cortes': 1138, 'p520': [-282, 606], 'punto': [-307, 682], 'bajo_suelo': 6.3}
 tf13 {'anillo': 8, 'tuneles': 2, 'accesos': 17, 'anillo_prof': 6, 'tunel_prof': 7.4}
 aeropuerto {'rotonda': True, 'depositos': [-2340, 20], 'naves': ['SEURRO PAQUETERÍA', 'GUANCHAVÍA · HANGAR', 'ITV LOS RODEOS'], 'carteles_p': 1, 'valla_tramos': 651}
 callejero [['Calle Bencomo', True], ['Calle Juan de Vera', True], ['Calle Rodriguez Moure', True], ['Calle Ascanio y Nieves', True]]
@@ -149,8 +149,8 @@ widths [6]
 invaden []
 aparcamientos [{'name': 'Parking Trinidad', 'x': -113, 'z': 106, 'yF': -13.5}, {'name': 'Parking Trinidad', 'x': -133, 'z': 163, 'yF': -14.2}, {'name': 'Parking Trinidad', 'x': -153, 'z': 221, 'yF': -14.2}, {'name': 'Parking Trinidad', 'x': -173, 'z': 278, 'yF': -14.2}, {'name': 'Parking Trinidad', 'x': -193, 'z': 336, 'yF': -13.9}, {'name': 'Parking Trinidad', 'x': -213, 'z': 394, 'yF': -13.7}, {'name': 'Parking Trinidad', 'x': -233, 'z': 451, 'yF': -13.2}]
 nuevas 9
-coche {'aparcamiento': 'Parking Trinidad', 'rampa': [-85, 28], 'profundidad': 8.2, 'en_sala': True, 'fin': [-105, 82], 'golpes': [[-105, 82, 6, 'at Car.physics (http://localhost:8765/test.html?q=alta:33395']]}
-coche {'aparcamiento': 'Parking Trinidad', 'rampa': [-244, 524], 'profundidad': 7.3, 'en_sala': True, 'fin': [-229, 476], 'golpes': [[-230, 478, 6, 'at Car.physics (http://localhost:8765/test.html?q=alta:33395']]}
+coche {'aparcamiento': 'Parking Trinidad', 'rampa': [-85, 28], 'profundidad': 8.2, 'en_sala': True, 'fin': [-105, 82], 'golpes': [[-105, 82, 6, 'at Car.physics (http://localhost:8765/test.html?q=alta:33765']]}
+coche {'aparcamiento': 'Parking Trinidad', 'rampa': [-244, 524], 'profundidad': 7.3, 'en_sala': True, 'fin': [-229, 476], 'golpes': [[-230, 478, 6, 'at Car.physics (http://localhost:8765/test.html?q=alta:33765']]}
 foto trinidad_rampa_1
 foto trinidad_rampa_1_alto
 foto trinidad_rampa_7
@@ -161,90 +161,76 @@ errores JS []
 TRINIDAD OK
 ```
 
-### 9. prueba_recorte.py — OK
+### 9. prueba_076.py — OK (repetida aparte)
 
 ```
-recortados 6374 de 18053 · siguen metidos ≥ 1 m: 37
-   [734, 1182, 4.3, '']
-   [-3538, -191, 3.4, '']
-   [-1897, 1371, 2.9, '']
-   [545, 1179, 2.6, 'Edificio Beneharo']
-   [-274, 1168, 2.6, '']
-   [-107, 2791, 2.6, '']
-   [2320, 3175, 2.4, '']
-   [-2476, 37, 2.4, '']
-   [1727, 3786, 2.3, 'Mercadona']
-   [-642, 952, 2.3, '']
-   [-187, 709, 2.3, '']
-   [1424, 3934, 2.2, '']
-   [-1799, -757, 2.1, '']
-   [-237, 1739, 2, '']
-   [-3062, 14, 1.9, '']
-   [-868, 252, 1.8, '']
-   [-247, 1166, 1.8, '']
-   [1202, 2581, 1.7, '']
-   [-1013, 5, 1.6, '']
-   [894, 2805, 1.6, '']
-   [370, -67, 1.5, '']
-   [-802, 325, 1.5, '']
-   [-845, 73, 1.4, '']
-   [1871, 1315, 1.4, 'Residencial La Piterita I']
-   [3190, 2057, 1.3, '']
-foto recorte_barcelona
-foto recorte_menceyes
-foto recorte_herradores
-foto recorte_nava_grimon
-foto recorte_valle_tabares
+En la carga compartida falló por:
+V076 FALLA
+--- repetida aparte:
+shot ms 9.299999997019768
+{"frame":1384,"calls":971,"triangles":11481966,"points":0,"lines":0} calls:971
+rifle {'diag': {'h': 0, 'yaw': 0, 'jugador': [-758, -364], 'fuego': [-758, -356.5], 'gota_v': [0, -1.9, 12.7], 'charcos': [[0.4, 6.9]], 'apuntando': False, 'mano': [-0.08, 8.15, 0.23]}, 'gotas': 43, 'charcos': 3, 'fuego_apagado': True, 'agua': [100, 92], 'hud': 'RIFLE DE AGUA 94%\nTAB / 1: puños'}
+foto v076_rifle
+armas {'ciclo': ['pistola', 'rifle', 'puños', 'pistola'], 'fuentes': 39, 'lleno': 100, 'jugueterias': ['Juguetes Sabelotodo', 'Juguetes Baobabito', 'Juguetería Lífer', 'Juguetes Somos'], 'cerrada': '', 'abierta': '<kbd>E</kbd> Entrar: Juguetes Sabelotodo (juguetería)'}
+mojado {'persigue': True, 'pelea': True, 'mision': False}
+maleantes {'habla': True, 'linea': 'Sastrón (por el móvil): Chopa, ahora que sabes repartir, te cuento un ', 'visto': True}
+misión del rifle en la historia 18
+blanco 1 {'act': 'El rifle de agua', 'jug': True, 'goal': [-617.4644660940672, -304.4644660940673, 2.2]}
+blanco 2 {'paso': 6, 'diana': True}
+foto v076_boca_papa
+blanco fin {'act': None, 'rifleTut': True}
+misiones {'secreta': ['Tostón, de la Secreta', 'Contenedores en llamas', 'El partido amañado', 'Triple en la cancha', 'Al pirómano, agua', 'Operación Gofio Blanco'], 'carreras': ['Duelo nocturno en Los Rodeos', 'Contrarreloj por el casco', 'Gran Premio de La Laguna'], 'obispo': ['Un partido por la Catedral', 'Un partido por La Concepción', 'El torneo de la parroquia', 'El clásico de las cofradías', 'Fuego en la ermita', 'La carrera de los sacristanes', 'Curas contra concejales', 'El ladrón del cepillo'], 'tostón': [1310, 1585]}
+foto v076_secreta
+  empieza ['secreta', 0, 'Tostón, de la Secreta', 'sin círculo', '{"activa":null,"estado":"siguiente,pendiente,pendiente,pendiente,pendiente,pendiente","bloqueada":false,"colores":["#b388ff","#ff5fa2","#00e5ff"],"estadoJuego":"play"}']
+  empieza ['secreta', 1, 'Contenedores en llamas', 'sin círculo', '{"activa":null,"estado":"hecha,siguiente,pendiente,pendiente,pendiente,pendiente","bloqueada":false,"colores":["#b388ff","#ff5fa2","#00e5ff"],"estadoJuego":"play"}']
+  empieza ['secreta', 2, 'El partido amañado', 'sin círculo', '{"activa":null,"estado":"hecha,hecha,siguiente,pendiente,pendiente,pendiente","bloqueada":false,"colores":["#b388ff","#ff5fa2","#00e5ff"],"estadoJuego":"play"}']
+  empieza ['secreta', 3, 'Triple en la cancha', 'sin círculo', '{"activa":null,"estado":"hecha,hecha,hecha,siguiente,pendiente,pendiente","bloqueada":false,"colores":["#b388ff","#ff5fa2","#00e5ff"],"estadoJuego":"play"}']
+  empieza ['secreta', 4, 'Al pirómano, agua', 'sin círculo', '{"activa":null,"estado":"hecha,hecha,hecha,hecha,siguiente,pendiente","bloqueada":false,"colores":["#b388ff","#ff5fa2","#00e5ff"],"estadoJuego":"play"}']
+  empieza ['secreta', 5, 'Operación Gofio Blanco', 'sin círculo', '{"activa":null,"estado":"hecha,hecha,hecha,hecha,hecha,siguiente","bloqueada":false,"colores":["#b388ff","#ff5fa2","#00e5ff"],"estadoJuego":"play"}']
+  empieza ['carreras', 0, 'Duelo nocturno en Los Rodeos', 'Duelo nocturno en Los Rodeos', True]
+  empieza ['carreras', 1, 'Contrarreloj por el casco', 'Contrarreloj por el casco', True]
+  empieza ['carreras', 2, 'Gran Premio de La Laguna', 'Gran Premio de La Laguna', True]
+  empieza ['obispo', 4, 'Fuego en la ermita', 'Fuego en la ermita', True]
+  empieza ['obispo', 5, 'La carrera de los sacristanes', 'La carrera de los sacristanes', True]
+  empieza ['obispo', 6, 'Curas contra concejales', 'Curas contra concejales', True]
+  empieza ['obispo', 7, 'El ladrón del cepillo', 'El ladrón del cepillo', True]
+parkings [{'trinidad_tramos': 7, 'largo': 439, 'fondo': ['-14.2', '-13.2']}, {'sala': 'Parking del Cristo', 'frena': 1, 'de': 12}, {'sala': 'Parking Trinidad', 'frena': 1, 'de': 12}, {'sala': 'Parking Trinidad', 'frena': 1, 'de': 12}]
+foto v076_cristo_escalera_abajo
+foto v076_trinidad_parking
+Ríos Tejera [-1513, -587]
+foto v076_rios_tejera
+foto v076_trinchera_campus
+foto v076_rampa_cristo
 errores JS []
-RECORTE OK
+V076 OK
 ```
 
-### 10. prueba_coche_y_boca.py — OK
+### 10. prueba_pasos.py — OK
 
 ```
-{"modelo":"JTM H4","t0a100":null,"punta":"1","maxV":"232","boca":["-531.4","-351.8"],"inicio":["-532.0","-353.7"],"coords":"X 1917 · Y 140 · 483 m"}
+trote clip Jog_Fwd_Loop vel 4.3 pasos 11 en 4.32 s -> 2.55 pasos/s lados [-1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1] intervalos (ms) [383, 400, 383, 400, 383, 400, 383, 400, 383, 383] desfase hasta el apoyo (ms) [-17, 0, -17, -17, -17, -17, -17, -17, -17, -17, -17]
+sprint clip Sprint_Loop vel 7.4 pasos 13 en 4.32 s -> 3.01 pasos/s lados [-1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1] intervalos (ms) [417, 367, 317, 250, 417, 367, 317, 250, 433, 350, 317, 250] desfase hasta el apoyo (ms) [83, 67, -33, 0, 83, 67, -33, 67, 83, 50, -17, 67, 83]
+andar clip Walk_Loop vel 1.6 pasos 7 en 4.32 s -> 1.62 pasos/s lados [-1, 1, -1, 1, -1, 1, -1] intervalos (ms) [550, 567, 567, 567, 550, 567] desfase hasta el apoyo (ms) [-33, -33, -33, -33, -33, -33, -33]
+muestras listas: True
+reproducción sin errores
 ```
 
-### 11. prueba_freno_mano.py — OK
+### 11. herramientas/foto_jugador.py — OK
 
 ```
-sin freno de mano {'derrape_1s': 0, 'kmh_1s': 52, 'giro_1s_grados': 87, 'derrape_final': 0, 'kmh_3s': 36, 'giro_3s_grados': 273, 'derrape_max_grados': 0}
-con freno de mano {'derrape_1s': 56, 'kmh_1s': 37, 'giro_1s_grados': 145, 'derrape_final': 90, 'kmh_3s': 7, 'giro_3s_grados': 184, 'derrape_max_grados': 90}
-toque de 0,5 s y suelta {'derrape_1s': 30, 'kmh_1s': 44, 'giro_1s_grados': 113, 'derrape_final': 0, 'kmh_3s': 58, 'giro_3s_grados': 178, 'derrape_max_grados': 30}
-OK
+de pie [["CylinderGeometry",-0.4,1.08,0.05,"lowerarm_l"],["CylinderGeometry",-0.42,1.09,0.07,"lowerarm_l"]]
+puños apuntando [["CylinderGeometry",-0.3,1.25,-0.18,"lowerarm_l"],["CylinderGeometry",-0.33,1.25,-0.17,"lowerarm_l"]]
+pistola apuntando [["CylinderGeometry",-0.29,1.27,-0.18,"lowerarm_l"],["CylinderGeometry",-0.31,1.27,-0.17,"lowerarm_l"]]
 ```
 
-### 12. prueba_peralte.py — OK
-
-```
-{'pendLat': '71%', 'ruedas_altura_eje_sobre_suelo': [-5.1, -5.09, -5.09, -5.08], 'dif': 0.02}
-{'pendLat': '67%', 'ruedas_altura_eje_sobre_suelo': [-5.1, -5.09, -5.09, -5.08], 'dif': 0.02}
-{'pendLat': '67%', 'ruedas_altura_eje_sobre_suelo': [-5.1, -5.09, -5.09, -5.08], 'dif': 0.02}
-{'pendLat': '64%', 'ruedas_altura_eje_sobre_suelo': [-5.1, -5.09, -5.09, -5.08], 'dif': 0.02}
-{'pendLat': '54%', 'ruedas_altura_eje_sobre_suelo': [-5.1, -5.09, -5.09, -5.08], 'dif': 0.02}
-{'pendLat': '51%', 'ruedas_altura_eje_sobre_suelo': [-5.1, -5.09, -5.09, -5.08], 'dif': 0.02}
-```
-
-### 13. prueba_muerte_coche.py — OK
-
-```
-t 0 {"st":"cutscene","dead":true,"car":true,"hp":-37}
-t 1 {"st":"cutscene","dead":true,"car":true,"hp":-37}
-t 2 {"st":"cutscene","dead":true,"car":true,"hp":-37}
-t 3 {"st":"play","dead":false,"car":false,"hp":100}
-t 4 {"st":"play","dead":false,"car":false,"hp":100}
-t 5 {"st":"play","dead":false,"car":false,"hp":100}
-ERR []
-```
-
-### 14. prueba_mapa_reventon_1439_gpu.py — OK
+### 12. prueba_mapa_reventon_1439_gpu.py — OK
 
 ```
 {'barrierScan': True, 'platforms': True, 'tramPaint': True, 'parkedTracks': True, 'bins': True, 'clearedRoad': [True, True, True, True, True, True, True, True, True], 'sanAntonioPaint': True, 'shedRemoved': True, 'zone': [True, True, True], 'garage': True, 'floor': True, 'drivable': True, 'rimLod': True, 'reventon': True, 'brakes': True, 'pedsMotorway': True}
 PRUEBA MAPA Y REVENTON 1.4.39 OK
 ```
 
-### 15. prueba_modelos_1438_gpu.py — OK
+### 13. prueba_modelos_1438_gpu.py — OK
 
 ```
 Modelos revisados cargados: 12
@@ -252,14 +238,14 @@ Fallos: []
 PRUEBA MODELOS 1.4.38 OK
 ```
 
-### 16. prueba_luces_pasos_1437_gpu.py — OK
+### 14. prueba_luces_pasos_1437_gpu.py — OK
 
 ```
 {'incoming': [['hard', 'walk', 0.5], ['stone', 'run', 0.6]], 'modelCount': 66, 'missing': [], 'custom': True, 'lensOnly': True, 'noon': 0, 'night': 3.6, 'idle': True, 'sameGeometry': True}
 FAROS Y PASOS OK
 ```
 
-### 17. audit_obstaculos.py — OK
+### 15. audit_obstaculos.py — OK
 
 ```
 obstacles 148
@@ -267,18 +253,18 @@ obstacles 148
 barreras en calzada 0 Counter()
 ```
 
-### 18. prueba_reacciones_agua_gpu.py — OK
+### 16. prueba_reacciones_agua_gpu.py — OK
 
 ```
 {'flee': 10, 'pursue': 10, 'lines': 5, 'fleeLines': 5, 'fight': True}
 REACCIONES AL AGUA OK
 ```
 
-### 19. prueba_diario_gps_gpu.py — OK
+### 17. prueba_diario_gps_gpu.py — OK
 
 ```
 {'available': True, 'tracks': True, 'reopened': True, 'cleared': True, 'completed': True}
 SEGUIMIENTO DEL DIARIO OK
 ```
 
-Fotos/archivos nuevos en `tests/shots/`: audit_barreras.json, audit_obstaculos.json, conduccion.json, df_307.jpg, faciles_aviones.jpg, faciles_cruce_brasil.jpg, faciles_plaza_sancristobal.jpg, faciles_rotonda_alto.jpg, faciles_telepisa.jpg, faros1437_apagados.jpg, faros1437_encendidos.jpg, grandes_aeropuerto_depositos.jpg, grandes_aeropuerto_naves.jpg, grandes_aeropuerto_terminal.jpg, grandes_callejero_bencomo.jpg, grandes_guajara.jpg, grandes_obispado.jpg, grandes_tf13_alto.jpg, grandes_tf13_suelo.jpg, grandes_tranvia_alto.jpg, grandes_tranvia_cenital.jpg, grandes_tranvia_dentro.jpg, grandes_tranvia_trinchera.jpg, recorte_barcelona.jpg, recorte_herradores.jpg, recorte_menceyes.jpg, recorte_nava_grimon.jpg, recorte_valle_tabares.jpg, trinidad_pedrozerolo.jpg, trinidad_pedrozerolo_calle.jpg, trinidad_rampa_1.jpg, trinidad_rampa_1_alto.jpg, trinidad_rampa_7.jpg, trinidad_rampa_7_alto.jpg, v0781_escalera_abajo.jpg, v0781_galeria_baja.jpg, v0781_galeria_hacia_juego.jpg, v0781_juego_cerca.jpg, v0781_patio_desde_abajo.jpg, v0781_patio_desde_rellano.jpg, v078_herradores.jpg, v078_juego.jpg, v078_patio_alto.jpg, v078_patio_escalera.jpg, v078_patio_mural.jpg, v078_patio_suelo.jpg, v078_teide_dentro.jpg, v078_teide_entrada.jpg
+Fotos/archivos nuevos en `tests/shots/`: audit_barreras.json, audit_obstaculos.json, conduccion.json, df_307.jpg, df_4757.jpg, faciles_aviones.jpg, faciles_cruce_brasil.jpg, faciles_plaza_sancristobal.jpg, faciles_rotonda_alto.jpg, faciles_telepisa.jpg, faros1437_apagados.jpg, faros1437_encendidos.jpg, grandes_aeropuerto_depositos.jpg, grandes_aeropuerto_naves.jpg, grandes_aeropuerto_terminal.jpg, grandes_callejero_bencomo.jpg, grandes_guajara.jpg, grandes_obispado.jpg, grandes_tf13_alto.jpg, grandes_tf13_suelo.jpg, grandes_tranvia_alto.jpg, grandes_tranvia_cenital.jpg, grandes_tranvia_dentro.jpg, grandes_tranvia_trinchera.jpg, jugador_pie.jpg, jugador_pistola.jpg, jugador_punos.jpg, trinidad_pedrozerolo.jpg, trinidad_pedrozerolo_calle.jpg, trinidad_rampa_1.jpg, trinidad_rampa_1_alto.jpg, trinidad_rampa_7.jpg, trinidad_rampa_7_alto.jpg, v076_boca_papa.jpg, v076_cristo_escalera_abajo.jpg, v076_rampa_cristo.jpg, v076_rifle.jpg, v076_rios_tejera.jpg, v076_secreta.jpg, v076_trinchera_campus.jpg, v076_trinidad_parking.jpg, v0781_escalera_abajo.jpg, v0781_galeria_baja.jpg, v0781_galeria_hacia_juego.jpg, v0781_juego_cerca.jpg, v0781_patio_desde_abajo.jpg, v0781_patio_desde_rellano.jpg, v078_herradores.jpg, v078_juego.jpg, v078_patio_alto.jpg, v078_patio_escalera.jpg, v078_patio_mural.jpg, v078_patio_suelo.jpg, v078_teide_dentro.jpg, v078_teide_entrada.jpg

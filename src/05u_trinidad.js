@@ -688,7 +688,7 @@ function trinidadArcades() {
 // cubículos separados, y no es así: la avenida se puede recorrer de punta a punta bajo los voladizos»): 5.6 m deep (2.8
 // before), no walls at the ends of each house, and the side walls of the houses start at the arcade's ceiling for the
 // stretch under it (buildBuildingWalls, arcadeSide), so the arcade runs through from one end of the row to the other
-const TRI_ARC = { D: 5.6, edges: 0 };
+const TRI_ARC = { D: 5.1, edges: 0 }; // (v1.4.54, Jonay: «le quitamos 50 cm de profundidad a los soportales»: 5.6 → 5.1, so the shallower houses of the row get theirs)
 /** the edges of a building footprint that face the odd pavement of the avenue (null if none) */
 function trinidadArcadeEdges(pts, cx, cz) {
   const T = trinidadGeo();
@@ -701,7 +701,10 @@ function trinidadArcadeEdges(pts, cx, cz) {
     const p = pts[i],
       q = pts[(i + 1) % n],
       L = Math.hypot(q[0] - p[0], q[1] - p[1]);
-    if (L < 6) continue;
+    // (v1.4.53, Jonay: «el hueco bajo los edificios no tiene muros dividiéndolo, es como un túnel continuo»: since the
+    // Catastro's houses came in (1.4.48) many facades are 3–6 m wide and were left without arcade, closing the corridor:
+    // every facade of 2.5 m or more, and depth for the arcade and 0.8 m behind it)
+    if (L < 2.5) continue;
     const mx = (p[0] + q[0]) / 2,
       mz = (p[1] + q[1]) / 2,
       r = c.proj(mx, mz);
@@ -718,7 +721,7 @@ function trinidadArcadeEdges(pts, cx, cz) {
     // v1.4.48: only where the building is deep enough for the 5.6 m arcade and 2 m of shop behind it
     let deep = 0;
     for (const v of pts) deep = Math.max(deep, -(ox * (v[0] - p[0]) + oz * (v[1] - p[1])));
-    if (deep < TRI_ARC.D + 2) {
+    if (deep < TRI_ARC.D + 0.8) {
       TRI_ARC.shallow = (TRI_ARC.shallow || 0) + 1;
       continue;
     }

@@ -391,7 +391,8 @@ function rbOffset(rb, off) {
   return out;
 }
 /** a raised island with a kerb over the polygon Q ([[x, z], …], closed), its top of grass (or paving), with collision */
-function raisedIsland(Q, top = 'grass', h = 0.32) {
+function raisedIsland(Q, top = 'grass', h = 0.18) {
+  // (v1.4.53, Jonay: «los de acera en torno a 25 cm»: 32 → 18 cm)
   if (Q.length < 3) return;
   const cx = Q.reduce((a, p) => a + p[0], 0) / Q.length,
     cz = Q.reduce((a, p) => a + p[1], 0) / Q.length,
@@ -429,7 +430,7 @@ function raisedIsland(Q, top = 'grass', h = 0.32) {
       0,
       -nz
     ]);
-    COL.addSeg(p[0], p[1], q[0], q[1], g0 - 1, g0 + h + 0.2);
+    COL.addSeg(p[0], p[1], q[0], q[1], g0 - 1, g0 + h + 0.1);
   }
 }
 /** the centre island of an oval roundabout (the circle one is roundaboutIsland, 04_world.js) */
@@ -453,7 +454,7 @@ function roundaboutIslandLoop(rb) {
   const bad = (Q) => Q.some((p) => onGround(p[0], p[1]));
   for (let k = 0; k < 12 && bad(Q); k++) Q = rbOffset(rb, (off -= 0.5));
   if (bad(Q)) return; // (something runs across the middle: no island)
-  raisedIsland(Q, 'grass', 0.35);
+  raisedIsland(Q, 'grass', 0.18);
   const [cx, cz] = rb.lc;
   TREES.push([cx, cz, 1, 1.1, 1]);
   for (let k = 0; k < Q.length; k += Math.max(1, Math.floor(Q.length / 6))) TREES.push([(Q[k][0] * 2 + cx) / 3, (Q[k][1] * 2 + cz) / 3, 1, 0.9, 1]);

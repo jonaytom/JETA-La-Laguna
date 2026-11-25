@@ -77,6 +77,11 @@ function relinkLanes() {
     if (r.ln) DATA.LN[ri] = r.ln;
   });
 }
+// v1.4.53: streets Jonay says are two-way all along, where the map has one-way pieces (Camino San Bartolomé de Geneto:
+// «toda la vía es de doble sentido, no tiene delimitados los sentidos»): the ways and the traffic's edges
+const ROAD_TWOWAY = new Set(['Camino San Bartolomé de Geneto']);
+for (const r of DATA.R) if (r[1] >= 0 && ROAD_TWOWAY.has(DATA.S[r[1]]) && !(r[3] & 32)) r[3] &= ~1;
+for (const e of DATA.G.e) if (e[5] >= 0 && ROAD_TWOWAY.has(DATA.S[e[5]])) e[3] = 0;
 // v1.4.51: lanes Jonay gave (each carriageway): over the OSM's
 const ROAD_LANES = {
   'Avenida de las Palmeras': [1, -1, 1] // («es de un carril por sentido y justamente hay palmeras en medio en una plaza; tiene aparcamientos a la derecha de cada carril»)
