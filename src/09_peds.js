@@ -18,6 +18,10 @@ function pedLeg(x, z, tx, tz) {
     const a = lerp(x, tx, i / steps),
       b = lerp(z, tz, i / steps);
     if (pedOnRoad(a, b, pedestrianFastRoad)) return -1;
+    // An open motorway cutting is a hole at terrain level unless a street or deck spans it.
+    const y = heightAt(a, b);
+    if (roadAtBarrier(a, b, y - 12, y - 1.15, 0.5, pedestrianFastRoad) &&
+        inCut(a, b, 0) && !onSurfaceRoad(a, b) && deckAt(a, b, y + 1.25) < y - 0.4) return -1;
     if (pedOnRoad(a, b)) {
       stretch += step;
       longest = Math.max(longest, stretch);

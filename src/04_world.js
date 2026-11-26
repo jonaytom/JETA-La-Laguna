@@ -120,6 +120,7 @@ const MAT = {};
   fm.onBeforeCompile = (sh) => {
     sh.uniforms.maskMap = { value: TEX.facadeMask };
     sh.uniforms.uNight = U.uNight;
+    sh.uniforms.uWinLit = U.uWinLit;
     sh.uniforms.plOn = PLASTER.on;
     sh.uniforms.plDet = { value: PLASTER.det };
     sh.uniforms.plN1 = { value: PLASTER.n1 };
@@ -136,7 +137,7 @@ const MAT = {};
     sh.fragmentShader = sh.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform sampler2D maskMap; uniform float uNight; uniform float plOn; uniform sampler2D plDet, plN1, plN2; uniform vec2 uSty[16]; varying vec3 vCol; varying vec2 vEx; varying vec2 vF;\nfloat hsh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'
+        '#include <common>\nuniform sampler2D maskMap; uniform float uNight; uniform float uWinLit; uniform float plOn; uniform sampler2D plDet, plN1, plN2; uniform vec2 uSty[16]; varying vec3 vCol; varying vec2 vEx; varying vec2 vF;\nfloat hsh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'
       )
       .replace(
         '#include <map_fragment>',
@@ -154,7 +155,7 @@ const MAT = {};
         float pk = hsh(vec2(vEx.y * 7.3, 2.1)); vec3 pw = pk < 0.45 ? vec3(1.0, 0.0, 0.0) : (pk < 0.86 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0));
         float pd = dot(texture(plDet, puv).rgb, pw);
         float pa = mk.r * plOn; diffuseColor.rgb *= mix(1.0, 1.0 + (pd - 0.5) * 1.3, pa);
-        float lit = step(0.55, hsh(floor(vF) + vec2(vEx.y * 13.1, vEx.y)));`
+        float lit = step(1.0 - uWinLit, hsh(floor(vF) + vec2(vEx.y * 13.1, vEx.y)));`
       )
       .replace(
         '#include <normal_fragment_maps>',
@@ -1073,7 +1074,7 @@ function surfAt(x, z) {
   const v = SURF.get(Math.floor(x / 3) * 100003 + Math.floor(z / 3));
   return v === undefined ? -1e9 : v;
 }
-function ribbon(pts, w, mk, yoff, tileLen, uSpan = 1, hf = null, blend = false) {
+function ribbon(pts, w, mk, yoff, tileLen, uSpan = 1, hf = null, blend = false, shoulder = 0) {
   /* blend: a sunk road near grade follows the ground across its width (flat on a cross slope it floated ~1 m over the road beside it) */
   // pts: flat [x,z,...]; subdivide to max 5m
   const P = [];
@@ -1160,8 +1161,15 @@ function ribbon(pts, w, mk, yoff, tileLen, uSpan = 1, hf = null, blend = false) 
   }
   const A = acc(P[0][0], P[0][1], mk);
   const cs = CSURF_MK.has(mk) || isLines(mk);
+  const edge = shoulder > 0 ? acc(P[0][0], P[0][1], 'asphalt') : null;
+  const outer = (a, b) => [a[0] + ((a[0] - b[0]) * shoulder) / w, a[1], a[2] + ((a[2] - b[2]) * shoulder) / w];
   for (let i = 0; i < P.length - 1; i++) {
     A.quad(L[i], R[i], R[i + 1], L[i + 1], [0, V[i]], [uSpan, V[i]], [uSpan, V[i + 1]], [0, V[i + 1]], null, undefined, [0, 1, 0]);
+    if (edge) {
+      const j = i + 1;
+      edge.quad(outer(L[i], R[i]), L[i], L[j], outer(L[j], R[j]), [0, V[i]], [1, V[i]], [1, V[j]], [0, V[j]], null, undefined, [0, 1, 0]);
+      edge.quad(R[i], outer(R[i], L[i]), outer(R[j], L[j]), R[j], [0, V[i]], [1, V[i]], [1, V[j]], [0, V[j]], null, undefined, [0, 1, 0]);
+    }
     if (cs) {
       csurfTri(L[i], R[i], R[i + 1]);
       csurfTri(L[i], R[i + 1], L[i + 1]);
@@ -1358,7 +1366,9 @@ function buildRoadsEach(ri) {
             ? { coveredAt: () => false, wc: [0.47, 0.41, 0.35] } // v1.3.2: an open cutting with basalt walls, under the bridge too
             : corrTramoSet().has(ri)
               ? corrTunnelOpt(ri)
-              : {} // v1.2.0: in the corridor zones its open cutting is part of one piece (corrBuildTramos)
+              : TF5T.openRoads.has(ri)
+                ? { openAt: (p) => isCoromotoCut(p[0], p[1]) }
+                : {} // v1.2.0: in the corridor zones its open cutting is part of one piece (corrBuildTramos)
     );
     TUN_RI = -1;
     return;
@@ -1380,8 +1390,7 @@ function buildRoadsEach(ri) {
   if (rd[3] & 2 && !AT_GRADE.has(ri)) {
     // bridges / overpasses: raised deck with parapets and piers
     if (rd[0] >= 13 && polyMinDist(c, -347.5, 745.4) < 75) return; // the Padre Anchieta ring and its ramps are modelled separately (OSM footbridge pieces of the ramp blocked it)
-    const hf0 = bridgeProfile(c),
-      hf = RAISE.has(ri) ? (s, x, z) => hf0(s, x, z) + raiseOf(ri, s) : hf0;
+    const hf = roadYFn(ri);
     if (isLines(cls)) linedRibbon(ri, c, w, cls, tile, hf, 0);
     else ribbon(c, w, cls, YOFF[cls], tile, w / (cls === 'paving' ? 5 : cls === 'footway' ? 2.4 : 8), hf); // v0.99.6: on bridges too
     bridgeDressing(c, w, hf, rd[0] <= 12);
@@ -2402,12 +2411,21 @@ function shallowCrossCaps() {
 // there ramp back to grade within LINK m of the junction (or before their far end, if it comes sooner).
 // v1.1.9 (Jonay, X −3292, Y −161: «me he caído por aquí con el coche… me dejó bloqueado»): by the airport exit the bridge from
 // the roundabout had to climb 5 m over the motorway in 15 m and the car fell into the step; there the motorway sinks too
+// Puente del Coromoto: the avenue follows the local grade and the TF-5 passes through an open cutting.
+const COROMOTO_CUT = { x0: -846, x1: -553, z0: 200, z1: 510, ramp: 105, D: 6.5 };
+const isCoromotoCut = (x, z) =>
+  x > COROMOTO_CUT.x0 && x < COROMOTO_CUT.x1 && z > COROMOTO_CUT.z0 && z < COROMOTO_CUT.z1;
+const isCoromotoBridge = (rd) =>
+  (rd[3] & 2) && STR[rd[1]] === 'Avenida República de Venezuela' && polyMinDist(rd[4], -703, 323) < 38;
+
 const TF5T = {
   zones: [
     { x0: -2470, x1: -1620, z0: -330, z1: -90, ramp: 140, D: 6.5 },
-    { x0: -3440, x1: -3150, z0: -260, z1: -120, ramp: 110, D: 6.0 }
+    { x0: -3440, x1: -3150, z0: -260, z1: -120, ramp: 110, D: 6.0 },
+    COROMOTO_CUT
   ],
   LINK: 130,
+  openRoads: new Set(),
   mw: [],
   links: []
 };
@@ -2420,14 +2438,14 @@ function tf5Trench() {
         if (z > Z.z0 - 40 && z < Z.z1 + 40) d = Math.max(d, Z.D * smooth(0, 1, (x - Z.x0) / Z.ramp) * smooth(0, 1, (Z.x1 - x) / Z.ramp));
       return d;
     };
-  const inZone = (c) => {
+  const inZone = (c, zones = TF5T.zones) => {
     // every 10 m along it, not only its points (a long motorway piece can cross a zone with no point inside)
     for (let i = 0; i + 3 < c.length; i += 2) {
       const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
       for (let u = 0; u <= L; u += 10) {
         const x = c[i] + ((c[i + 2] - c[i]) * u) / (L || 1),
           z = c[i + 1] + ((c[i + 3] - c[i + 1]) * u) / (L || 1);
-        for (const Z of TF5T.zones) if (x > Z.x0 && x < Z.x1 && z > Z.z0 && z < Z.z1) return true;
+        for (const Z of zones) if (x > Z.x0 && x < Z.x1 && z > Z.z0 && z < Z.z1) return true;
       }
     }
     return false;
@@ -2459,6 +2477,7 @@ function tf5Trench() {
   R.forEach((r, ri) => {
     if (r[0] !== 0 || r[3] & 6 || !inZone(r[4])) return;
     TF5T.mw.push(ri);
+    if (inZone(r[4], [COROMOTO_CUT])) TF5T.openRoads.add(ri);
     push(
       ri,
       table(ri, (x, q, z) => depthX(x, z))
@@ -2512,6 +2531,7 @@ function tf5Trench() {
       capA = atGradeEnd(c[0], c[1], ri),
       capB = atGradeEnd(c[c.length - 2], c[c.length - 1], ri);
     TF5T.links.push(ri);
+    if (inZone(c, [COROMOTO_CUT])) TF5T.openRoads.add(ri);
     push(
       ri,
       table(ri, (x, q, z) => {
@@ -3341,7 +3361,7 @@ function computeRaisesOnce() {
         }
     }
     DATA.R.forEach((rd, ri) => {
-      if (!(rd[3] & 2) || DEP.has(ri)) return;
+      if (!(rd[3] & 2) || DEP.has(ri) || isCoromotoBridge(rd)) return;
       const c = rd[4];
       const L = polyLen(c);
       if (L < 8) return;
@@ -3783,6 +3803,7 @@ function mergeDecks(ri, c) {
 function roadYFn(ri) {
   const rd = DATA.R[ri],
     c0 = rd[4];
+  if (isCoromotoBridge(rd)) return (s, x, z) => heightAt(x, z);
   if (DEP.has(ri)) return depressedHF(ri);
   if (RAISE.has(ri) && !(rd[3] & 2)) {
     const sp = RAISE_SPAN.get(ri);
@@ -3891,7 +3912,7 @@ function computeRaises() {
     nb = computeRaisesOnce();
     let changed = 0;
     DATA.R.forEach((rd, ri) => {
-      if (!(rd[3] & 2) || DEP.has(ri) || AT_GRADE.has(ri)) return;
+      if (!(rd[3] & 2) || DEP.has(ri) || AT_GRADE.has(ri) || isCoromotoBridge(rd)) return;
       const yB = roadYFn(ri);
       for (const X of crossingsOf(ri)) {
         const r2 = DATA.R[X.rj];
@@ -4082,7 +4103,7 @@ function tunnelRoad(c, w, cls, tile, hf, opt = {}) {
      the lines of a sunk road also stop where it runs inside another carriageway at its own level (the mouths of the cutting) */
   const { T, L2, W, hw, H, pts } = tunnelRoadPart1(cls, c, w, tile, hf, opt);
   const dep = (p) => heightAt(p[0], p[1]) - p[2];
-  const covered = opt.coveredAt || ((p) => dep(p) > Math.max(opt.cover || 3.4, H + 0.35));
+  const covered = opt.coveredAt || ((p) => !opt.openAt?.(p) && dep(p) > Math.max(opt.cover || 3.4, H + 0.35));
   /* the roof must stay under the ground (it used to stick out as a white slab across the road) */ const wc = opt.wc || [0.66, 0.64, 0.6];
   const Pt = (p, sg, y, e = hw) => [p[0] - p[4] * e * sg, p[2] + y, p[1] + p[3] * e * sg];
   // v1.2.0 (tramos, corrBuildTramos): in the corridor zones the tube starts where both ends are covered, and its portal
@@ -4308,16 +4329,18 @@ function tunnelRoad(c, w, cls, tile, hf, opt = {}) {
 }
 /** (v1.1.7, code quality) part of tunnelRoad: covered stretch -> tube with walls, ceiling and lights; open stretch -> cutting with retaining walls */
 function tunnelRoadPart1(cls, c, w, tile, hf, opt) {
+  const shoulder = opt.openAt ? 1.2 + corrCutExtra(TUN_RI) : 0;
   if (isLines(cls) && TUN_RI >= 0) {
     for (const [a, b, ln] of lineRuns(TUN_RI, c)) {
       const pc = subPoly(c, a, b);
       if (pc.length >= 4)
-        ribbon(pc, w, ln ? cls : 'asphalt', ln ? YOFF[cls] : YOFF.asphalt, ln ? tile : 8, ln ? 1 : w / 8, (q, x, z) => hf(q + a, x, z), true);
+        ribbon(pc, w, ln ? cls : 'asphalt', ln ? YOFF[cls] : YOFF.asphalt, ln ? tile : 8, ln ? 1 : w / 8, (q, x, z) => hf(q + a, x, z), true, shoulder);
     }
-  } else ribbon(c, w, cls, YOFF[cls], tile, isLines(cls) ? 1 : w / 8, hf, true);
+  } else ribbon(c, w, cls, YOFF[cls], tile, isLines(cls) ? 1 : w / 8, hf, true, shoulder);
   // v1.2.0 (Jonay, San Honorato: «¿eso azul a los lados qué es?»): the strip between the carriageway and the walls had no
   // floor, and through the hole in the terrain the sea far below showed: a plain asphalt floor all across the cutting
-  if (!opt.tramo) {
+  // An open motorway cutting already has shoulders welded to its road edges.
+  if (!opt.tramo && !shoulder) {
     const fw = w + 2 * ((opt.H ? 0.6 : 1.0) + (TUN_RI >= 0 && !opt.H ? corrCutExtra(TUN_RI) : 0)) + 0.4;
     ribbon(c, fw, 'asphalt', YOFF.asphalt - 0.03, 8, fw / 8, hf, true);
   }
@@ -4378,7 +4401,7 @@ let TCUTS_READY = false;
 let DEP_ROWS = null;
 function onSurfaceRoad(x, z, from = -1) {
   if (!DEP_ROWS) DEP_ROWS = new Set([...DEP.keys()].map((i) => DATA.R[i]));
-  const rd = ROADSEG.nearest(x, z, (r) => !DEP_ROWS.has(r) && !(r[3] & 6) && r[0] <= 12);
+  const rd = ROADSEG.nearest(x, z, (r) => !DEP_ROWS.has(r) && r[0] <= 12 && (!(r[3] & 6) || isCoromotoBridge(r)));
   if (!rd || RAISE.has(rd.ri) || rd.d >= DATA.R[rd.ri][2] / 2 + 0.3) return false;
   return !(from >= 0 && roadsMeet(from, rd.ri));
 } // v0.78: the street the ramp starts from doesn't count (the car stayed on it and then dropped 1-2 m into the ramp)
@@ -4392,9 +4415,10 @@ function roadsMeet(a, b) {
   for (let i = 0; i < cb.length; i += 2) vb.add(K(cb[i], cb[i + 1]));
   return ends(cb).some((k) => va.has(k)) || ends(ca).some((k) => vb.has(k));
 }
-function lowAt(x, z, py) {
+function lowAt(x, z, py, acceptsRoad = null) {
   let best = null;
   for (const d of TUNNEL_DECKS) {
+    if (acceptsRoad && !acceptsRoad(d.ri)) continue;
     if (!d.bb) {
       let a = 1e9,
         b = -1e9,

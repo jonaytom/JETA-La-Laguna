@@ -894,8 +894,8 @@ function buildLampsPart2(modern, modernHead, poleMat, histMat, o) {
   const c = mkCanvas(64, 64),
     x = c.getContext('2d');
   const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, 'rgba(255,200,130,1)');
-  g.addColorStop(1, 'rgba(255,200,130,0)');
+  g.addColorStop(0, 'rgba(255,236,210,1)');
+  g.addColorStop(1, 'rgba(255,236,210,0)');
   return { c, x, g };
 }
 /** (v1.1.7, code quality) part of buildLamps */
@@ -931,7 +931,7 @@ function buildLampsPart1() {
   const o = new THREE.Object3D();
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x3a3c3e, roughness: 0.5, metalness: 0.6 });
   const histMat = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.5, metalness: 0.5 });
-  lampHeadMat = new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0xffc27a, emissiveIntensity: 0 });
+  lampHeadMat = new THREE.MeshStandardMaterial({ color: 0xfff6e8, emissive: 0xffe6c4, emissiveIntensity: 0 }); // (v1.4.54: warm white, less orange)
   const modern = mergeGeos([
     (() => {
       const g = new THREE.CylinderGeometry(0.07, 0.1, 7, 6);
@@ -1001,6 +1001,25 @@ function buildTramPoles() {
     s0 += L;
   }
   for (let i = pos.length - 1; i >= 0; i--) if (pos[i][3] > 2) pos.splice(i, 1); // v0.72: none down in the cutting (the wire hangs from its walls)
+  // v1.4.54 (Jonay: «un poste del tranvía no puede estar en intersecciones con la carretera… nunca en un sitio que cruza
+  // la vía»): a pole on (or within 1.5 m of) a carriageway that crosses the tracks moves along the line, up to 12 m either
+  // way, to the nearest free spot; if there is none, it goes
+  for (let i = pos.length - 1; i >= 0; i--) {
+    const p = pos[i],
+      ux = Math.sin(p[2]),
+      uz = Math.cos(p[2]);
+    let ok = null;
+    for (const d of [0, 3, -3, 6, -6, 9, -9, 12, -12])
+      if (!onCarriagewayEarly(p[0] + ux * d, p[1] + uz * d, 1.5)) {
+        ok = d;
+        break;
+      }
+    if (ok === null) pos.splice(i, 1);
+    else if (ok) {
+      p[0] += ux * ok;
+      p[1] += uz * ok;
+    }
+  }
   const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: 0x55595c, metalness: 0.6, roughness: 0.5 }), pos.length);
   pos.forEach((p, i) => {
     o.position.set(p[0], heightAt(p[0], p[1]) - p[3], p[1]);

@@ -84,6 +84,7 @@ for (const r of DATA.R) if (r[1] >= 0 && ROAD_TWOWAY.has(DATA.S[r[1]]) && !(r[3]
 for (const e of DATA.G.e) if (e[5] >= 0 && ROAD_TWOWAY.has(DATA.S[e[5]])) e[3] = 0;
 // v1.4.51: lanes Jonay gave (each carriageway): over the OSM's
 const ROAD_LANES = {
+  'Calle San Antonio': [2, 2, 1], // (v1.4.54, Jonay, fotos: one way, two lanes, parking in a row on the left and along the right)
   'Avenida de las Palmeras': [1, -1, 1] // («es de un carril por sentido y justamente hay palmeras en medio en una plaza; tiene aparcamientos a la derecha de cada carril»)
 };
 // v1.4.51 (Jonay, Autovía Interconexión Norte-Sur: «solo tiene 2 carriles»; 14 of its 16 ways carry no lanes in the OSM):
@@ -366,7 +367,7 @@ DATA.R.forEach((rd, ri) => {
     if (rd[3] & 32 && rd[0] <= 12) rd[2] = Math.min(9, Math.max(7, rd.wMax || 7));
     // (the lanes the map gives, at 3.5 m: a one-way half of a dual road is not a one-lane slip road)
     const ln = DATA.LN && DATA.LN[ri] ? DATA.LN[ri][0] : 0;
-    if (!(rd[3] & 6) && ln > 1 && rd[0] <= 8) rd[2] = Math.max(rd[2], Math.min(rd.wMax, ln * 3.5));
+    if (!(rd[3] & 6) && ln > 1 && rd[0] <= 11) rd[2] = Math.max(rd[2], rd[0] <= 8 ? Math.min(rd.wMax, ln * 3.5) : ln * 3.0); // (v1.4.54: the town streets too, 3 m lanes: C. San Antonio)
     rd.wMin = rd[2]; // (v1.4.48: its minimum: frontLines lets the pavement go down to half only where the street is at it)
   }
 });
@@ -983,7 +984,7 @@ function heightAt(x, z) {
       if (Math.abs(dx) > S.r || Math.abs(dz) > S.r) continue;
       const u = dx * S.ux + dz * S.uz,
         v = dx * S.vx + dz * S.vz;
-      if (u > S.u0 && u < S.u1 && v > S.v0 && v < S.v1) return S.y;
+      if (u > S.u0 && u < S.u1 && v > S.v0 && v < S.v1) return S.y + (S.k || 0) * u; // (k: a sloping one, the Plaza de la Milagrosa)
     }
   return SUNK_RAW(x, z);
 }
@@ -1208,4 +1209,4 @@ function setLoad(txt, p) {
 const nextFrame = () => new Promise((r) => setTimeout(r, 0));
 
 // Shared uniforms (time of day etc.)
-const U = { uNight: { value: 0 }, uTime: { value: 0 } };
+const U = { uNight: { value: 0 }, uTime: { value: 0 }, uWinLit: { value: 0.45 } }; // (uWinLit, v1.4.54: the share of lit windows at night)

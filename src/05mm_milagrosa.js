@@ -91,8 +91,9 @@ function buildMilagrosa() {
       ['u-', -vr, 3.6]
     ]);
     for (const [s, v, lab] of [
-      [1, vr, 'P LA MILAGROSA · ENTRADA'],
-      [-1, -vr, 'SALIDA']
+      // (v1.4.54, Jonay: «la entrada del parking es por el otro lado»)
+      [1, -vr, 'P LA MILAGROSA · ENTRADA'],
+      [-1, vr, 'SALIDA']
     ]) {
       const a = F2.W(s * (L / 2 + 28), v),
         b = F2.W(s * (L / 2 - 3), v);
@@ -254,73 +255,80 @@ function buildMilagrosa() {
     add(new THREE.BoxGeometry(1.3, 0.6, 1.3), stoneM, 0.8);
     add(new THREE.BoxGeometry(0.95, 6.2, 0.95), stoneM, 4.2);
     add(new THREE.BoxGeometry(1.25, 0.25, 1.25), stoneM, 7.4);
-    add(new THREE.CylinderGeometry(0.22, 0.42, 1.5, 12), whiteM, 8.3); // the robe
-    add(new THREE.SphereGeometry(0.17, 12, 10), whiteM, 9.2); // the head
-    add(new THREE.CylinderGeometry(0.2, 0.18, 0.12, 10), whiteM, 9.4); // the crown
+    // v1.4.54 (Jonay: «se suponía que había una Virgen de la que te hice fotos»): the statue made in Blender
+    // (tools/blender/virgen_milagrosa.md, data/virgen.json): crowned, veiled, arms open downwards, 1.7 m, facing the
+    // lower end of the plaza
+    if (DATA.VIRGEN) {
+      const st = new THREE.Mesh(arbGeo(DATA.VIRGEN.statue), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }));
+      st.position.set(vx, topAt(vx, vz) + 7.53, vz);
+      st.rotation.y = Math.atan2(-F.ux, -F.uz);
+      st.castShadow = true;
+      root.add(st);
+    } else add(new THREE.CylinderGeometry(0.22, 0.42, 1.5, 12), whiteM, 8.3);
     // a round hedge round its foot
     const h = add(new THREE.CylinderGeometry(2.6, 2.7, 0.7, 20), new THREE.MeshStandardMaterial({ color: 0x3f7a2e, roughness: 0.95 }), 0.35);
     h.castShadow = false;
     COL.addCirc(vx, vz, 2.7);
   }
-  // ---- (Jonay's photo along the axis, plaza_eje.webp): small trees in planters on both sides of the walk; benches against
-  // the wall facing the middle; three-armed iron lanterns in pairs on the edges; an oval flower bed before the Virgin
-  const trunkM = new THREE.MeshStandardMaterial({ color: 0x5b4632, roughness: 0.9 }),
-    leafM = new THREE.MeshStandardMaterial({ color: 0x3e6b34, roughness: 0.9 }),
-    woodM = new THREE.MeshStandardMaterial({ color: 0x7a4a2a, roughness: 0.8 }),
-    lampM = new THREE.MeshStandardMaterial({ color: 0xfff1c8, emissive: 0x6a5a2a, roughness: 0.4 }),
-    ang0 = Math.atan2(F.ux, F.uz);
-  const nearV = (x, z, r) => Math.hypot(x - vx, z - vz) < r;
+  // ---- v1.4.54 (Jonay: «¿y los bancos flotantes? Si ya hay bancos en el juego… y esos árboles, si ya hay arbolitos en el
+  // juego, ¿por qué no has usado lo que tenemos?»): the game's own things: the platform counts as ground (SUNK, heightAt
+  // gives its top: 01_core.js), so the street trees made in Blender (TREES, kind 3), the old-town lanterns (LAMPS, with
+  // their light) and the classic park benches (parkBenchGeos) stand on it by themselves
+  const ang0 = Math.atan2(F.ux, F.uz),
+    nearV = (x, z, r) => Math.hypot(x - vx, z - vz) < r,
+    [c0x, c0z] = P(0, 0);
+  SUNK.push({
+    cx: c0x,
+    cz: c0z,
+    ux: F.ux,
+    uz: F.uz,
+    vx: -F.uz,
+    vz: F.ux,
+    u0: -Lp / 2 + 0.3,
+    u1: Lp / 2 - 0.3,
+    v0: -hw + 0.2,
+    v1: hw - 0.2,
+    y: topU(0),
+    k: slope,
+    r: Lp / 2 + hw
+  });
+  const benches = [];
   for (let u = -straight + 4; u <= straight - 4; u += 9) {
     for (const v of [-3.2, 3.2]) {
       const [x, z] = P(u, v);
-      if (nearV(x, z, 7)) continue;
-      const pl = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.45, 1.3), stoneM);
-      pl.position.set(x, topAt(x, z) + 0.22, z);
-      root.add(pl);
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 1.8, 6), trunkM);
-      t.position.set(x, topAt(x, z) + 1.3, z);
-      root.add(t);
-      const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0, 1), leafM);
-      cr.position.set(x, topAt(x, z) + 2.6, z);
-      cr.castShadow = true;
-      root.add(cr);
-      COL.addCirc(x, z, 0.75);
+      if (!nearV(x, z, 7)) TREES.push([x, z, 3, 0.45, 1]); // (small: «arbolitos»)
     }
-    // a bench against each wall, halfway to the next tree, facing the middle
     for (const sd of [-1, 1]) {
-      const [bx, bz] = P(u + 4.5, sd * (hw - 0.55));
-      if (nearV(bx, bz, 7) || u + 4.5 > straight - 2) continue;
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.45), woodM);
-      seat.position.set(bx, topAt(bx, bz) + 0.45, bz);
-      seat.rotation.y = ang0 + Math.PI / 2;
-      root.add(seat);
-      const [kx, kz] = P(u + 4.5, sd * (hw - 0.3));
-      const back = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.45, 0.06), woodM);
-      back.position.set(kx, topAt(kx, kz) + 0.78, kz);
-      back.rotation.y = ang0 + Math.PI / 2;
-      root.add(back);
-      COL.addCirc(bx, bz, 0.5);
+      const [bx, bz] = P(u + 4.5, sd * (hw - 0.7));
+      if (!nearV(bx, bz, 7) && u + 4.5 < straight - 2) benches.push([bx, bz, ang0 + (sd > 0 ? Math.PI : 0) + Math.PI / 2]);
     }
   }
-  // the lanterns: in pairs, one by each wall, every 18 m
   for (let u = -straight + 9; u <= straight - 9; u += 18)
     for (const sd of [-1, 1]) {
       const [x, z] = P(u, sd * (hw - 1.1));
-      if (nearV(x, z, 6)) continue;
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.11, 4.0, 8), ironM);
-      pole.position.set(x, topAt(x, z) + 2.0, z);
-      root.add(pole);
-      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.5, 6), ironM);
-      tip.position.set(x, topAt(x, z) + 4.6, z);
-      root.add(tip);
-      for (let k = 0; k < 3; k++) {
-        const a = (k / 3) * Math.PI * 2 + 0.5,
-          lan = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.1, 0.4, 6), lampM);
-        lan.position.set(x + Math.cos(a) * 0.5, topAt(x, z) + 3.85, z + Math.sin(a) * 0.5);
-        root.add(lan);
-      }
-      COL.addCirc(x, z, 0.2);
+      if (!nearV(x, z, 6)) LAMPS.push([x, z, ang0, true]);
     }
+  if (benches.length && typeof parkBenchGeos === 'function') {
+    const [slG, siG] = parkBenchGeos(),
+      wood = new THREE.MeshStandardMaterial({ color: 0x7a4a2a, roughness: 0.8 }),
+      iron = new THREE.MeshStandardMaterial({ color: 0x22262a, roughness: 0.45, metalness: 0.6 }),
+      o = new THREE.Object3D();
+    for (const [g, m] of [
+      [slG, wood],
+      [siG, iron]
+    ]) {
+      const im = new THREE.InstancedMesh(g, m, benches.length);
+      benches.forEach(([x, z, a], i) => {
+        o.position.set(x, heightAt(x, z), z);
+        o.rotation.set(0, a, 0);
+        o.updateMatrix();
+        im.setMatrixAt(i, o.matrix);
+      });
+      im.castShadow = true;
+      root.add(im);
+    }
+    for (const [x, z] of benches) COL.addCirc(x, z, 0.55);
+  }
   // the oval flower bed in front of the Virgin (towards the lower end), with its stone kerb
   {
     const [fx, fz] = [vx + F.ux * 5.5, vz + F.uz * 5.5];

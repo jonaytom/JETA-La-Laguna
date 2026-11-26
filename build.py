@@ -74,6 +74,7 @@ def copy_radio(destination):
 D['HUM']=json.load(open('data/chars.json',encoding='utf-8'))
 # v1.3.0: the trees made in Blender (tools/blender/arboles_blender.py + exportar_arboles.py): trunk, crown and far crown per kind
 D['ARB']=json.load(open('data/arboles.json',encoding='utf-8')) if os.path.exists('data/arboles.json') else None
+D['VIRGEN']=json.load(open('data/virgen.json',encoding='utf-8')) if os.path.exists('data/virgen.json') else None  # v1.4.54: la Virgen de la Milagrosa (Blender)
 # v1.3.3: barrancos and slopes from the IGN 5 m DEM where the game's 16 m relief was furthest off (data/terreno_mdt.json:
 # cell indexes of the heightmap and the change in decimetres; made with tests/herramientas/mdt_zonas.py from data/mdt/)
 if os.path.exists('data/terreno_mdt.json'):

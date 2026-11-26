@@ -258,7 +258,14 @@ function updateSun() {
   // oscuridad»): brighter signs, lamp pools and car lights at night (windows: 04_world.js; pools: 05_scenery.js)
   for (const m of SIGN.mats) m.emissiveIntensity = night * 1.25;
   lampHeadMat.emissiveIntensity = night * 2.5 + overcast * 0.2 * (1 - night);
-  lampPoolMat.opacity = night * 0.8;
+  // v1.4.54 (Jonay: «por la noche casi todas las luces de las casas están encendidas; solo deberían estar algunas… la gente
+  // está durmiendo»): 35 % of the windows lit in the evening (till 23 h), down to 7 % from 1 to 6 h, 20 % at dawn
+  {
+    const h = GAME.tod % 24;
+    U.uWinLit.value = h >= 18 && h < 23 ? 0.35 : h >= 23 ? 0.35 - (h - 23) * 0.14 : h < 1 ? 0.21 - h * 0.14 : h < 6 ? 0.07 : h < 8 ? 0.2 : 0.35;
+  }
+  lampPoolMat.opacity = night * 0.45; // (v1.4.54: the real lights do most of it now)
+  lampPoolMat.color.setHex(0xfff2e2);
   headlightLevel.value = night * 3.6 + (w === 2 ? 1.5 : 0);
   headMat.emissiveIntensity = 0.2 + headlightLevel.value;
   tailMat.emissiveIntensity = 0.3 + night * 1.2;
@@ -323,6 +330,71 @@ const headSpot = new THREE.SpotLight(0xfff1d0, 0, 60, 0.55, 0.5, 1.2);
 headSpot.castShadow = false;
 scene.add(headSpot);
 scene.add(headSpot.target);
+// v1.4.54 (Jonay: «la luz de la farola sigue cortando el coche… ¿por qué no es más como la de los faros? menos amarilla»;
+// «arregla prioritario las luces de las farolas… y que reflejen en el coche, que no se pierda al cambiar la luz»): the
+// lamps nearest the camera carry a real light (warm white, as the headlights), so cars, people and facades are lit and
+// the paint shows its highlight; each light fades in and out when it moves to another lamp (no popping). The pool on
+// the ground stays, fainter. Always the same number of lights (no shader rebuild): 8, 4 on low quality and phones
+const STREETL = { list: [], t: 0, n: 0 };
+(function streetLightsMake() {
+  const n = qName === 'baja' || qName === 'movil' ? 4 : 8;
+  for (let i = 0; i < n; i++) {
+    const l = new THREE.PointLight(0xfff0d6, 0, 24, 2);
+    l.castShadow = false;
+    l.userData = { lamp: null, k: 0, want: null };
+    scene.add(l);
+    STREETL.list.push(l);
+  }
+  STREETL.n = n;
+})();
+function lampHead(l) {
+  const off = l[3] ? 0 : 1.5;
+  const x = l[0] - Math.sin(l[2]) * off,
+    z = l[1] - Math.cos(l[2]) * off;
+  return [x, heightAt(l[0], l[1]) + (l[3] ? 3.8 : 6.8), z];
+}
+function streetLightsUpdate(dt, night) {
+  const L = STREETL.list;
+  if (night < 0.05) {
+    for (const l of L) l.intensity = 0;
+    return;
+  }
+  STREETL.t -= dt;
+  if (STREETL.t <= 0 && typeof LAMPS !== 'undefined') {
+    STREETL.t = 0.3;
+    const cx = camera.position.x,
+      cz = camera.position.z,
+      near = [];
+    for (const lp of LAMPS) {
+      const d = (lp[0] - cx) ** 2 + (lp[1] - cz) ** 2;
+      if (d < 4900) near.push([d, lp]);
+    }
+    near.sort((a, b) => a[0] - b[0]);
+    const want = near.slice(0, L.length).map((q) => q[1]),
+      keep = new Set();
+    // lights already on one of the wanted lamps stay; the rest go to the lamps left over
+    for (const l of L) if (l.userData.lamp && want.includes(l.userData.lamp)) keep.add(l.userData.lamp);
+    const free = want.filter((w) => !keep.has(w));
+    for (const l of L) {
+      if (l.userData.lamp && keep.has(l.userData.lamp)) {
+        l.userData.want = l.userData.lamp;
+        continue;
+      }
+      l.userData.want = free.shift() || null;
+    }
+  }
+  for (const l of L) {
+    const u = l.userData;
+    if (u.want !== u.lamp) {
+      u.k = Math.max(0, u.k - dt / 0.35); // fade out, then move
+      if (u.k === 0) {
+        u.lamp = u.want;
+        if (u.lamp) l.position.set(...lampHead(u.lamp));
+      }
+    } else if (u.lamp) u.k = Math.min(1, u.k + dt / 0.35);
+    l.intensity = u.lamp ? 55 * night * u.k : 0;
+  }
+}
 
 // ---------- pause UI wiring
 function syncPauseUI() {
@@ -780,6 +852,7 @@ function logic(dt, now) {
     // player car headlights
     const pc = PLAYER.car;
     headSpot.intensity = pc && U.uNight.value > 0.3 ? 60 : 0;
+    streetLightsUpdate(dt, U.uNight.value); // v1.4.54
     if (pc) {
       const fx = Math.sin(pc.h),
         fz = Math.cos(pc.h);

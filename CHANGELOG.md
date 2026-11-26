@@ -3,6 +3,24 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.54 — 2026-11-26 — Alpha 1.4.54: siete coches revisados, el puente del Coromoto y las farolas
+
+- **Coches revisados**. Se incorporan el JTM H4, Guanchazen D.I 55, Antonias Tipo E, Yoos Reniego, Damian Sendero, Guanchazen T-Rex y Linguini Reventón. Las matrículas se colocan en los soportes del modelo.
+
+- **Puente del Coromoto**: el acceso de San Honorato enlaza a la altura de la avenida. La TF-5 pasa por debajo en trinchera abierta, con los arcenes unidos a la calzada. El tráfico que aparece en un cruce usa la calzada que corresponde a su vía.
+- Las pruebas comprueban los dos carriles de San Antonio y marcan fallo si quedan bloqueadas las escaleras o las rampas del parking del Cristo.
+- Los modelos de Blender pueden indicar el soporte de cada placa. El juego coloca el mismo numero delante y detras y conserva la matricula trasera clasica en los coches anteriores.
+- Los peatones descartan los atajos sobre las trincheras abiertas de autopista, salvo cuando hay un tablero o una calle que los sostiene.
+
+- **Farolas** (Jonay: «la luz de la farola sigue cortando el coche… ¿por qué no es más como la de los faros? menos amarilla»; «arregla prioritario las luces de las farolas… y que reflejen en el coche»): las farolas más cercanas a la cámara (8; 4 en calidad baja y móvil) llevan una luz de verdad, blanca cálida como la de los faros, que ilumina coches, gente y fachadas y se refleja en la chapa; al pasar de una farola a otra la luz se funde, sin saltos. La mancha del suelo queda más tenue y más blanca, y las cabezas de las farolas, menos naranjas.
+- **De noche, menos ventanas encendidas** (Jonay: «la gente está durmiendo»): 35 % por la tarde, bajando hasta un 7 % de 1 a 6 h, 20 % al amanecer.
+- **Postes del tranvía fuera de los cruces** (Jonay: «nunca en un sitio que cruza la vía»): un poste que caía en una calzada se corre a lo largo de la vía hasta un sitio libre (o se quita).
+- **Plaza de la Milagrosa con las cosas del juego** (Jonay: «¿esa es la Virgen que se suponía hacías con Blender? ¿Y los bancos flotantes?… ¿por qué no has usado lo que tenemos?»): la plaza cuenta como suelo, y sobre ella van los arbolitos de calle hechos en Blender, las farolas del casco (con su luz) y los bancos clásicos de los parques. **La Virgen, hecha en Blender** con sus fotos: coronada, con velo y manto, los brazos abiertos hacia abajo, sobre la columna. La entrada del parking, al otro lado (Jonay).
+- **Calle San Antonio de dos carriles** (Jonay, con fotos) y las calles urbanas con el ancho de los carriles que dice el mapa.
+- **Frenada más progresiva** (Jonay: «ahora clava demasiado… el clavado un poco más tarde»): el freno aprieta más a lo largo de 1,2 s (hasta un 50 %) y las ruedas se bloquean pasados 0,6 s a fondo.
+- **Soportales de la Trinidad de 5,1 m de fondo** (ya en la 1.4.53).
+- Los coches colocados dentro de un túnel detectan su nivel antes de calcular colisiones. En Camino Margallo, la prueba ya recorre el túnel sin subir a la calle de encima.
+
 ## 1.4.53 — 2026-11-25 — Alpha 1.4.53: la Plaza de la Milagrosa y los soportales de la Trinidad
 
 - **Plaza de la Milagrosa** (Jonay, con fotos y medidas: «la plaza en sí mide 12 m de ancho, está elevada unos 4 o 5 escalones… con su parking debajo; la entrada y salida del parking tiene 3,10 de ancho; mide 150 m de largo… en medio tiene a la Virgen»): plataforma de 12 m con los extremos redondeados, muro ocre, barandilla de forja entre pilares de piedra con remates blancos, escaleras en los extremos y en el centro de cada lado, suelo de losas grises, árboles en jardinera, bancos contra el muro mirando al centro, farolas de tres brazos a pares, parterre ovalado y la Virgen en su columna con el seto redondo; debajo, el parking «La Milagrosa» con sus rampas de 3,1 m. Como la avenida baja ~7 m a lo largo de la plaza, la plataforma sigue esa pendiente, siempre 4 escalones por encima; y nunca pisa una calzada: se acorta por los extremos y se estrecha donde las calzadas se acercan (en el juego, 109 m). (La Virgen se hará en Blender.)

@@ -21,7 +21,10 @@ async def run(pg):
                                [-839.25,-39.55],[-708.75,288.8],[-703.1,281.7],
                                [691.6,1328.7],[695,1321.1],[699.9,1323.6]];
       out.clearedRoad = formerObstacles.map(([x,z]) => !d.COL.nearSeg(x,z,0.28));
-      out.sanAntonioPaint = d.MEDIANS.some(m => m[0] === 0 && Math.hypot(m[1] + 839,m[2] + 41) < 25);
+      const sanAntonio = d.ROADSEG.nearest(-839, -41, r => d.STR[r[1]] === 'Calle San Antonio');
+      const lanes = sanAntonio && d.laneMkPart1(d.DATA.R[sanAntonio.ri]);
+      out.sanAntonioPaint = !!lanes && sanAntonio.d < 25 && lanes.ow && lanes.n === 2 &&
+        !d.MEDIANS.some(m => m[0] > 0 && Math.hypot(m[1] + 839,m[2] + 41) < 25);
       out.shedRemoved = !d.BUILD.some(o => Math.hypot(o.cx + 890.86, o.cz - 142.78) < 2);
       out.zone = [d.pedestrianDrivingZone(150,0,d.heightAt(150,0)),
                   !d.pedestrianDrivingZone(-839,-41,d.heightAt(-839,-41)),

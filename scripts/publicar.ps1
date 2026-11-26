@@ -16,18 +16,24 @@ try {
   $flag = Join-Path $PSScriptRoot 'PUBLICAR.txt'
   if (-not (Test-Path $flag) -and -not $Force) { if (-not $Quiet) { Write-Host 'Nada pendiente de publicar.' }; exit 0 }
   $changes = git status --porcelain
-  if (Test-Path $flag) { Remove-Item $flag -Force }
-  if (-not $changes) { Log 'Sin cambios que subir.'; exit 0 }
+  if ($LASTEXITCODE -ne 0) { Log 'ERROR al consultar el estado de git'; exit 1 }
   $ver = (Get-Content (Join-Path $repo 'VERSION') -Raw -Encoding UTF8).Trim()
   $title = ''
   $first = Select-String -Path (Join-Path $repo 'CHANGELOG.md') -Pattern '^## ' -Encoding UTF8 | Select-Object -First 1
   if ($first) { $title = ($first.Line -replace '^##\s*', '') }
-  git add -A
-  git commit -q -m "v$ver - $title"
-  if ($LASTEXITCODE -ne 0) { Log 'ERROR en git commit'; exit 1 }
+  if ($changes) {
+    git add -A
+    if ($LASTEXITCODE -ne 0) { Log 'ERROR en git add'; exit 1 }
+    git commit -q -m "v$ver - $title"
+    if ($LASTEXITCODE -ne 0) { Log 'ERROR en git commit'; exit 1 }
+  }
   $exists = git tag --list "v$ver"
-  if (-not $exists) { git tag "v$ver" }
-  git push -q origin HEAD --tags
+  if (-not $exists) {
+    git tag "v$ver"
+    if ($LASTEXITCODE -ne 0) { Log 'ERROR en git tag'; exit 1 }
+  }
+  git push -q origin HEAD "refs/tags/v${ver}:refs/tags/v${ver}"
   if ($LASTEXITCODE -ne 0) { New-Item -ItemType File -Path $flag -Force | Out-Null; Log "ERROR al subir v$ver (se reintentará)"; exit 1 }
+  if (Test-Path $flag) { Remove-Item $flag -Force }
   Log "Publicada v$ver ($title)"
 } catch { Log "ERROR: $($_.Exception.Message)"; exit 1 }

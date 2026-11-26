@@ -90,8 +90,8 @@ hubliL|Martini Hubli|Berlina|hubli-lejos|sedan|4.971|1.945|1.461|0
 reventon|Linguini Reventon|Superdeportivo|reventon|sport|4.78|2.03|1.136|2
 reventonL|Linguini Reventon|Superdeportivo|reventon-lejos|sport|4.78|2.03|1.136|0
 # v1.4.41 (Jonay, 22-nov): el coche secreto, el Reventón en dorado y un 10 % más rápido; solo en el garaje de la C. Tacoronte 67
-reventonGold|Linguini Gold Edition|Superdeportivo|reventon|sport|4.78|2.03|1.136|0
-reventonGoldL|Linguini Gold Edition|Superdeportivo|reventon-lejos|sport|4.78|2.03|1.136|0
+reventonGold|Linguini Gold Edition|Superdeportivo|reventon-gold-actual|sport|4.78|2.03|1.136|0
+reventonGoldL|Linguini Gold Edition|Superdeportivo|reventon-gold-actual-lejos|sport|4.78|2.03|1.136|0
 # v1.4.16 (Jonay, 17-nov: «incorpora los 5 nuevos vehículos sustituyendo los viejotes»): cada uno sale igual que el viejo al que sustituye; el Seta 128 no tiene uno parecido (ya no quedan turismos viejos): poco, como el Reventon
 koala|Raul Koala|Monovolumen|koala|van|4.486|1.919|1.838|5
 koalaL|Raul Koala|Monovolumen|koala-lejos|van|4.486|1.919|1.838|0
@@ -534,7 +534,7 @@ const CAR_GEO = (() => {
           I = new Uint16Array(take(p.ni));
         return { name: p.name, t: p.t, P, N, C, I, lamps: p.lamps };
       });
-      out[name] = { bb: M0.bb, rank: M0.rank, parts, ruedasDimensionadas: M0.ruedasDimensionadas };
+      out[name] = { bb: M0.bb, rank: M0.rank, parts, plates: M0.plates, ruedasDimensionadas: M0.ruedasDimensionadas };
       continue;
     }
     const parts = M0.parts.map((p) => {
@@ -544,7 +544,7 @@ const CAR_GEO = (() => {
         I = new Uint16Array(b64(p.i));
       return { name: p.name, t: p.t, P, N, C, I, lamps: p.lamps };
     });
-    out[name] = { bb: M0.bb, rank: M0.rank, parts, ruedasDimensionadas: M0.ruedasDimensionadas };
+    out[name] = { bb: M0.bb, rank: M0.rank, parts, plates: M0.plates, ruedasDimensionadas: M0.ruedasDimensionadas };
   }
   return out;
 })();
@@ -716,6 +716,11 @@ function modelGeometry(model) {
     beaconL: mk(bl),
     beaconR: mk(br),
     wheels,
+    plates: K.plates && Object.values(K.plates).map(({ center, right, up }) => ({
+      center: [(center[0] * sx), center[1] * sy, (center[2] - zc) * sz],
+      right: [right[0] * sx, right[1] * sy, right[2] * sz],
+      up: [up[0] * sx, up[1] * sy, up[2] * sz]
+    })),
     zmin,
     ymax
   };
@@ -1039,7 +1044,18 @@ function makeOwnCarMeshPart2(model, G, halfW, W, body, tl) {
     GOLD_PLATE.geometry.userData.shared = true;
     GOLD_PLATE.material.userData.shared = true;
   }
-  const plate = (model.id === 'reventonGold' ? GOLD_PLATE : pick(PLATES)).clone();
+  const plateTemplate = model.id === 'reventonGold' ? GOLD_PLATE : pick(PLATES);
+  if (G.plates?.length) {
+    for (const mount of G.plates) {
+      const plate = plateTemplate.clone();
+      plate.matrixAutoUpdate = false;
+      plate.matrix.copy(carPlateMatrix(mount));
+      plate.matrixWorldNeedsUpdate = true;
+      body.add(plate);
+    }
+    return;
+  }
+  const plate = plateTemplate.clone();
   // v1.4.47 (Jonay: «se ve a través del coche… ¿dónde estaba la matrícula?»): the Linguini has its own plate recess at
   // 0.54–0.60 m with nothing behind it (only the inside of the far side, which is not drawn from there): the plate goes
   // there and covers it (tests/herramientas/sonda_huecos_coches.py looks for such holes)
@@ -1056,6 +1072,12 @@ function makeOwnCarMeshPart2(model, G, halfW, W, body, tl) {
   if (fit) plate.scale.set(fit.w / 0.52, fit.h / 0.12, 1); // (the plates are 0.52 × 0.12 m)
   plate.rotation.y = Math.PI;
   body.add(plate);
+}
+function carPlateMatrix({ center, right, up }) {
+  const x = new THREE.Vector3(...right).multiplyScalar(1 / 0.52);
+  const y = new THREE.Vector3(...up).multiplyScalar(1 / 0.12);
+  const z = new THREE.Vector3().crossVectors(x, y).normalize();
+  return new THREE.Matrix4().makeBasis(x, y, z).setPosition(...center);
 }
 /** (v1.1.7, code quality) part of makeOwnCarMesh: lights (brake lights must light up), plate */
 function makeOwnCarMeshPart1(G, body, paint, model, g) {

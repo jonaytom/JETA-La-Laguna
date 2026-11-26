@@ -9,7 +9,8 @@ async def run(pg):
         for(let i=0;i<200;i++){ P.h=h; d.CAM.yaw=h; window.__PDBG=[]; __step(1,1/30,['KeyW']); const dbg=window.__PDBG; window.__PDBG=null; if(Math.hypot(P.x-last[0],P.z-last[1])<0.005){ if(++still>5 && !stuck) stuck={at:[+P.x.toFixed(2),+P.z.toFixed(2),+(P.y-d.heightAt(P.x,P.z)).toFixed(2)], dbg}; } else still=0; last=[P.x,P.z]; }
         const g=d.heightAt(P.x,P.z); out.push({escalera:[Math.round(top[0]),Math.round(top[1])], fin:[+P.x.toFixed(1),+P.z.toFixed(1)], sobre_suelo:+(P.y-g).toFixed(2), salio: Math.hypot(P.x-bot[0],P.z-bot[1])>L+1 && P.y>g-0.3, stuck}); }
       window.__PDBG=null; return JSON.stringify(out); })()""")
-    for o in json.loads(r): print(o)
+    stairs = json.loads(r)
+    for o in stairs: print(o)
     # coches: bajar por cada rampa con un coche (control automático) y comprobar techo y paredes
     r = await pg.evaluate("""(()=>{const d=__dbg, P=d.PLAYER; const cp=d.CARPARKS.find(c=>/Cristo/.test(c.name)); const out=[];
       const ramps=d.TUNNEL_DECKS.filter(D=>D.road && !D.hall && D.ceil && Math.hypot(D.pts[D.pts.length-1][0]-cp.x,D.pts[D.pts.length-1][1]-cp.z)<60);
@@ -19,4 +20,7 @@ async def run(pg):
           const g=d.heightAt(c.x,c.z); const lw=d.lowAt(c.x,c.z,c.y); const roof=c.y+(c.T.H||1.5); const ceilY = lw && lw.ceil ? lw.y+lw.ceil+0.3 : (g-c.y>4.3? g-1.2 : 1e9); minClear=Math.min(minClear, ceilY-roof); maxDepth=Math.max(maxDepth,g-c.y); }
         const lw=d.lowAt(c.x,c.z,c.y); out.push({rampa:[Math.round(a[0]),Math.round(a[1])], hueco_min_techo:+minClear.toFixed(2), profundidad:+maxDepth.toFixed(1), en_sala: !!(lw&&lw.cap), fin:[Math.round(c.x),Math.round(c.z)]}); }
       return JSON.stringify(out); })()""")
-    for o in json.loads(r): print('coche', o)
+    ramps = json.loads(r)
+    for o in ramps: print('coche', o)
+    assert len(stairs) == 2 and all(o['salio'] for o in stairs), stairs
+    assert len(ramps) == 2 and all(o['en_sala'] for o in ramps), ramps

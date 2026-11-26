@@ -103,6 +103,7 @@ function gpuFacade(fm) {
     inverseSqrt
   } = T;
   const uNight = gpuShared('night', 0, () => U.uNight.value),
+    uWinLit = gpuShared('winLit', 0.45, () => U.uWinLit.value),
     plOn = gpuShared('plOn', 0, () => PLASTER.on.value),
     uSty = T.uniformArray(
       FSTY.map((d) => new THREE.Vector2(d[0], d[1])),
@@ -131,7 +132,7 @@ function gpuFacade(fm) {
     pw = select(pk.lessThan(0.45), vec3(1, 0, 0), select(pk.lessThan(0.86), vec3(0, 1, 0), vec3(0, 0, 1)));
   const pd = dot(texture(PLASTER.det, puv).rgb, pw),
     pa = mk.r.mul(plOn);
-  const lit = step(0.55, hsh(floor(vF).add(vec2(vEx.y.mul(13.1), vEx.y))));
+  const lit = step(float(1).sub(uWinLit), hsh(floor(vF).add(vec2(vEx.y.mul(13.1), vEx.y))));
   fm.colorNode = vec4(mix(tc.rgb, tc.rgb.mul(vCol), mk.r).mul(mix(float(1), pd.sub(0.5).mul(1.3).add(1), pa)), tc.a);
   fm.roughnessNode = mix(T.materialRoughness, 0.12, mk.g);
   fm.metalnessNode = mix(T.materialMetalness, 0.6, mk.g.mul(0.6));

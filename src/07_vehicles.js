@@ -532,9 +532,9 @@ class Car {
     // incluso patinar, y si al patinar suelta humillo ya sería brutal»): held down, the brake bites harder (up to +70 % in
     // 0.6 s); over ~70 km/h a full stop locks the wheels: the tyres squeal and smoke (brakeSmoke)
     this.brkT = brk > 0.5 && vf > 0.5 ? (this.brkT || 0) + dt : 0;
-    this.locked = this.brkT > 0.25 && vf > 19;
+    this.locked = this.brkT > 0.6 && vf > 19; // (v1.4.54, Jonay: «ahora clava demasiado… el clavado un poco más tarde»)
     if (brk > 0) {
-      if (vf > 0.5) vf -= 20 * T.brkK * brk * (1 + 0.7 * Math.min(1, this.brkT / 0.6)) * dt;
+      if (vf > 0.5) vf -= 20 * T.brkK * brk * (1 + 0.5 * Math.min(1, this.brkT / 1.2)) * dt;
       else if (!broken && this.driver) vf -= T.acc * 0.6 * brk * dt * (vf > -9 ? 1 : 0);
     } /* braking at a standstill means reverse, but only with someone at the wheel */
     if (thr === 0 && brk === 0) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 2.2 * dt);
@@ -713,6 +713,8 @@ class Car {
     }
   }
   collideStatic(dt) {
+    // A car placed under a road must know its level before resolving any surface collisions.
+    if (!this.low && this.y < heightAt(this.x, this.z) - 1.0) this.low = lowAt(this.x, this.z, this.y);
     const cs = this.circles();
     let hit = false,
       impact = 0;
@@ -988,21 +990,31 @@ function spawnTraffic(car, e, dir, s) {
   car.h = Math.atan2(tmpS.dx, tmpS.dz);
   const g = heightAt(car.x, car.z);
   car.y = g;
+  car.low = null;
+  // A crossing can share X/Z with a different road. Spawn on the road matching this edge's class and name.
+  const E = GRAPH.edges[e];
+  const acceptsRoad = (ri) => {
+    const rd = DATA.R[ri];
+    return rd && RTN[rd[0]] === E.type && rd[1] === E.name;
+  };
   for (const dd of [7, 5, 3, 1.5]) {
-    const l = lowAt(car.x, car.z, g - dd);
+    const l = lowAt(car.x, car.z, g - dd, acceptsRoad);
     if (l) {
       car.y = l.y + 0.05;
+      car.low = l;
       break;
     }
   }
   // spawned on a bridge? put it on the deck, not on the ground underneath
-  const E = GRAPH.edges[e],
-    dk = deckAt(car.x, car.z, g + 60, true);
+  const dk = deckAt(car.x, car.z, g + 60, true);
   if (dk > g + 0.6) {
     const rn = ROADSEG.nearest(car.x, car.z, (r) => r[3] & 2 && r[1] === E.name);
     if (rn && rn.d < DATA.R[rn.ri][2] / 2 + 1.5) {
       const L = Math.hypot(rn.dx, rn.dz) || 1;
-      if (Math.abs((rn.dx * tmpS.dx + rn.dz * tmpS.dz) / L) > 0.85) car.y = dk + 0.05;
+      if (Math.abs((rn.dx * tmpS.dx + rn.dz * tmpS.dz) / L) > 0.85) {
+        car.y = dk + 0.05;
+        car.low = null;
+      }
     }
   }
 }
@@ -1396,6 +1408,15 @@ function buildParkedPart2() {
     if (G.paint) push(G.paint, 1);
     if (G.rest) push(G.rest, 0);
     if (G.glass) push(G.glass, 0, glassC);
+    // Keep the mounted plates visible in the car-park batch without an extra draw per car.
+    for (const mount of G.plates || []) {
+      const plane = new THREE.PlaneGeometry(0.52, 0.12);
+      const g = plane.toNonIndexed();
+      g.applyMatrix4(carPlateMatrix(mount));
+      push(g, 0, new THREE.Color(0xe8e8e5));
+      g.dispose();
+      plane.dispose();
+    }
     if (G.tail) push(G.tail, 0); // v1.4.16: our own models' tail lights (their own red faces)
     if (G.beaconL) push(G.beaconL, 0); // v1.4.19: the roof lights of our police cars and ambulance
     if (G.beaconR) push(G.beaconR, 0);
