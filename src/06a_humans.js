@@ -49,7 +49,10 @@ const HUM = (() => {
       g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(new Uint8Array(bin(p.ji))), 4));
       const W = new Uint8Array(bin(p.jw));
       const w = new Float32Array(W.length);
-      for (let i = 0; i < W.length; i++) w[i] = W[i] / 255;
+      for (let i = 0; i < W.length; i += 4) {
+        const total = W[i] + W[i + 1] + W[i + 2] + W[i + 3] || 1;
+        for (let j = 0; j < 4; j++) w[i + j] = W[i + j] / total;
+      }
       g.setAttribute('skinWeight', new THREE.BufferAttribute(w, 4));
       const R = new Uint8Array(bin(p.rg));
       const r = new Float32Array(R.length);
@@ -323,7 +326,13 @@ function makeHumanSkinnedPart6(o, bodyMesh, bones, fem, body) {
     else if (o.thin) bt = { normal: 1, teen: 0.5 };
     else if (!o.random) bt = { normal: 0.7 };
     else {
-      const r = Math.random(); /* mostly the middle range; extreme sizes are rare */
+      const roll = Math.random();
+      // Skip the XXL interval for riders, keeping the relative weights of the remaining body shapes.
+      let r = roll;
+      if (o.excludeXXL) {
+        r *= 0.98;
+        if (r >= 0.86) r += 0.02;
+      }
       bt =
         r < 0.02
           ? { slim: rnd(0.5, 0.7) }
@@ -589,25 +598,221 @@ function animHumanSkinned(H, dt, speed, state) {
   } else want = 'Idle_Loop';
   H.phase += dt * (speed > 0.15 ? 2.2 + speed * 1.25 : 0);
   play(H, want, want === 'Death01' ? 0.15 : 0.25).timeScale = ts;
-  H.mixer.update(dt);
-  if (H.pose === 'ride' && H.moto) rideMoto(H);
+  if (H.pose === 'ride' && H.moto) {
+    const steer = H.moto.steering.quaternion.y;
+    const tuck = H.moto.tuck || 0;
+    if (H.moto.lastSteer === undefined || Math.abs(steer - H.moto.lastSteer) > 0.002 || Math.abs(tuck - (H.moto.lastTuck || 0)) > 0.008) {
+      H.moto.lastSteer = steer;
+      H.moto.lastTuck = tuck;
+      if (!H.moto.basePose) {
+        const driving = H.act(want);
+        driving.time = 0;
+        H.mixer.update(0);
+        H.moto.basePose = H.skeleton.bones.map((bone) => [bone, bone.position.clone(), bone.quaternion.clone()]);
+      }
+      restoreMotoPose(H);
+      rideMoto(H);
+    }
+  } else H.mixer.update(dt);
 }
-// on a moto the car-driving clip leans back with the hands at a steering wheel: lean forward and reach the handlebar
-// (offsets found by searching bone rotations that bring the hands to the bar; applied after the clip every frame)
-const RIDE_Q = { ax: new THREE.Vector3(1, 0, 0), az: new THREE.Vector3(0, 0, 1), q: new THREE.Quaternion() };
+// Fit the existing seated animation to the Blender seat, grips and footrests.
+function aimMotoBone(bone, child, target) {
+  const parent = bone.parent;
+  const from = parent.worldToLocal(child.getWorldPosition(new THREE.Vector3())).sub(bone.position).normalize();
+  const to = parent.worldToLocal(target.clone()).sub(bone.position).normalize();
+  const turn = new THREE.Quaternion().setFromUnitVectors(from, to);
+  bone.quaternion.premultiply(turn);
+  bone.updateWorldMatrix(false, true);
+}
+
+function bendMotoLimb([upper, lower, end], target, pole) {
+  const start = upper.getWorldPosition(new THREE.Vector3());
+  const middle = lower.getWorldPosition(new THREE.Vector3());
+  const finish = end.getWorldPosition(new THREE.Vector3());
+  const a = start.distanceTo(middle),
+    b = middle.distanceTo(finish);
+  const dir = target.clone().sub(start);
+  const distance = clamp(dir.length(), Math.abs(a - b) + 0.001, a + b - 0.001);
+  dir.normalize();
+  const projected = (a * a - b * b + distance * distance) / (2 * distance);
+  pole.addScaledVector(dir, -pole.dot(dir)).normalize();
+  middle
+    .copy(start)
+    .addScaledVector(dir, projected)
+    .addScaledVector(pole, Math.sqrt(Math.max(0, a * a - projected * projected)));
+  aimMotoBone(upper, lower, middle);
+  aimMotoBone(lower, end, target);
+}
+
+function setMotoBoneWorldRotation(bone, rotation) {
+  bone.quaternion.copy(bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(rotation));
+  bone.updateWorldMatrix(false, true);
+}
+
+function gripMotoHandle(grip, hand, direction, bikeRotation) {
+  const desired = bikeRotation.clone().multiply(direction).multiply(grip.rest);
+  setMotoBoneWorldRotation(hand, desired);
+  for (const [index, finger] of grip.fingers.entries()) {
+    const bend = grip.flex[index];
+    finger.quaternion.copy(grip.restDigits[index]).multiply(bend);
+  }
+}
+
 function rideMoto(H) {
   if (!H.rb) {
-    const by = (n) => H.skeleton.bones.find((b) => b.name === n);
-    H.rb = { sp: by('spine_02'), ul: by('upperarm_l'), ur: by('upperarm_r'), ll: by('lowerarm_l'), lr: by('lowerarm_r') };
+    const by = (name) => H.skeleton.bones.find((bone) => bone.name === name);
+    const chain = (names, side) => names.map((name) => by(name + '_' + side));
+    const bind = (bone) => H.skeleton.boneInverses[H.skeleton.bones.indexOf(bone)].clone().invert();
+    const grips = ['l', 'r'].map((side, i) => {
+      const hand = by('hand_' + side);
+      const rest = new THREE.Quaternion().setFromRotationMatrix(bind(hand));
+      const chirality = i === 0 ? 1 : -1;
+      // In the T-pose the fingers point sideways and the palm faces down.
+      const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (-chirality * Math.PI) / 2);
+      rest.premultiply(turn);
+      const fingers = ['index', 'middle', 'ring', 'pinky'].flatMap((finger) => ['01', '02', '03'].map((n) => by(finger + '_' + n + '_' + side)));
+      const restDigits = fingers.map((bone) => new THREE.Quaternion().setFromRotationMatrix(bind(bone.parent).invert().multiply(bind(bone))));
+      // Each finger has a different bone frame. Store its bend in that frame below.
+      const flex = fingers.map((bone, index) => {
+        const world = new THREE.Quaternion().setFromRotationMatrix(bind(bone));
+        const local = new THREE.Vector3(0, 0, -chirality).applyQuaternion(world.invert());
+        return new THREE.Quaternion().setFromAxisAngle(local, [0.86, 1.13, 0.76][index % 3]);
+      });
+      const palm = new THREE.Vector3()
+        .setFromMatrixPosition(bind(by('middle_01_' + side)))
+        .sub(new THREE.Vector3().setFromMatrixPosition(bind(hand)));
+      const ankle = by('foot_' + side);
+      const toe = by('ball_' + side);
+      const ankleBind = bind(ankle);
+      const footRest = new THREE.Quaternion().setFromRotationMatrix(ankleBind);
+      const anklePoint = new THREE.Vector3().setFromMatrixPosition(ankleBind);
+      const sole = new THREE.Vector3().setFromMatrixPosition(bind(toe));
+      sole.y = -0.006;
+      const arm = chain(['upperarm', 'lowerarm', 'hand'], side);
+      return {
+        rest,
+        fingers,
+        restDigits,
+        flex,
+        palm: palm.applyQuaternion(turn),
+        arm,
+        lengths: arm.map((b) => b.position.clone()),
+        footRest,
+        soleToAnkle: anklePoint.sub(sole)
+      };
+    });
+    H.rb = {
+      grips,
+      pelvis: by('pelvis'),
+      spine: by('spine_01'),
+      chest: by('spine_02'),
+      neck: by('neck_01'),
+      arms: grips.map((grip) => grip.arm),
+      legs: ['l', 'r'].map((s) => chain(['thigh', 'calf', 'foot'], s))
+    };
   }
-  const B = H.rb,
-    Q = RIDE_Q,
-    k = H.moto === 'naked' ? 1 : 0.7;
-  B.sp.quaternion.multiply(Q.q.setFromAxisAngle(Q.ax, 0.5 * k));
-  B.ul.quaternion.multiply(Q.q.setFromAxisAngle(Q.az, 0.6));
-  B.ur.quaternion.multiply(Q.q.setFromAxisAngle(Q.az, -0.6));
-  B.ll.quaternion.multiply(Q.q.setFromAxisAngle(Q.ax, -0.4));
-  B.lr.quaternion.multiply(Q.q.setFromAxisAngle(Q.ax, -0.4));
+  const { anchors, steering, posture, tuck = 0 } = H.moto;
+  const { pelvis, spine, chest, neck, arms, legs, grips } = H.rb;
+  const bike = H.root.parent;
+  // The renderer may suspend transforms for culled traffic; pose fitting needs their current world matrices.
+  bike.matrixWorldAutoUpdate = true;
+  H.root.matrixWorldAutoUpdate = true;
+  H.root.updateWorldMatrix(true, true);
+  const seat = new THREE.Vector3(...anchors.ASIENTO_PILOTO);
+  const scale = H.body.scale.y;
+  const sport = posture >= 0.39;
+  if (sport) seat.z += 0.05;
+  seat.z -= (sport ? 0.105 : 0.065) * tuck;
+  const barTurn = steering.quaternion.y;
+  seat.z += 0.12 * Math.abs(barTurn);
+  const hipClearance = (H.female ? 0.071 : 0.064) + 0.016 * Math.min(1, H.look.build?.fat || 0);
+  seat.y += hipClearance * scale - 0.018 * tuck;
+  H.root.position.add(seat.clone().sub(bike.worldToLocal(pelvis.getWorldPosition(new THREE.Vector3()))));
+  H.root.updateWorldMatrix(false, true);
+  const leanLimit = sport ? 0.94 + 0.33 * tuck : 0.81 + 0.13 * tuck;
+  const lean = Math.min(leanLimit, posture + Math.max(0, 0.99 - scale) * 0.7 + (sport ? 0.19 : 0) + (sport ? 0.49 : 0.33) * tuck);
+  const orient = (bone, next, direction) =>
+    aimMotoBone(bone, next, bone.getWorldPosition(new THREE.Vector3()).add(direction.transformDirection(bike.matrixWorld)));
+  const pivot = new THREE.Vector3(...anchors.PIVOTE_DIRECCION);
+  const bikeRotation = bike.getWorldQuaternion(new THREE.Quaternion());
+  const wrists = arms.map((_, i) => {
+    const grip = grips[i];
+    const hand = new THREE.Vector3(...anchors[i === 0 ? 'MANO_D' : 'MANO_I']);
+    hand.sub(grip.palm.clone().multiplyScalar(scale));
+    hand.z += 0.009;
+    hand.y += 0.02;
+    return bike.localToWorld(hand.sub(pivot).applyQuaternion(steering.quaternion).add(pivot));
+  });
+  // Shorter riders incline their torso only as far as needed to reach the rotating bars.
+  const armReach = arms.map(([shoulder, elbow, wrist]) => {
+    const joint = elbow.getWorldPosition(new THREE.Vector3());
+    return joint.distanceTo(shoulder.getWorldPosition(new THREE.Vector3())) + joint.distanceTo(wrist.getWorldPosition(new THREE.Vector3()));
+  });
+  const baseChest = chest.quaternion.clone();
+  for (let angle = lean; ; angle += 0.08) {
+    chest.quaternion.copy(baseChest);
+    if (posture >= 0.39) orient(pelvis, spine, new THREE.Vector3(0, Math.cos(angle * 0.42), Math.sin(angle * 0.42)));
+    orient(spine, chest, new THREE.Vector3(0, Math.cos(angle), Math.sin(angle)));
+    const chestLean = angle * 0.8 + (sport ? 0.36 : 0.18) * tuck;
+    orient(chest, neck, new THREE.Vector3(0, Math.cos(chestLean), Math.sin(chestLean)));
+    if (Math.abs(barTurn) > 0.0001) {
+      // Twist around the spine rather than leaving the outside shoulder behind the bar.
+      const rotation = chest.getWorldQuaternion(new THREE.Quaternion());
+      const up = neck.getWorldPosition(new THREE.Vector3()).sub(chest.getWorldPosition(new THREE.Vector3())).normalize();
+      setMotoBoneWorldRotation(chest, new THREE.Quaternion().setFromAxisAngle(up, 1.8 * barTurn).multiply(rotation));
+    }
+    if (
+      angle >= leanLimit ||
+      arms.every(([shoulder], i) => shoulder.getWorldPosition(new THREE.Vector3()).distanceTo(wrists[i]) < armReach[i] - 0.014)
+    )
+      break;
+  }
+  // Use the seated clip's forward gaze as the reference, then extend the neck along the upper spine.
+  orient(neck, H.head, new THREE.Vector3(0, 1, 0.04));
+  const forwardHead = H.head.getWorldQuaternion(new THREE.Quaternion());
+  // Both links contribute to the visible neck. The base of the neck starts high above the clavicles.
+  // Lower it within the upper torso and bring the head closer, without moving or scaling the shoulders.
+  neck.position.multiplyScalar(0.84);
+  neck.updateWorldMatrix(false, true);
+  const neckBase = neck.getWorldPosition(new THREE.Vector3());
+  const spineDirection = neckBase.clone().sub(chest.getWorldPosition(new THREE.Vector3()));
+  aimMotoBone(neck, H.head, neckBase.clone().add(spineDirection));
+  H.head.position.multiplyScalar(0.55);
+  const axis = new THREE.Vector3(1, 0, 0).applyQuaternion(bikeRotation);
+  const pitch = new THREE.Quaternion().setFromAxisAngle(axis, 0.19 + 0.34 * tuck);
+  setMotoBoneWorldRotation(H.head, pitch.multiply(forwardHead));
+  for (let i = 0; i < 2; i++) {
+    const side = i === 0 ? 1 : -1;
+    const suffix = side > 0 ? '_D' : '_I';
+    const grip = grips[i];
+    const ankle = legs[i][2];
+    const support = new THREE.Vector3(...anchors['PIE' + suffix]);
+    const footAngle = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), side * 0.1);
+    const foot = support.clone().add(grip.soleToAnkle.clone().multiplyScalar(scale).applyQuaternion(footAngle));
+    foot.y += 0.004;
+    bendMotoLimb(legs[i], bike.localToWorld(foot), new THREE.Vector3(side * 0.65, 0, 1).transformDirection(bike.matrixWorld));
+    setMotoBoneWorldRotation(ankle, bikeRotation.clone().multiply(footAngle).multiply(grip.footRest));
+
+    const target = wrists[i];
+    const direction = new THREE.Vector3(side * 0.48, -1, -0.5).transformDirection(bike.matrixWorld);
+    const turn = steering.quaternion;
+    // Reach via the shoulder first. Only stretch the upper arm and forearm for the small remainder.
+    const [shoulder, elbow, wrist] = grip.arm;
+    const origin = shoulder.getWorldPosition(new THREE.Vector3());
+    const delta = target.clone().sub(origin);
+    const distance = delta.length();
+    const shortfall = Math.max(0, distance - armReach[i] + 0.021);
+    if (shortfall > 0) {
+      const shift = Math.min(0.095, shortfall * 0.8);
+      shoulder.position.copy(shoulder.parent.worldToLocal(origin.addScaledVector(delta.normalize(), shift)));
+      shoulder.updateWorldMatrix(false, true);
+      const scale = 1 + (shortfall - shift) / armReach[i];
+      elbow.position.copy(grip.lengths[1]).multiplyScalar(scale);
+      wrist.position.copy(grip.lengths[2]).multiplyScalar(scale);
+    }
+    bendMotoLimb(arms[i], target, direction);
+    gripMotoHandle(grip, arms[i][2], turn, bikeRotation);
+  }
 }
 function punchSkinned(H) {
   const n = H.lastPunch === 'Punch_Jab' ? 'Punch_Cross' : 'Punch_Jab';
@@ -617,6 +822,23 @@ function punchSkinned(H) {
   a.play();
   H.oneShot = (HUM.clips[n].duration / 1.5) * 0.8;
 }
+function restoreMotoPose(human) {
+  if (!human.moto?.basePose) return;
+  for (const [bone, position, rotation] of human.moto.basePose) {
+    bone.position.copy(position);
+    bone.quaternion.copy(rotation);
+  }
+}
+
+function animateMotoRider(human, speed, dt) {
+  if (human.moto) {
+    const progress = clamp((speed * 3.6 - 100) / 78, 0, 1);
+    const target = progress * progress * (3 - 2 * progress);
+    human.moto.tuck = lerp(human.moto.tuck || 0, target, 1 - Math.exp(-5 * dt));
+  }
+  animHuman(human, dt, 0);
+}
+
 function hitSkinned(H) {
   const n = Math.random() < 0.5 ? 'Hit_Chest' : 'Hit_Head';
   const a = play(H, n, 0.05, 1.2);
@@ -627,11 +849,13 @@ function hitSkinned(H) {
 // ---- pools (audit P0.2): street people are built while the game loads and reused, never created or thrown away
 // during play (no stutter when they appear, no memory growing while you walk around)
 const HPOOL = { ped: [], can: [], cop: [] };
-function takeHuman(kind, make) {
-  const l = HPOOL[kind];
-  const H = l && l.length ? l.splice(Math.floor(Math.random() * l.length), 1)[0] : make();
-  H.root.visible = true;
-  return H;
+function takeHuman(kind, make, fits) {
+  const pool = HPOOL[kind];
+  const available = fits && pool ? pool.filter(fits) : pool;
+  const human = available?.length ? available[Math.floor(Math.random() * available.length)] : make();
+  if (available?.length) pool.splice(pool.indexOf(human), 1);
+  human.root.visible = true;
+  return human;
 }
 function releaseHuman(kind, H) {
   if (H.root.parent) H.root.parent.remove(H.root);

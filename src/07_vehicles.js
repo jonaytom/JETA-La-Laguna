@@ -384,8 +384,6 @@ const PERFORMANCE_BY_MODEL = {
   ltg: [214, 10.2],
   chayan: [207, 9.8],
   seta128: [132, 5.6],
-  xadv: [168, 9.4],
-  z900: [218, 13.2],
   basura: [82, 2.9],
   bomberos: [103, 3.9],
   canter: [108, 4.0],
@@ -393,6 +391,7 @@ const PERFORMANCE_BY_MODEL = {
   sprinter: [136, 5.3]
 };
 function vehiclePerformance(model, type) {
+  if (model?.moto) return [model.moto.top, model.moto.acc];
   return PERFORMANCE_BY_MODEL[model?.id] || PERFORMANCE_BY_CATEGORY[model?.cat] || PERFORMANCE_BY_TYPE[type];
 }
 const CARS = [];
@@ -401,10 +400,6 @@ const CARPOOL = {};
 // the paint material and any geometry not marked userData.shared; the moto rider goes back to the people pool.
 function disposeCarMesh(m, rider) {
   if (rider) {
-    if (rider.helm) {
-      rider.helm.parent && rider.helm.parent.remove(rider.helm);
-      rider.helm = null;
-    }
     unseatHuman(rider);
     releaseHuman('ped', rider);
   }
@@ -430,6 +425,7 @@ class Car {
     const [topSpeed, acceleration] = vehiclePerformance(model, type);
     this.T.maxV = topSpeed / 3.6;
     this.T.acc = acceleration;
+    if (model?.moto) this.T.grip = 10;
     // v1.4.47 (Jonay: «el Gold Edition, además de correr un 20 % más, también debe frenar un 20 % más, o no hay quien lo frene»)
     this.T.brkK = model && model.id === 'reventonGold' ? 1.2 : 1;
     // pool (audit P0.2): traffic cars that leave are kept and reused instead of building a new model every time
@@ -452,17 +448,7 @@ class Car {
       if (this.rider) this.rider.root.visible = false;
     }
     if (m.moto && !pooled) {
-      this.rider = takeHuman('ped', () => makeHuman({ cap: null, random: true }));
-      seatHuman(this.rider, model);
-      const helm = new THREE.Mesh(
-        shGeo('helmet', () => new THREE.SphereGeometry(0.15, 12, 10)),
-        M(pick([0x111111, 0xf2f2f2, 0xb3261e, 0x1f4e8c]), 0.3, 0.3)
-      );
-      helm.position.y = 0.06;
-      this.rider.head.add(helm);
-      this.rider.helm = helm;
-      m.g.add(this.rider.root);
-      this.rider.root.visible = false;
+      this.rider = createMotoRider(m, model);
     }
     Object.assign(this, { mesh: m.g, body: m.body, wheels: m.wheels, hl: m.hl, tl: m.tl, bar: m.bar, paint: m.paint });
     this.lightBody = m.lightBody ?? null;
@@ -523,6 +509,7 @@ class Car {
     const broken = this.health <= 0;
     const thr = broken ? 0 : c.thr,
       brk = c.brk;
+    const bike = this.model?.moto;
     const vk = T.maxV * 0.22; // grip-limited launch, then power-limited (a ~ P / v)
     if (thr > 0) {
       if (vf < -0.5) vf += 18 * thr * dt;
@@ -532,27 +519,33 @@ class Car {
     // incluso patinar, y si al patinar suelta humillo ya sería brutal»): held down, the brake bites harder (up to +70 % in
     // 0.6 s); over ~70 km/h a full stop locks the wheels: the tyres squeal and smoke (brakeSmoke)
     this.brkT = brk > 0.5 && vf > 0.5 ? (this.brkT || 0) + dt : 0;
-    this.locked = this.brkT > 0.6 && vf > 19; // (v1.4.54, Jonay: «ahora clava demasiado… el clavado un poco más tarde»)
+    this.locked = !bike && this.brkT > 0.6 && vf > 19; // (v1.4.54, Jonay: «ahora clava demasiado… el clavado un poco más tarde»)
     if (brk > 0) {
-      if (vf > 0.5) vf -= 20 * T.brkK * brk * (1 + 0.5 * Math.min(1, this.brkT / 1.2)) * dt;
-      else if (!broken && this.driver) vf -= T.acc * 0.6 * brk * dt * (vf > -9 ? 1 : 0);
+      if (vf > 0.5) {
+        const force = bike ? 9.2 : 20 * T.brkK * (1 + 0.5 * Math.min(1, this.brkT / 1.2));
+        vf -= bike ? Math.min(vf, force * brk * dt) : force * brk * dt;
+      } else if (!broken && this.driver) {
+        const limit = bike ? -1.8 : -9;
+        vf -= T.acc * (bike ? 0.24 : 0.6) * brk * dt * (vf > limit ? 1 : 0);
+      }
     } /* braking at a standstill means reverse, but only with someone at the wheel */
     if (thr === 0 && brk === 0) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 2.2 * dt);
     // aerodynamic drag tuned so the flat-road terminal speed is ~97% of the model's top speed; downhill can go a bit over
     vf -= vf * Math.abs(vf) * ((0.05 * T.acc * 0.22) / (T.maxV * T.maxV)) * dt;
-    if (vf > T.maxV * 1.22) vf = T.maxV * 1.22;
+    if (!bike && vf > T.maxV * 1.22) vf = T.maxV * 1.22;
     // slope
     const HG = this.Gf || heightAt;
     const hf = HG(this.x + fx * 1.5, this.z + fz * 1.5),
       hb = HG(this.x - fx * 1.5, this.z - fz * 1.5);
     vf -= 9.8 * ((hf - hb) / 3) * dt * 0.8;
+    if (bike) vf = clamp(vf, -1.8, T.maxV);
     if (!this.driver && brk > 0 && Math.abs(vf) < 1) {
       vf = 0;
       vr *= 0.5;
     } // a parked car with the brake on stays put, even on a slope
     // handbrake: the rear wheels lock. They brake (rear only, ~0.5 g), lose their side grip (the tail slides out) and the
     // car turns tighter; the car keeps part of its momentum in the old direction (drift). Grip comes back gradually.
-    const hbT = c.hb ? 1 : 0;
+    const hbT = c.hb && !bike ? 1 : 0;
     this.hbA = (this.hbA || 0) + (hbT - (this.hbA || 0)) * clamp(dt * (hbT ? 12 : 2.5), 0, 1);
     const hbA = this.hbA;
     if (c.hb) {
@@ -561,7 +554,7 @@ class Car {
     }
     const grip = lerp(T.grip * (broken ? 0.6 : 1), 1.5, hbA);
     vr *= Math.exp(-grip * dt);
-    const wb = T.L * 0.6;
+    const wb = bike ? bike.anchors.EJE_DELANTERO[2] - bike.anchors.EJE_TRASERO[2] : T.L * 0.6;
     // v1.4.41 (Jonay, 22-nov: «a grandes velocidades se vuelve incontrolable, debería tener un ángulo de giro menor a mayor
     // velocidad»): besides the usual reduction, the wheel never turns more than the tyres can hold: a turn of at most
     // ~15 m/s² sideways (at 300 km/h a bend of ~460 m, at 100 km/h of ~50 m; at 50 km/h barely noticed). The handbrake
@@ -578,8 +571,14 @@ class Car {
       hiK = clamp((av - 41.7) / 15, 0, 1),
       baseSteer = 0.56 / (1 + av / 13),
       gripSteer = v2 > 1 ? Math.atan((wb * 38) / v2) : 1;
-    const maxSteer = lerp(baseSteer, Math.min(baseSteer, gripSteer), hiK);
-    this.steer = lerp(this.steer, c.steer * maxSteer, clamp((dt * 5.5) / (1 + (hiK * Math.max(0, av - 41.7)) / 25), 0, 1));
+    if (bike) {
+      const maxSteer = motoSteerAngle(bike.steer, wb, av);
+      const response = lerp(10, 2.7, clamp((av - 5) / 32, 0, 1));
+      this.steer = clamp(lerp(this.steer, c.steer * maxSteer, 1 - Math.exp(-response * dt)), -maxSteer, maxSteer);
+    } else {
+      const maxSteer = lerp(baseSteer, Math.min(baseSteer, gripSteer), hiK);
+      this.steer = lerp(this.steer, c.steer * maxSteer, clamp((dt * 5.5) / (1 + (hiK * Math.max(0, av - 41.7)) / 25), 0, 1));
+    }
     this.yawRate = ((vf * Math.tan(this.steer)) / wb) * (1 + 0.7 * hbA);
     if (hbA > 0.05 && Math.abs(vf) > 3) this.yawRate += Math.sign(vf) * c.steer * hbA * Math.min(0.75, Math.abs(vf) / 16); // the unloaded tail swings out
     this.h += this.yawRate * dt;
@@ -835,30 +834,38 @@ class Car {
     this.pitch = lerp(this.pitch, tp, 0.2);
     this.roll = lerp(this.roll, tr, 0.2);
     this.mesh.position.set(this.x, this.y, this.z);
-    if (this.type === 'moto') {
-      this.lean = lerp(this.lean || 0, clamp(-this.yawRate * Math.max(0, this.fwdV) * 0.06, -0.6, 0.6), 0.15);
+    if (this.model?.moto) {
+      this.lean = lerp(this.lean || 0, clamp(-this.yawRate * Math.max(0, this.fwdV) * 0.06, -0.6, 0.6), 1 - Math.exp(-10 * dt));
       this.roll = this.lean;
-      if (this.rider) {
-        this.rider.root.visible = this.driver === 'ai' || this.driver === 'police';
-        if (this.rider.root.visible) animHuman(this.rider, dt, 0);
-      }
-      if (this.driver === 'player' && typeof playerHuman !== 'undefined' && playerHuman.root.parent === this.mesh) animHuman(playerHuman, dt, 0);
-    } // seated riders were never animated: they stood stiff on the moto
+    }
     this.mesh.rotation.set(0, 0, 0);
     this.mesh.rotateY(this.h);
     this.mesh.rotateX(this.pitch);
     this.mesh.rotateZ(this.roll);
+    if (this.model?.moto) {
+      const steering = this._m.steering;
+      steering.quaternion.setFromAxisAngle(steering.userData.axis, this.steer);
+      const carryingAI = this.driver === 'ai' || this.driver === 'police';
+      if (this.rider) {
+        this.rider.root.visible = carryingAI;
+        if (carryingAI) animateMotoRider(this.rider, this.fwdV, dt);
+      }
+      if (this.driver === 'player' && playerHuman.root.parent === this.mesh) animateMotoRider(playerHuman, this.fwdV, dt);
+    }
     // body lean
     const lat = clamp(-this.yawRate * this.fwdV * 0.012, -0.08, 0.08);
-    this.body.rotation.z = lerp(this.body.rotation.z, lat, 0.15);
+    if (!this.model?.moto) this.body.rotation.z = lerp(this.body.rotation.z, lat, 0.15);
     const acc = (this.fwdV - (this.prevV ?? this.fwdV)) / Math.max(dt, 1e-3);
     this.prevV = this.fwdV;
-    this.body.rotation.x = lerp(this.body.rotation.x, clamp(-acc * 0.004, -0.05, 0.05), 0.1);
+    if (!this.model?.moto) this.body.rotation.x = lerp(this.body.rotation.x, clamp(-acc * 0.004, -0.05, 0.05), 0.1);
     this.wheelRot += (this.fwdV * dt) / 0.33;
     if (!(this.ctl && this.ctl.hb)) this.rearRot = this.wheelRot; // locked rear wheels stop turning
     for (const w of this.wheels) {
-      w.w.rotation.x = w.front ? this.wheelRot : (this.rearRot ?? this.wheelRot);
-      if (w.front) w.piv.rotation.y = this.steer;
+      if (w.radius) w.w.rotation.x += (this.fwdV * dt) / w.radius;
+      else {
+        w.w.rotation.x = w.front ? this.wheelRot : (this.rearRot ?? this.wheelRot);
+        if (w.front) w.piv.rotation.y = this.steer;
+      }
     }
     if (this.lightBody) {
       const material = this.driver ? litCarBodyMat : restMat;
@@ -866,6 +873,7 @@ class Car {
     }
     const braking = this.ctl.brk > 0 && this.fwdV > 0.5;
     for (const t of this.tl) t.material = braking ? tailBrakeMat : tailMat;
+    for (const t of this._m.brakeLights || []) t.mesh.material = braking ? t.brake : t.idle;
     if (this.bar) {
       const on = this.siren && Math.floor(performance.now() / 180) % 2;
       this.bar.children[0].material.emissiveIntensity = on ? 4 : 0;
@@ -983,7 +991,7 @@ function unstuck(car, dt) {
 function spawnTraffic(car, e, dir, s) {
   car.mode = 'traffic';
   car.driver = 'ai';
-  car.tr = { e, dir, s, v: GRAPH.edges[e].speed * 0.8, off: laneOff(GRAPH.edges[e], dir) };
+  car.tr = { e, dir, s, v: Math.min(car.type === 'moto' ? car.T.maxV : Infinity, GRAPH.edges[e].speed * 0.8), off: laneOff(GRAPH.edges[e], dir) };
   GRAPH.sample(e, dir, s, car.tr.off, tmpS);
   car.x = tmpS.x;
   car.z = tmpS.z;
@@ -1055,6 +1063,8 @@ function updateTraffic(car, dt) {
   let E = GRAPH.edges[tr.e];
   const { ahead } = updateTrafficPart1(car, tr);
   let target = E.speed * (car.type === 'bus' ? 0.75 : 1) * (car.personality || 1);
+  const bike = car.model?.moto;
+  if (bike) target = Math.min(target, car.T.maxV);
   if (ahead < 12) target = Math.min(target, Math.max(0, ahead) * 0.8);
   // slow in curves: look at heading change ahead
   GRAPH.sample(tr.e, tr.dir, Math.min(tr.s + 12, E.len), 0, tmpS);
@@ -1076,7 +1086,8 @@ function updateTraffic(car, dt) {
       } else if (sg.kind === 'ceda' && rem < 1.2) tr.stopE = tr.e;
     }
   }
-  tr.v = lerp(tr.v, target, clamp(dt * (target < tr.v ? 5 : 0.8), 0, 1)); // (v1.4.52, Jonay: «los coches deben frenar más»: 3 → 5)
+  const nextV = lerp(tr.v, target, clamp(dt * (target < tr.v ? 5 : 0.8), 0, 1));
+  tr.v = bike ? Math.min(nextV, tr.v + bike.acc * dt) : nextV; // (v1.4.52, Jonay: «los coches deben frenar más»: 3 → 5)
   if (ahead < 1) tr.v = 0;
   tr.stuck = tr.v < 0.4 && ahead < 4 ? (tr.stuck || 0) + dt : 0;
   car.honk = ahead < 3 && !PLAYER.car ? 0 : car.honk;
@@ -1363,6 +1374,18 @@ function buildParkedPart2() {
     );
     PARKED.slots.length = 0;
     PARKED.slots.push(...keep);
+    if (STREET_MOTOS.length) {
+      // Sample the final occupied spaces without replacement. The on-street and garage totals stay the same.
+      const candidates = keep.slice();
+      const count = Math.round(candidates.length * 0.15);
+      for (let i = 0; i < count; i++) {
+        const j = Math.floor(Math.random() * candidates.length);
+        const slot = candidates[j];
+        candidates[j] = candidates[candidates.length - 1];
+        candidates.pop();
+        slot.type = pickW(STREET_MOTOS).id;
+      }
+    }
   } // v0.99.6: also the car parks' rows (a footpath crosses them)
   PARKED.slots.forEach((s, i) => {
     // v1.4.47 (Jonay: «otro enterrado»): on the asphalt as it is drawn (carSurfAt, 04_world.js), as the cars that move
@@ -1388,7 +1411,6 @@ function buildParkedPart2() {
   })();
   const template = (model, wheelModel, key) => {
     if (TPL[key]) return TPL[key];
-    const G = modelGeometry(model);
     const P = [],
       N = [],
       C = [],
@@ -1405,6 +1427,18 @@ function buildParkedPart2() {
         F.push(flag);
       }
     };
+    if (model.moto) {
+      const asset = MOTO_DATA.bikes[model.id];
+      for (const part of motoParts(asset.parked)) {
+        const g = part.geometry.toNonIndexed();
+        g.scale(CAR_SCALE, CAR_SCALE, CAR_SCALE);
+        const color = part.paint ? cc.setRGB(1, 1, 1) : part.material.transparent ? glassC : part.material.color;
+        push(g, part.paint ? 1 : 0, color);
+        g.dispose();
+      }
+      return (TPL[key] = { P: new Float32Array(P), N: new Float32Array(N), C: new Float32Array(C), F: new Uint8Array(F) });
+    }
+    const G = modelGeometry(model);
     if (G.paint) push(G.paint, 1);
     if (G.rest) push(G.rest, 0);
     if (G.glass) push(G.glass, 0, glassC);

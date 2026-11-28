@@ -95,10 +95,12 @@ function makeHumanLegacyPart2(hips, mShirt, mSkin, o, mHair) {
   const hairM = new THREE.Mesh(new THREE.SphereGeometry(0.128, 16, 10, 0, Math.PI * 2, 0, o.longHair ? Math.PI * 0.75 : Math.PI * 0.5), mHair);
   hairM.position.y = 0.015;
   hairM.position.z = -0.01;
+  hairM.userData.hair = true;
   head.add(hairM);
   if (o.longHair) {
     const h2 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.25, 0.08), mHair);
     h2.position.set(0, -0.08, -0.08);
+    h2.userData.hair = true;
     head.add(h2);
   }
   const nose = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.04, 0.04), mSkin);

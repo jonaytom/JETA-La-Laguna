@@ -42,6 +42,8 @@ D['SH']=SH2
 D['BRAND']=BRAND
 # v1.4.42: the car models (all our own, Blender): data/coches.json
 D['CM']=json.load(open('data/coches.json',encoding='utf-8'))['m']
+moto_data=json.load(open('data/motos.json',encoding='utf-8'))
+D['MOTO']=moto_data
 # v1.0.4: buildings of the Catastro missing in the OSM, and the walls and fences of the OSM (tools/catastro_add.py)
 D['CB']=json.load(open('data/catastro_add.json',encoding='utf-8')) if os.path.exists('data/catastro_add.json') else []
 # v1.4.48: the buildings of the Catastro the game still lacked (tools/catastro_vs_juego.py, against the final footprints)
@@ -119,11 +121,13 @@ def make_folder():
     shutil.rmtree(J, ignore_errors=True)
     for d in ('js', 'datos', 'lib', 'lanzador'): os.makedirs(os.path.join(G, d))
     s = make('./lib/three.module.min.js', False)
-    s = s.replace('<script id="mapdata" type="application/json">' + data + '</script>', '<script src="datos/mapa.js"></script>', 1)
+    s = s.replace('<script id="mapdata" type="application/json">' + data + '</script>', '<script src="datos/mapa.js"></script><script src="datos/motos.js"></script>', 1)
     s = s.replace('<script type="module">\n' + js + '\n</script>', '<script type="module" src="js/juego.js"></script>', 1)
     assert 'datos/mapa.js' in s and 'js/juego.js' in s, 'make_folder: la plantilla ha cambiado'
     open(os.path.join(G, 'index.html'), 'w', encoding='utf-8').write(s)
-    open(os.path.join(G, 'datos', 'mapa.js'), 'w', encoding='utf-8').write('window.__MAPDATA = ' + data + ';\n')
+    map_data = json.dumps({k: v for k, v in D.items() if k != 'MOTO'}, separators=(',', ':'), ensure_ascii=False)
+    open(os.path.join(G, 'datos', 'mapa.js'), 'w', encoding='utf-8').write('window.__MAPDATA = ' + map_data + ';\n')
+    open(os.path.join(G, 'datos', 'motos.js'), 'w', encoding='utf-8').write('window.__MAPDATA.MOTO = ' + json.dumps(moto_data, separators=(',', ':')) + ';\n')
     # the game in one module (all src/ files share one scope), with a line-by-line source map back to src/
     files = sorted(glob.glob('src/*.js')); parts = []; maps = []; B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
     def vlq(v):

@@ -162,7 +162,7 @@ function enterCar(t) {
   AUDIO.door();
   if (car.type === 'moto') {
     car.mesh.add(playerHuman.root);
-    seatHuman(playerHuman, car.model);
+    seatHuman(playerHuman, car.model, car._m.steering);
     playerHuman.root.visible = true;
   }
   HUD.vehicle(
@@ -187,7 +187,7 @@ function enterCar(t) {
 function exitCar() {
   const car = PLAYER.car;
   if (!car) return;
-  if (car.speed > 8) return;
+  if (car.speed > 8 && !PLAYER.dead) return;
   const fx = Math.sin(car.h),
     fz = Math.cos(car.h);
   if (car.low && underground(car.x, car.z, car.y)) {

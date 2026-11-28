@@ -44,37 +44,39 @@ olecorsa|Ole Corsario|Utilitario|corsario|compact|4.06|1.765|1.433|8
 olecorsaL|Ole Corsario|Utilitario|corsario-lejos|compact|4.06|1.765|1.433|0
 mocco|Ole Mocco|Crossover|mocco|suv|4.151|1.791|1.534|4
 moccoL|Ole Mocco|Crossover|mocco-lejos|suv|4.151|1.791|1.534|0
-tyaiza|Totuya Yaiza|Utilitario|yaiza|compact|3.94|1.745|1.5|11
-tyaizaL|Totuya Yaiza|Utilitario|yaiza-lejos|compact|3.94|1.745|1.5|0
+tyaiza|Totuya Yaiza|Utilitario|yaiza|compact|3.87|1.745|1.5|11
+tyaizaL|Totuya Yaiza|Utilitario|yaiza-lejos|compact|3.87|1.745|1.5|0
 helado|Guanchazen Helado|Utilitario|helado|compact|4.053|1.751|1.448|9
 heladoL|Guanchazen Helado|Utilitario|helado-lejos|compact|4.053|1.751|1.448|0
 dsendero|Damian Sendero|Utilitario|sendero|compact|4.057|1.733|1.523|9
 dsenderoL|Damian Sendero|Utilitario|sendero-lejos|compact|4.057|1.733|1.523|0
-beluga|Troceen Beluga|Monovolumen|beluga|van|4.38|1.81|1.801|4
-belugaL|Troceen Beluga|Monovolumen|beluga-lejos|van|4.38|1.81|1.801|0
+beluga|Troceen Beluga|Monovolumen|beluga|van|4.38|1.81|1.743|4
+belugaL|Troceen Beluga|Monovolumen|beluga-lejos|van|4.38|1.81|1.743|0
 vivita|Antonias Vivita|Furgoneta|vivita|van|5.14|1.928|1.89|3
 vivitaL|Antonias Vivita|Furgoneta|vivita-lejos|van|5.14|1.928|1.89|0
 newton3|Newton Style 3|Berlina eléctrica|style3|sedan|4.694|1.849|1.443|4
 newton3L|Newton Style 3|Berlina eléctrica|style3-lejos|sedan|4.694|1.849|1.443|0
 # v1.4.13: Raul Cactus (modelo de Fable) sustituye al Guagüen Te-Roque y sale igual que él
-cactus|Raul Cactus|Crossover|raul-cactus|suv|4.249|1.9|1.603|4
-cactusL|Raul Cactus|Crossover|raul-cactus-lejos|suv|4.249|1.9|1.603|0
+cactus|Raul Cactus|Crossover|raul-cactus|suv|4.227|1.797|1.576|4
+cactusL|Raul Cactus|Crossover|raul-cactus-lejos|suv|4.227|1.797|1.576|0
 # v1.4.14 (Jonay, 16-nov): 13 coches propios más; cada uno sustituye a un modelo viejo y sale igual que él
 clip|Raul Clip|Utilitario|clip|compact|4.05|1.798|1.44|9
 clipL|Raul Clip|Utilitario|clip-lejos|compact|4.05|1.798|1.44|0
 # v1.4.41 (Jonay, 22-nov): Niza Nano rehecho con la librería nueva (Nissan Micra; 11 691 / 828 triángulos)
 nano|Niza Nano|Utilitario|nano|compact|3.818|1.665|1.476|5
 nanoL|Niza Nano|Utilitario|nano-lejos|compact|3.818|1.665|1.476|0
-pimbo|Raul Pimbo|Urbano|pimbo|compact|3.789|1.72|1.491|5
-pimboL|Raul Pimbo|Urbano|pimbo-lejos|compact|3.789|1.72|1.491|0
+pimbo|Raul Pimbo|Urbano|pimbo|compact|3.714|1.72|1.491|5
+pimboL|Raul Pimbo|Urbano|pimbo-lejos|compact|3.714|1.72|1.491|0
 torson|Junway Torson|SUV|torson|suv|4.5|1.865|1.65|6
 torsonL|Junway Torson|SUV|torson-lejos|suv|4.5|1.865|1.65|0
 queguay|Niza Queguay|Crossover|queguay|suv|4.425|1.835|1.625|7
 queguayL|Niza Queguay|Crossover|queguay-lejos|suv|4.425|1.835|1.625|0
-mphs|MP HS|SUV|mphs|suv|4.323|1.809|1.6|4
-mphsL|MP HS|SUV|mphs-lejos|suv|4.323|1.809|1.6|0
+mphs|MP HS|SUV|mphs|suv|4.323|1.809|1.653|4
+mphsL|MP HS|SUV|mphs-lejos|suv|4.323|1.809|1.653|0
 mpyou|MP YOU|Compacto eléctrico|mpyou|compact|4.30|1.82|1.59|5
 mpyouL|MP YOU|Compacto eléctrico|mpyou-lejos|compact|4.30|1.82|1.59|0
+tonina|DYC Tonina|Compacto eléctrico|tonina|compact|3.99|1.72|1.59|5
+toninaL|DYC Tonina|Compacto eléctrico|tonina-lejos|compact|3.99|1.72|1.59|0
 vengator|Yoos Vengator|Crossover|vengator|suv|4.084|1.776|1.536|4
 vengatorL|Yoos Vengator|Crossover|vengator-lejos|suv|4.084|1.776|1.536|0
 ficus|Farm Ficus|Compacto|ficus|sedan|4.337|1.84|1.497|5
@@ -97,14 +99,14 @@ koala|Raul Koala|Monovolumen|koala|van|4.486|1.919|1.838|5
 koalaL|Raul Koala|Monovolumen|koala-lejos|van|4.486|1.919|1.838|0
 compi|Piyo Compi|Monovolumen|compi|van|4.38|1.81|1.803|4
 compiL|Piyo Compi|Monovolumen|compi-lejos|van|4.38|1.81|1.803|0
-cassi|Guanchazen Cassi|Monovolumen|cassi|van|4.408|1.793|1.822|4
-cassiL|Guanchazen Cassi|Monovolumen|cassi-lejos|van|4.408|1.793|1.822|0
+cassi|Guanchazen Cassi|Monovolumen|cassi|van|4.408|1.793|1.766|4
+cassiL|Guanchazen Cassi|Monovolumen|cassi-lejos|van|4.408|1.793|1.766|0
 traficc|Farm Traficc|Furgoneta|traficc|van|5.05|2.032|1.958|4
 traficcL|Farm Traficc|Furgoneta|traficc-lejos|van|5.05|2.032|1.958|0
 clever|Clever OneTwo|Microcoche|clever|compact|2.695|1.663|1.555|5
 cleverL|Clever OneTwo|Microcoche|clever-lejos|compact|2.695|1.663|1.555|0
-seta128|Seta 128|Urbano clásico|seta128|compact|3.595|1.527|1.37|2
-seta128L|Seta 128|Urbano clásico|seta128-lejos|compact|3.595|1.527|1.37|0
+seta128|Seta 128|Urbano clásico|seta128|compact|3.595|1.527|1.33|2
+seta128L|Seta 128|Urbano clásico|seta128-lejos|compact|3.595|1.527|1.33|0
 # v1.4.19 (Jonay, 17-nov): Fita Triplon, Totuya Hilos y Niza Navarra en lugar de los viejos (mismo peso); la policía (3 modelos: Seta Pantera, Niza Queguay y Ole Corsario) y la ambulancia (Farm Traficc), propios: no se tiñen, traen sus vinilos
 triplon|Fita Triplon|Furgoneta|triplon|van|4.756|1.832|1.845|3
 triplonL|Fita Triplon|Furgoneta|triplon-lejos|van|4.756|1.832|1.845|0
@@ -154,15 +156,7 @@ policia|Policía Local|Patrulla|polpantera|police|4.549|1.816|1.459|0
 guancheGT|JTM H4|Deportivo|h4|sport|4.783|1.852|1.442|2
 guancheGTL|JTM H4|Deportivo|h4-lejos|sport|4.783|1.852|1.442|0
 # motos y ciclomotores (Canarias: el scooter manda)
-pcx|Olita PeCeEquis 125|Scooter|scooter|moto|1.93|0.74|1.1|8
-forza|Olita Forzuda 125|Maxiscooter|maxi|moto|2.14|0.76|1.35|4
-nmax|Llamarada EneMax|Scooter|scooter|moto|1.94|0.74|1.12|4
-symphony|Sinsín Sinfonía|Scooter|scooter|moto|1.88|0.68|1.1|3
-agility|Quinqué Agilidad 50|Ciclomotor|scooter|moto|1.8|0.68|1.08|3
-vespa|Avispa Primavera|Scooter|vespa|moto|1.85|0.7|1.12|2
-xadv|Olita Equis-ADV|Maxiscooter|maxi|moto|2.2|0.84|1.4|2
-z900|Cachimba Zeta 900|Naked|naked|moto|2.07|0.83|1.08|2
-mt07|Llamarada EmeTe-Siete|Naked|naked|moto|2.08|0.78|1.1|2
+
 `
   .trim()
   .split('\n')
@@ -217,6 +211,7 @@ for (const [id, x, y] of [
   ['queguay', 0.65, 1.07],
   ['mphs', 0.7, 1.0],
   ['mpyou', 0.67, 0.95],
+  ['tonina', 0.65, 1.07],
   ['vengator', 0.73, 0.95],
   ['ficus', 0.67, 0.99],
   ['mepierdo', 0.73, 0.91],
@@ -371,9 +366,6 @@ const STREET_TRUCKS = MODEL_WEIGHTS.filter(([m]) => m.phys === 'truck');
 function pickModel(filter) {
   return pickW(filter ? MODEL_WEIGHTS.filter(([m]) => filter(m)) : MODEL_WEIGHTS);
 }
-// v1.4.47 (Jonay: «lo de la moto no lo afrontes… vamos a desactivarlas del juego por ahora hasta que hagamos motos con
-// Blender»): no motorbikes in the traffic (they were 15 %), nor where a «moto» was asked for (a car instead)
-const MOTOS_ON = false;
 function parkedModel() {
   return pickW(STREET_CARS);
 }
@@ -383,13 +375,16 @@ function modelForType(type) {
   if (type === 'police') return pick([VMODELS.policia, VMODELS.policia2, VMODELS.policia3].filter(Boolean)) || VMODELS.policia; // v1.4.19: 3 models
   if (type === 'sport') return VMODELS.guancheGT;
   if (type === 'bus') return VMODELS.guagua || null; // v1.4.21: our own guagua (before: the boxes of makeCarMesh)
-  if (type === 'moto') return MOTOS_ON ? pickModel((m) => m.phys === 'moto') : pickW(STREET_CARS);
+  if (type === 'moto') return pickW(STREET_MOTOS) || pickW(STREET_CARS);
   if (type === 'truck') return pickModel((m) => m.phys === 'truck' && m.id !== 'bomberos' && m.id !== 'ambulancia');
   return pickModel((m) => m.phys === type);
 }
 function trafficModel(edgeType) {
   const r = Math.random();
-  if (MOTOS_ON && r < 0.15) return pickModel((m) => m.phys === 'moto');
+  if (r < 0.15 && STREET_MOTOS.length) {
+    const motos = ['motorway', 'motorway_link'].includes(edgeType) ? MOTORWAY_MOTOS : STREET_MOTOS;
+    return pickW(motos);
+  }
   if (r < 0.2) return pickModel((m) => m.phys === 'taxi') || VMODELS.taxi;
   if (r < 0.32 && ['primary', 'secondary', 'tertiary', 'trunk', 'motorway', 'motorway_link'].includes(edgeType)) return pickW(STREET_TRUCKS);
   return pickW(STREET_CARS);
@@ -716,11 +711,13 @@ function modelGeometry(model) {
     beaconL: mk(bl),
     beaconR: mk(br),
     wheels,
-    plates: K.plates && Object.values(K.plates).map(({ center, right, up }) => ({
-      center: [(center[0] * sx), center[1] * sy, (center[2] - zc) * sz],
-      right: [right[0] * sx, right[1] * sy, right[2] * sz],
-      up: [up[0] * sx, up[1] * sy, up[2] * sz]
-    })),
+    plates:
+      K.plates &&
+      Object.values(K.plates).map(({ center, right, up }) => ({
+        center: [center[0] * sx, center[1] * sy, (center[2] - zc) * sz],
+        right: [right[0] * sx, right[1] * sy, right[2] * sz],
+        up: [up[0] * sx, up[1] * sy, up[2] * sz]
+      })),
     zmin,
     ymax
   };
@@ -1124,139 +1121,35 @@ function makeOwnCarMeshPart1(G, body, paint, model, g) {
   return { wheels, hl, tl, W, L, halfW, lightBody };
 }
 
-// ---------- motos y scooters (modelados a mano)
-const motoMats = { dark: M(0x1b1d20, 0.6, 0.3), chrome: M(0xc8ccd0, 0.25, 0.9), seat: M(0x151515, 0.85), tire: tireMat, light: headMat };
-function makeMotoMesh(model, color) {
-  const g = new THREE.Group();
-  const { body, paint, L, kind, wr, wheels } = makeMotoMeshPart1(g, color, model);
-  const { box, pod, fz, rz } = makeMotoMeshPart2(L, wr, body);
-  if (kind === 'naked') {
-    pod(0.34, 0.26, 0.5, paint, 0, 0.92, 0.15, -0.12); // tank
-    box(0.28, 0.3, 0.46, motoMats.dark, 0, 0.56, 0.08); // engine
-    box(0.3, 0.12, 0.3, motoMats.chrome, 0, 0.42, 0.12); // crankcase
-    pod(0.24, 0.08, 0.5, motoMats.seat, 0, 0.88, -0.36, 0.08); // seat
-    pod(0.16, 0.1, 0.42, paint, 0, 0.93, -0.72, 0.3); // tail
-    box(0.05, 0.05, 0.75, motoMats.dark, 0.1, 0.4, -0.42, 0.18);
-    box(0.05, 0.05, 0.75, motoMats.dark, -0.1, 0.4, -0.42, 0.18); // swingarm
-    pod(0.09, 0.09, 0.45, motoMats.chrome, 0.16, 0.36, -0.2, -0.1); // exhaust
-    box(0.04, 0.72, 0.04, motoMats.chrome, 0.09, 0.64, fz - 0.06, 0.4);
-    box(0.04, 0.72, 0.04, motoMats.chrome, -0.09, 0.64, fz - 0.06, 0.4); // fork
-    box(0.72, 0.035, 0.035, motoMats.dark, 0, 1.03, fz - 0.3); // handlebar
-    pod(0.2, 0.16, 0.14, motoMats.light, 0, 0.93, fz - 0.12); // headlight
-    pod(0.18, 0.05, 0.4, paint, 0, wr + 0.06, fz, 0); // front mudguard
-  } else {
-    const vespa = kind === 'vespa',
-      maxi = kind === 'maxi';
-    const h0 = vespa ? 0.33 : 0.38;
-    pod(0.34, 0.36, L * 0.5, paint, 0, h0 + 0.22, -L * 0.14, 0.05); // rear cowl over the engine
-    box(0.28, 0.05, L * 0.34, motoMats.dark, 0, h0 - 0.04, L * 0.08); // floorboard
-    pod(0.3, 0.1, 0.62, motoMats.seat, 0, h0 + 0.43, -L * 0.13, 0.04); // seat
-    pod(0.34, maxi ? 0.62 : 0.52, 0.18, paint, 0, h0 + 0.3, fz - 0.3, -0.18); // leg shield
-    pod(0.2, 0.12, 0.42, paint, 0, wr + 0.08, fz - 0.02, 0); // front mudguard
-    if (maxi) {
-      box(0.4, 0.34, 0.03, kGlassMat, 0, h0 + 0.88, fz - 0.43, -0.55);
-      pod(0.38, 0.24, 0.5, paint, 0, h0 + 0.6, fz - 0.2, -0.25);
-    }
-    box(0.6, 0.035, 0.035, motoMats.dark, 0, h0 + 0.68, fz - 0.4); // handlebar
-    pod(0.16, 0.1, 0.08, motoMats.light, 0, h0 + 0.62, fz - 0.33); // headlight on the bar
-    box(0.045, 0.5, 0.045, motoMats.chrome, 0, h0 + 0.12, fz - 0.06, 0.35); // fork
-    if (vespa) {
-      pod(0.46, 0.3, 0.46, paint, 0, h0 + 0.16, -L * 0.26);
-    }
-    box(0.24, 0.04, 0.26, motoMats.dark, 0, h0 + 0.5, rz + 0.06); // rack
-  }
-  const tl = [];
-  const t = new THREE.Mesh(shBox(0.16, 0.06, 0.04), tailMat);
-  t.position.set(0, kind === 'naked' ? 0.85 : 0.82, -L / 2 + 0.03);
-  body.add(t);
-  tl.push(t);
-  body.traverse((m) => {
-    if (m.isMesh) m.castShadow = true;
-  });
-  return { g, body, wheels, hl: [], tl, bar: null, paint, moto: true };
-}
-/** (v1.1.7, code quality) part of makeMotoMesh: rounded volume: capsule stretched along z */
-function makeMotoMeshPart2(L, wr, body) {
-  const box = (w, h, d, mat, x, y, z, rx = 0) => {
-    const m = new THREE.Mesh(shBox(w, h, d), mat);
-    m.position.set(x, y, z);
-    m.rotation.x = rx;
-    body.add(m);
-    return m;
-  };
-  // rounded volume: capsule stretched along z
-  const pod = (w, h, d, mat, x, y, z, rx = 0) => {
-    const m = new THREE.Mesh(
-      shGeo('capsule', () => new THREE.CapsuleGeometry(0.5, 1, 4, 10)),
-      mat
-    );
-    m.rotation.x = Math.PI / 2 + rx;
-    m.scale.set(w, d / 2, h);
-    m.position.set(x, y, z);
-    body.add(m);
-    return m;
-  };
-  const fz = L / 2 - wr - 0.05,
-    rz = -L / 2 + wr + 0.08;
-  return { box, pod, fz, rz };
-}
-/** (v1.1.7, code quality) part of makeMotoMesh */
-function makeMotoMeshPart1(g, color, model) {
-  const body = new THREE.Group();
-  g.add(body);
-  const paint = carPaintMat({ color });
-  const L = model.L,
-    kind = model.base;
-  const wr = kind === 'naked' ? 0.31 : kind === 'maxi' ? 0.27 : kind === 'vespa' ? 0.2 : 0.24;
-  const wheels = [];
-  for (const [z, front] of [
-    [L / 2 - wr - 0.05, 1],
-    [-L / 2 + wr + 0.08, 0]
-  ]) {
-    const piv = new THREE.Group();
-    piv.position.set(0, wr, z);
-    g.add(piv);
-    const tg = shGeo('motoTyre' + wr, () => {
-      const q = new THREE.TorusGeometry(wr - 0.045, 0.05, 8, 18);
-      q.rotateY(Math.PI / 2);
-      return q;
-    });
-    const w = new THREE.Mesh(tg, tireMat);
-    const hub = new THREE.Mesh(
-      shGeo('motoHub' + wr, () => new THREE.CylinderGeometry(wr * 0.6, wr * 0.6, 0.06, 12)),
-      motoMats.chrome
-    );
-    hub.rotation.z = Math.PI / 2;
-    w.add(hub);
-    w.castShadow = true;
-    piv.add(w);
-    wheels.push({ piv, w, front });
-  }
-  return { body, paint, L, kind, wr, wheels };
-}
 // rider for motos (AI) or the player sitting on it
-function seatHuman(H, model) {
+function seatHuman(H, model, steering) {
+  H.root.matrixWorldAutoUpdate = true;
+  putOnMotoHelmet(H, model);
   if (H.skinned) {
     H.pose = 'ride';
-    H.moto = model.base;
-    H.root.position.set(0, (model.base === 'naked' ? 0.92 : 0.86) - 0.62, model.base === 'naked' ? 0.12 : -0.08);
+    H.moto = { anchors: model.moto.anchors, steering, posture: model.moto.posture };
+    H.root.position.set(0, 0, 0);
     H.root.rotation.set(0, 0, 0);
+    H.oneShot = 0;
+    play(H, 'Driving_Loop', 0);
     return;
   }
-  const seatY = model.base === 'naked' ? 0.92 : 0.9;
+  const [, seatY, seatZ] = model.moto.anchors.ASIENTO_PILOTO;
   H.legL.p.rotation.x = H.legR.p.rotation.x = -1.35;
   H.legL.j.rotation.x = H.legR.j.rotation.x = 1.25;
   H.legL.p.rotation.z = 0.12;
   H.legR.p.rotation.z = -0.12;
   H.armL.p.rotation.x = H.armR.p.rotation.x = -1.05;
-  H.torso.rotation.x = model.base === 'naked' ? 0.35 : 0.08;
+  H.torso.rotation.x = model.moto.posture;
   H.body.rotation.x = 0;
   H.body.position.y = 0;
-  H.root.position.set(0, seatY - 0.95 * H.body.scale.y, model.base === 'naked' ? -0.28 : -0.3);
+  H.root.position.set(0, seatY - 0.95 * H.body.scale.y, seatZ);
   H.root.rotation.set(0, 0, 0);
   H.pose = 'ride';
 }
 function unseatHuman(H) {
+  takeOffMotoHelmet(H);
+  restoreMotoPose(H);
   if (H.skinned) {
     H.pose = 'walk';
     H.moto = null;

@@ -3,6 +3,17 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.56 — 2026-11-28 — Alpha 1.4.56: vuelven las motos
+
+- Nueve motos de Blender vuelven al tráfico con la paleta de los coches y cuatro diseños de casco en varios colores y con visera ahumada, más oscura en el integral y el modular. Las motos de tráfico llevan un solo conductor. Las motos ocupan aproximadamente el 15 % de las plazas con vehículo.
+- Cada modelo tiene su propia aceleración y punta. El giro se vuelve progresivo con la velocidad, y las manos del conductor siguen el manillar y las suelas se colocan sobre los estribos o las plataformas. A partir de 100 km/h, el conductor se retrasa en el asiento y baja el torso y la cabeza, con el cuello en línea con la columna.
+
+## 1.4.55 — 2026-11-27 — Alpha 1.4.55: revisión del catálogo civil y DYC Tonina
+
+- Jonay aprobó las últimas tandas. Se actualizaron los modelos cercanos y lejanos de los coches revisados, con sus soportes de matrícula, ópticas, ruedas y retrovisores. El Raul Cactus y el Pancho Chayan llevan techo bitono.
+- El Linguini Reventón y el Gold Edition llevan neumáticos de 245 mm delante y 335 mm detrás. El Gold sigue siendo el coche especial de su garaje.
+- El DYC Tonina se suma como compacto eléctrico nuevo, con el mismo peso de aparición que el MP YOU.
+
 ## 1.4.54 — 2026-11-26 — Alpha 1.4.54: siete coches revisados, el puente del Coromoto y las farolas
 
 - **Coches revisados**. Se incorporan el JTM H4, Guanchazen D.I 55, Antonias Tipo E, Yoos Reniego, Damian Sendero, Guanchazen T-Rex y Linguini Reventón. Las matrículas se colocan en los soportes del modelo.

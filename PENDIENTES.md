@@ -10,6 +10,12 @@ largo: ⚡ rápido (una tanda corta) · ◐ medio (una versión) · ● largo (v
 
 ## Pendientes por categoría
 
+### Avisos de auditoría v1.4.55
+
+- [ ] ◐ **Memoria del juego**. Comparada con la v1.4.53, la auditoría mide 558,8 → 598,6 MB de memoria JS y 111 → 126,2 MB de geometría en RAM.
+- [ ] ◐ **Tirones al empezar el baloncesto**. Preparar los dibujos del minijuego al abrirlo para evitar crear lienzos y leer píxeles durante los primeros tres segundos de juego.
+
+
 Revisado con el historial de cambios y las pruebas hasta la v1.4.44 (23-nov: añadidos a «Hecho» la v1.4.39 y la v1.4.40, que se hicieron fuera de Claude, y la v1.4.41). Los avisos de mapa con un punto concreto siguen abiertos si necesitan comprobarse en partida.
 
 ### Avisos nuevos de Jonay (11-nov, sin clasificar del todo)
@@ -30,10 +36,21 @@ Revisado con el historial de cambios y las pruebas hasta la v1.4.44 (23-nov: añ
 Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay antes de integrar los paquetes de `Blender/coche/para_programador/`.
 
 - [ ] ◐ **Huecos por los que se ve a través de otros coches** (v1.4.47, `tests/herramientas/sonda_huecos_coches.py`, que encontró el del Linguini): con rayos desde atrás y desde delante salen huecos en raul-cactus (27 puntos por detrás, 8 por delante), oalgo (20 por delante), mphs (19 por detrás), mpyou (18 por delante), clever (12 por delante), pantera y polpantera (11/10), h4 (11 por detrás, a 0,25 m: bajos), bombero (42 en una raya a 1,01 m), clip (6), los letreros de los taxis (5–9) y yaizacross (6, techo). Los de 1 punto suelen ser bordes. Mirarlos en Blender o con fotos de cerca y tapar los que se vean (cara del revés o sin cara detrás).
-- [~] ● v1.4.39 (13 coches revisados ya integrados) **Revisar el resto del catálogo civil en tandas de tres** (Jonay, 21-nov). De 50 turismos, SUV, furgonetas y pick-ups civiles, 12 se integraron en v1.4.38 y el Linguini Reventón híbrido aprobado en v1.4.39. MP YOU y Clever OneTwo ya estaban aprobados e integrados. Totuya O Algo conserva su carrocería actual. El Niza Nano rehecho entró en la v1.4.41. Quedan 27 modelos por revisar. Los vehículos de servicio y las motos se cuentan aparte.
+- [x] ● v1.4.55 **Revisar el resto del catálogo civil en tandas de tres** (Jonay, 21-nov). De los 50 modelos civiles del recuento original, 12 se integraron en v1.4.38 y el Linguini Reventón híbrido aprobado en v1.4.39. MP YOU y Clever OneTwo ya estaban aprobados e integrados. Totuya O Algo conserva su carrocería actual. El Niza Nano rehecho entró en la v1.4.41. Revisión cerrada con 51 de 51 entradas aprobadas, incluida la edición Gold. Se integró también el DYC Tonina como modelo nuevo. Los vehículos de servicio y las motos se cuentan aparte.
   - Tanda 6 integrada en 1.4.54: JTM H4, Guanchazen D.I 55 y Antonias Tipo E.
   - Tanda 7 integrada en 1.4.54: Yoos Reniego, Damian Sendero y Guanchazen T-Rex. Los seis modelos de ambas tandas incluyen soportes delantero y trasero de matrícula en las mallas cercana y lejana.
-  - Linguini Reventón actualizado en 1.4.54. La revisión de la edición Gold sigue pendiente de aprobación.
+  - Tanda 8: Ole Corsario, Ole Mocco y Guanchazen Padel GTI integrados en la 1.4.55. En el Mocco, la última revisión recupera un voladizo delantero corto al adelantar el eje delantero y suaviza la caída del capó.
+  - Tanda 9: Junway Torson, Niza Queguay y Pancho Chayan bitono integrados en la 1.4.55.
+  - Tanda 10: Raul Clip, Seta Pantera y Troceen C44 integrados en la 1.4.55. Los paquetes incluyen ambos soportes de matrícula y conservan las dimensiones nominales de neumático en las mallas cercana y lejana.
+  - Tanda 11: Guanchazen Cassi, Troceen Beluga y Antonias LTG Scupe integrados en la 1.4.55. Las dos mallas conservan las cotas de las ruedas y los dos soportes de matrícula.
+  - Tanda 12: Antonias Vivita, Raul Pimbo y Totuya Yaiza integrados en la 1.4.55. Los modelos cercanos y lejanos incluyen ambos soportes de matrícula y conservan las cotas de las ruedas.
+    - El Yaiza queda aprobado con la propuesta de 3,870 m y ruedas 215/45 R17. El Pimbo se integró a los 3,714 m de la propuesta aprobada para conservar su morro corto.
+  - Tanda 13: Raul Koala con barras de techo, Piyo Compi y Yoos Vengator bitono integrados en la 1.4.55. Los modelos incluyen ambos soportes de matrícula, dos niveles de detalle y las cotas de referencia en sus fichas.
+  - DYC Tonina integrado en la 1.4.55 como nuevo compacto eléctrico, con sus dos mallas y soportes de matrícula.
+  - Linguini Reventón actualizado en 1.4.54. Gold Edition aprobado. Jonay dio el visto bueno al ajuste de ambos Linguini. Los dos paquetes integrados en la 1.4.55 llevan neumáticos de 245 mm delante y 335 mm detrás, en ambas mallas, y retrovisores con carcasa pintada, pie oscuro y cristal.
+  - Tanda 14 integrada en la 1.4.55: Seta 128, Farm Traficc, Fita Triplon y Niza Navarra. Se estrecharon las cabinas de las furgonetas, se rehízo la luneta del Triplon y se ajustaron las ópticas, las aletas y los neumáticos (255/55 R19) de la Navarra. La Navarra lleva caja abierta con fondo y cuatro paredes conservados en ambas mallas.
+  - Tanda 15: Raul Cactus, MP HS y Raul Mepierdo aprobados. Farm Ficus y Totuya Hilos aprobados con los pasos de rueda menos salientes y una transición más suave hacia las aletas. La vía aumentó 40 mm en el Ficus y 48 mm en el Hilos. Los cinco llevan retrovisores con cristal y llantas una pulgada mayores, con el mismo diámetro exterior de rueda en ambas mallas. El Hilos conserva la cubierta acristalada de la caja.
+  - Repaso de retrovisores de las fuentes de Blender. Los modelos revisados tienen ambos retrovisores; varios los traen como parte de la malla de carrocería. Las correcciones de acabado y cristal quedan exportadas en las carpetas de las tandas 6, 7, 10, 12 y 14.
 - [ ] ◐ **Revisar el contacto de las ruedas con el suelo al integrar los coches.** La prueba del Helado, el Carlota y el Style3 confirma que los dos ejes quedan a la misma altura en las mallas cercanas y lejanas. El juego eleva el vehículo 17 cm respecto al terreno base. En asfalto plano, la calzada se dibuja 13–15 cm por encima del terreno y quedan unos 2–4 cm de separación. Revisar por superficie y con el coche aparcado y en marcha.
   - Jonay (23-nov, v1.4.45, «parece que el coche vuele… no se pegan las ruedas al suelo»), capturas `docs/referencias/jonay_1445/coche_flota_X1441_Y2731.webp` (240 km/h, Autopista del Norte) y `coche_flota_parado_X1545_Y2833.webp` (parado, 0 km/h): el Linguini Gold Edition queda separado del asfalto, también parado. Medir en ese punto la altura de la calzada dibujada (tablero de la autopista, `DECKS`) frente a la que usa el coche (`heightAt` + 0,17) y el radio de la rueda del modelo.
   - Jonay (23-nov, jugando la 1.4.46, X 2262, Y 3616, Autopista del Norte junto a un enlace: «además antes flotaba, ahora se hunde un poquito»): parado, las ruedas del Gold quedan algo metidas en el asfalto. Unas veces flota y otras se hunde según la vía: la diferencia es la altura de la calzada dibujada respecto al terreno (tablero, enlaces, ensanches) frente a la altura a la que se apoya el coche. Medir en los dos sitios y apoyar el coche en la calzada dibujada, no en el terreno + 17 cm.
@@ -837,7 +854,6 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
     las de PixelHorse y el caballero de 18studio en sus páginas de itch.io.
   - Por ver en el juego: el tamaño de Bencomo (1 píxel del dibujo = 1 de la pantalla, algo más pequeño que el de
     antes) y el de los héroes de Guanche (×2).
-- [ ] ◐ **Valorar nuevos modelos para las motos**. Las motos siguen construidas por el juego. Opciones de referencia en `docs/referencias/assets_vehiculos.md`.
 
 - [ ] ● **Mixamo** como fuente de animaciones extra (gratis para juegos; no subir los FBX originales al repo; hay que
       retargetear a nuestro esqueleto; la descarga la hace Jonay con su cuenta de Adobe).
@@ -877,6 +893,9 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
   - Candidatos que conozco (a junio de 2026; comprobar licencia, calidad en español y si va con la tarjeta AMD RX 6600 antes de decidir): Chatterbox Multilingual (Resemble AI, licencia MIT, español, clona una voz con unos segundos de muestra y tiene un control de «exageración» de la emoción); Kokoro (Apache 2.0, muy ligero, voces en español, pero poca emoción); XTTS-v2 de Coqui y F5-TTS (buena calidad y emoción copiando la de la muestra, pero sus modelos son de uso no comercial). Las risas, gritos y llantos salen mejor dando como muestra una grabación con esa emoción.
   - Pasos: probar 2 o 3 frases de El Blanco con cada modelo (normal, gritando, riendo) y que Jonay elija; luego una herramienta que lea los diálogos de `12_*.js`, genere los audios por personaje y emoción y los deje junto a la radio; el juego los reproduce con el subtítulo.
 ## Hecho
+
+- [x] v1.4.56 **Motos de Blender en el juego** (Jonay, 27-nov). Nueve modelos aprobados, cascos por tipo de moto, colores aleatorios, un solo conductor por moto y conducción por modelo.
+
 
 - [x] v1.4.47 (al 75 %, 3,75 m; se quedó abierto por error, visto al repasar el 25-nov) **Flechas de dirección más pequeñas** (Jonay, 23-nov: «las marcas viales aún no son definitivas, hay muchos sitios que están mal… las flechas de dirección de la calzada, por ejemplo, son demasiado grandes, las haría un poco más pequeñas, desentonan un poco»): reducir el tamaño de las flechas pintadas en la calzada (`laneCentres`, `07_vehicles.js`; las marcas en `04f_cebreados.js`) y comparar con fotos reales. Las marcas viales en general quedan pendientes de un repaso (ver los apuntes de abajo).
 - [x] v1.4.50 (se cortaba al recortar por el borde de la zona de juego: ahora se corta en el borde) **Calles que desaparecen: se ven como descampado** (Jonay, 25-nov, de noche, X −524, Y −1198: «esto es una carretera… ¿por qué es un descampado?»): es la **Calle Joaquín Turina** (residencial, un sentido, 5,5 m en el mapa; en `data/data.json` está), pero en el juego no hay ninguna calle en ese punto (`sonda_calles_en.py −524 −1198`: nada a 10 m): se pierde al cargar. No está en las zonas que se dejan fuera del mapa (`01_core.js`). Sospechosos: el filtro de «la misma calle dos veces» (`01_core.js`, quita una calle si el 80 % va a menos de 1,2 m de otra igual) u otro paso que quita calles. Regla y sonda para todo el mapa: comparar las calles de `data/data.json` con las que quedan en el juego (`DATA.R`) y listar las que faltan, con el paso que las quitó.
