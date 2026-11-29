@@ -22,6 +22,10 @@
   arreglar la zona puntual»): ante un fallo en un sitio, buscar la causa (qué regla del código lo produce), arreglar la
   regla y buscar con una sonda en todo el mapa los demás sitios donde pasa lo mismo. Arreglar solo el punto, nunca;
   si hace falta una excepción para un sitio concreto, que sea porque Jonay lo midió o lo pidió.
+- **Reparto con Codex** (Jonay, 29-nov: «Codex se va a encargar de hacer los diseños de assets, personajes y cosas que tú
+  vas a implementar en el juego… tú serás el programador»): Codex hace los modelos y animaciones en Blender, los exporta
+  con `tools/blender/exportar_*.py` y los documenta (`docs/10_assets.md`); Claude los integra en `src/`, cuida el
+  rendimiento y pasa pruebas y auditoría antes de publicar. Al empezar cada tanda, revisar lo que haya dejado Codex.
 - **Coordenadas** (Jonay, 2-nov, v0.99.7): en pantalla, informes, PENDIENTES y mensajes se escriben **X, Y** para el plano y la
   **altura** aparte (m sobre el mar). Y es lo que el código llama `z` (y lo que los apuntes y capturas viejos llaman Z).
 

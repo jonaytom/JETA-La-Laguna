@@ -384,6 +384,7 @@ function buildWalls() {
   const { bucket, quad } = buildWallsPart2(CELLS);
   let km = 0,
     n = 0;
+  list = wallsOffReserved(list); // v1.4.57: never on a hand-made house or before its door (05p_casas.js)
   const { pieces } = buildWallsPart3(list);
   for (const [kind, h, mat0, c0] of pieces) {
     const K = KIND[kind];

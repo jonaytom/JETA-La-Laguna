@@ -196,6 +196,12 @@ function actorCull(on, cam) {
         lv = window.__nivelCuerpo ?? (d2 <= 35 * 35 * dk * dk ? 0 : d2 > 70 * 70 * dk * dk ? 2 : 1); // (tests: __nivelCuerpo forces 0, 1 or 2)
       const g = lv === 0 ? A.bodyHi : humanLoGeo(A.bodyHi, lv === 2);
       if (A.body.geometry !== g) A.body.geometry = g;
+      for (const garment of A.clothes || []) {
+        const hi = garment.userData.garment;
+        if (garment.userData.seated) continue;
+        const cloth = lv === 0 ? hi : humanLoGeo(hi, lv === 2);
+        if (garment.geometry !== cloth) garment.geometry = cloth;
+      }
     }
     // v1.4.44 (sombras más baratas): people cast no shadow past 25 m and cars past 70 m (a few pixels of shadow there;
     // each person is ~12.600 skinned triangles in the shadow pass). Only for the game camera; put back after the render like the rest
@@ -223,7 +229,7 @@ function actorCull(on, cam) {
           // v1.4.44: the skinned eyes and brows of the people too (only their body casts a shadow): they were drawn up to
           // 170 m, two draw calls per person, a pixel or less there
           if (m.isSkinnedMesh) {
-            if (!m.castShadow) A.det.push(m);
+            if (m !== A.body && !m.userData.garment && !m.castShadow) A.det.push(m);
             return;
           }
           const g = m.geometry;

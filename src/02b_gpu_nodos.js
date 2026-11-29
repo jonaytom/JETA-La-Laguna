@@ -269,9 +269,8 @@ function gpuSkin(m) {
     const rg = int(attribute('aReg', 'float').add(0.5)).toVar(),
       vB = positionGeometry;
     const cloth = rg
-      .greaterThan(0)
-      .and(rg.equal(2).and(uSleeve.lessThan(0.5)).not())
-      .and(rg.equal(4).and(uLong.lessThan(0.5)).not())
+      .equal(1)
+      .or(rg.equal(2).and(uSleeve.greaterThanEqual(0.5)))
       .or(uJacket.w.greaterThan(0.5).and(rg.equal(1).or(rg.equal(2))));
     If(cloth, () => {
       const cc = vec3(
@@ -313,6 +312,22 @@ function gpuSkin(m) {
       );
       If(rg.equal(5).and(vB.y.lessThan(0.035)), () => cc.assign(uSole));
       T.diffuseColor.rgb.assign(cc.mul(grain));
+    });
+  });
+}
+/** v1.4.57: the colours of each person's clothes, now in the body mesh (06aa_ropa.js, garmentPalette): read from the
+ *  material being drawn, as gpuSkinProps */
+function gpuGarmentProps(m) {
+  m.userData.gar.forEach((c, i) => (m['jtG' + i] = c));
+}
+function gpuGarment(m) {
+  const T = THREE.TSL;
+  gpuAfterDiffuse(m, () => {
+    const g = T.int(T.attribute('aGar', 'float').add(0.5)).toVar();
+    T.If(g.greaterThan(0), () => {
+      const c = T.vec3(T.materialReference('jtG0', 'color')).toVar();
+      for (let i = 1; i < 18; i++) T.If(g.equal(i + 1), () => c.assign(T.materialReference('jtG' + i, 'color')));
+      T.diffuseColor.rgb.assign(c);
     });
   });
 }

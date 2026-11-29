@@ -9,6 +9,7 @@ const COP_LOOK = {
   pants: 0x1a2236,
   shoes: 0x111111,
   sole: 0x111111,
+  shoeStyle: 'Diario',
   cap: 0x1d2b4f,
   female: false,
   beard: false,

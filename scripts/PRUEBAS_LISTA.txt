@@ -1,3 +1,5 @@
+prueba_vestuario.py
+prueba_motos_aparcadas_gpu.py
 prueba_mapa_reventon_1439_gpu.py
 prueba_modelos_1438_gpu.py
 prueba_luces_pasos_1437_gpu.py

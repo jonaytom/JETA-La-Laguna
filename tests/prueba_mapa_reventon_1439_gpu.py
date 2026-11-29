@@ -31,7 +31,7 @@ async def run(pg):
                   !d.pedestrianDrivingZone(-706,295,d.heightAt(-706,295))];
       const garage = d.PARKED.slots.filter(s => s.floor !== undefined && s.alive);
       const sets = new Set(garage.map(s => s.type));
-      out.garage = garage.length > 15 && sets.size > 6 && garage.every(s => (s.inst || s.bm) && d.VMODELS[s.type]?.lod)  /* v1.4.48: batched since 1.4.44 */;
+      out.garage = garage.length > 15 && sets.size > 6 && garage.every(s => d.VMODELS[s.type]?.moto || ((s.inst || s.bm) && d.VMODELS[s.type]?.lod)) /* v1.4.57: the motorbikes (since 1.4.56) have no far model */  /* v1.4.48: batched since 1.4.44 */;
       const slot = garage.find(s => d.lowAt(s.x,s.z,s.y)?.cap);
       out.floor = !!slot && d.parkedNear(slot.x,slot.z,1,slot.y).includes(slot) &&
         !d.parkedNear(slot.x,slot.z,1,d.heightAt(slot.x,slot.z)).includes(slot);

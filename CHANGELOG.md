@@ -3,6 +3,21 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.57 — 2026-11-29 — Alpha 1.4.57: complexiones y vestuario de Blender
+
+- Catorce siluetas para peatones, motoristas, compañeros y personajes de misión. El juego elige la talla completa y aplica una escala uniforme de altura. Las complexiones extremas pesan un 2 % cada una. Los tonos de piel cálidos e intermedios de mayor peso suman un 60 %.
+- Camisetas, tirantes, vaqueros, pantalón corto, minifalda y tres tipos de calzado con malla propia, pesos de animación, tallas y colores combinables. El Chopa mantiene su identidad y mide 1,83 m.
+- Ajuste sentado de la falda y cambio de tacones a deportivas al montar. Los NPC XXL quedan fuera del sorteo de motoristas. La pose de conducción coloca manos, pies y cabeza con rotaciones, con las longitudes originales de los huesos.
+
+- **Motos más ligeras** (revisión de Claude de las versiones hechas con Codex): la pose de cada motorista se recalculaba casi en cada fotograma, en todas las motos y a cualquier distancia (+37 % de tiempo de pintado en la auditoría de la 1.4.56). Ahora solo a menos de 45 m de la cámara, como mucho 20 veces por segundo y cuando el manillar gira de verdad, y sin crear objetos nuevos en cada cálculo.
+- **Las motos encienden el faro de noche**, como los coches (Jonay: «las motos seguramente tampoco iluminan los faros delanteros»): el faro tenía un brillo fijo, de día y de noche.
+- Conocido: 22 coches reexportados en la 1.4.55–1.4.56 no traen marcados los cristales de los faros y no los encienden de noche; encargado a Codex (reexportarlos).
+- **Cuerpo y ropa en una sola malla** (Jonay: «une en una malla»; la auditoría de la 1.4.57 salió NO APTO: +43 % de draw calls y +17 % de geometría por la ropa). Cada talla guarda el cuerpo y todas sus prendas en un solo juego de vértices, y cada conjunto de ropa es solo un índice sobre él, compartido por todos los que lo visten. Cada persona se dibuja con una malla y un material, que lleva los colores de su ropa; antes eran un cuerpo y tres prendas de hasta seis materiales cada una. La versión ligera de lejos también se comparte por talla. Solo la falda de quien va en moto sigue aparte, para ajustarla al asiento.
+- **Garaje de la C. Tacoronte 67 más grande, con una Wasakaka Gold** junto al Linguini Gold (Jonay: «en el garaje del Gold pon también una Wasakaka Gold, si no cabe haz más grande el garaje y su puerta»). El garaje pasa de 3,9 a 4,3 m de ancho y el portón de 3 a 3,6 m. La moto es la ZYP 750 en oro pulido: la que más corre (310 km/h, por encima de los 295 de la CBD 1000), con un 20 % más de aceleración y de freno, como el Linguini.
+- **Ningún muro delante de una casa hecha a mano** (Jonay: «la casa de Tacoronte 67 tiene la puerta del garaje tapada… alguna regla de muros la tapó»). Regla general: los muros del mapa y de las reglas del juego se cortan, en tramos de medio metro, sobre las casas hechas a mano y delante de su puerta.
+- **Las motos frenan como los coches** (Jonay: «creo que frenan poco en comparación a los coches»): pasaban de una frenada fija de 9,2 m/s² a 17 m/s², que además aprieta más cuanto más se mantiene el freno (los coches, 20).
+- GitHub: el juego compilado (`dist/`) y los registros dejan de guardarse en git (las subidas pasaban de 150 MB y GitHub las cortaba). Revisión completa en `docs/revisiones/revision_1.4.54-1.4.57.md`.
+
 ## 1.4.56 — 2026-11-28 — Alpha 1.4.56: vuelven las motos
 
 - Nueve motos de Blender vuelven al tráfico con la paleta de los coches y cuatro diseños de casco en varios colores y con visera ahumada, más oscura en el integral y el modular. Las motos de tráfico llevan un solo conductor. Las motos ocupan aproximadamente el 15 % de las plazas con vehículo.

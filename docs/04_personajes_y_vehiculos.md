@@ -15,16 +15,21 @@ Los garajes subterráneos usan el mismo catálogo y acceso que los aparcamientos
   `female, skin, shirt, pants, shoes, sole, hair, hairStyle ('Hair_SimpleParted', 'Hair_Buzzed', 'Hair_Long',
   'Hair_Buns', 'Hair_BuzzedFemale', null), beard, cap, beanie, glasses ('sun' | 'round'), jacket, chain, watch,
   bag, cane, belt, sleeve, longPants, fat, thin, scale, hd`.
-- **Complexión (cuerpos propios)**: el cuerpo base es de «superhéroe». `tools/morphs.py` (después de
-  `chars2json.py`) genera cuatro *morphs* propios sobre la malla, según el hueso de cada vértice y su normal:
-  `normal` (menos músculo), `fat` (barriga, michelines, espalda, culo, brazos y muslos gruesos, papada), `teen`
-  (más delgado), `old` (barriga blanda, pecho caído), `xfat` / `sfat` (extra y súper gordo, se suman a `fat`) y
-  `slim` / `sslim` (extra y súper delgado). Tallas con nombre: `makeHuman({ build: { size: 'superSlim' | 'extraSlim' |
-  'normal' | 'athletic' | 'fat' | 'extraFat' | 'superFat' } })`. La pelea 2D ensancha o estrecha el sprite según la talla. Se guardan en `chars.json` (`bodies.*.morph`, int8/800) y en
-  el juego son *morph targets* del `SkinnedMesh`, mezclables: `makeHuman({ build: { normal: 0.6, fat: 0.8 } })`.
-  Sin `build`, los personajes son de talla media (`normal 0.7`); solo los de la calle (`random: true`: peatones,
-  motoristas) salen con un reparto aleatorio, casi siempre en el rango medio y con los extremos raros (normal, relleno, atlético, mayor —pelo canoso—,
-  adolescente —más bajo y cabeza algo mayor—). `fat` / `thin` antiguos se traducen a `build`. Mismas animaciones.
+- **Complexión**. Siete tallas por sexo, preparadas en Blender: XS (`superSlim`, 2 %), delgada (`extraSlim`, 11 %),
+  estándar (`normal`, 63 %), atlética (`athletic`, 6 %), voluminosa (`fat`, 12 %), XL (`extraFat`, 4 %) y
+  XXL (`superFat`, 2 %). `random: true` hace el sorteo. Los personajes de historia, de banda y de misión
+  pasan por el mismo constructor y mantienen las opciones que especifica su papel. `build.size` fija la talla.
+  Las opciones antiguas `build`, `fat` y `thin` se traducen a una de las tallas.
+- La malla tiene la silueta definitiva antes de animarse. Cada personaje usa el mismo esqueleto y sus
+  animaciones originales con una escala uniforme para la estatura. El Chopa mide 1,83 m y mantiene su pelo,
+  tono de piel asignado, chaqueta verde, camiseta clara y accesorios. Lleva vaqueros y deportivas con suela roja.
+  La chaqueta especial se sigue dibujando por regiones de la malla.
+- **Piel**. Seis tonos con pesos 8, 34, 26, 14, 11 y 7 % de más claro a más oscuro. Los dos tonos cálidos
+  de mayor peso suman el 60 %. `skin` fija el tono de los personajes con apariencia definida.
+- **Vestuario**. Camiseta básica o camiseta de baloncesto/tirantes, vaqueros o pantalón corto/falda,
+  y deportivas o zapatos de diario/tacones. La prenda y el color se eligen por separado para cada zona.
+  El calzado de diario es masculino y el tacón femenino. Las prendas y el calzado tienen pesos de hueso.
+  Se ocultan las caras interiores cubiertas y se reutilizan las mallas ligeras a distancia.
 - `H.look` guarda la apariencia resuelta: el motor de pelea 2D la usa para dibujar el sprite pixel-art del mismo
   personaje.
 - `animHuman(H, dt, velocidad, estado)` elige el clip (parado / andar / correr / aire / caído / sentado).
@@ -47,8 +52,11 @@ Los garajes subterráneos usan el mismo catálogo y acceso que los aparcamientos
 
 ## Vehículos (`06b_vmodels.js`, `07_vehicles.js`)
 
-- **Postura en moto** (v0.56): `seatHuman` marca `H.moto`; tras la animación `rideMoto(H)` inclina el tronco hacia el
-  manillar, abre los brazos y dobla los codos; las piernas van al reposapiés. Los motoristas se animan cada fotograma.
+- **Postura en moto**. Cada moto lleva un conductor. Los NPC XXL quedan fuera del sorteo de conductores.
+  `seatHuman` pone el casco y la pose de conducción. `rideMoto` rota las articulaciones para ajustar el cuerpo
+  al asiento, poner las manos en el manillar y apoyar los pies. Al superar 100 km/h adelanta el tronco,
+  recoge la cabeza y retrasa la cadera. La falda se acomoda sobre los muslos en la pose sentada.
+  Los tacones se cambian por deportivas al subir y se recuperan al bajar.
 
 - Catálogo de modelos **parodia** (nombre, categoría, base Kenney, dimensiones reales) construido sobre el
   **Kenney Car Kit** (`tools/kenney2json.py` → `data/kenney_cars.json`). La geometría se escala a las medidas

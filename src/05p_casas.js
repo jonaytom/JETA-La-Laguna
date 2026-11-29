@@ -274,22 +274,64 @@ function reservedPlots() {
         (x, z) => {
           const [lx, lz] = T.toL(x, z);
           return Math.abs(lx) < T.hw + 0.3 && lz > T.back - 0.5 && lz < 1;
-        }
+        },
+        // (v1.4.57) its front: the garden, the drive and the pavement before the garage door: no wall there
+        (x, z) => tac67Blocks(x, z) || tac67Yard(x, z)
       ]
     ];
   for (const h of CUSTOM_HOUSES) {
     const c = Math.cos(h.ang),
       s = Math.sin(h.ang);
-    out.push([
-      h.x,
-      h.z,
-      (x, z) => {
-        const dx = x - h.x,
-          dz = z - h.z;
-        return Math.abs(dx * c + dz * s) < h.w / 2 + 0.3 && Math.abs(-dx * s + dz * c) < h.d / 2 + 0.3;
-      }
-    ]);
+    const inH = (x, z, m) => {
+      const dx = x - h.x,
+        dz = z - h.z;
+      return Math.abs(dx * c + dz * s) < h.w / 2 + m && Math.abs(-dx * s + dz * c) < h.d / 2 + m;
+    };
+    out.push([h.x, h.z, (x, z) => inH(x, z, 0.3), (x, z) => inH(x, z, 2.5)]);
   }
+  return out;
+}
+/** v1.4.57 (Jonay: «la casa de Tacoronte 67 tiene la puerta del garaje tapada… alguna regla de muros la tapó»): no wall of
+ *  the map or of the game's rules (garden walls, closed plots, sports grounds) stands on a hand-made house or before its
+ *  door: the walls are cut there. list: [[kind, h, mat, flat points], …] */
+function wallsOffReserved(list) {
+  const P = reservedPlots(),
+    out = [];
+  const blocked = (x, z) => P.some(([px, pz, inP, front]) => Math.abs(px - x) < 60 && Math.abs(pz - z) < 60 && (inP(x, z) || (front && front(x, z))));
+  let cut = 0;
+  for (const w of list) {
+    const c = w[3];
+    if (!c || c.length < 4) {
+      out.push(w);
+      continue;
+    }
+    let run = [],
+      changed = false;
+    const flush = () => {
+      if (run.length >= 4) out.push([w[0], w[1], w[2], run]);
+      run = [];
+    };
+    for (let i = 0; i + 1 < c.length; i += 2) {
+      // (each piece in 0.5 m steps, so a wall that only crosses the drive is cut there and not dropped whole)
+      const x0 = c[i],
+        z0 = c[i + 1],
+        x1 = c[i + 2],
+        z1 = c[i + 3];
+      const L = i + 3 < c.length ? Math.hypot(x1 - x0, z1 - z0) : 0,
+        n = Math.max(1, Math.ceil(L / 0.5));
+      for (let k = 0; k < (i + 3 < c.length ? n : 1); k++) {
+        const x = L ? x0 + ((x1 - x0) * k) / n : x0,
+          z = L ? z0 + ((z1 - z0) * k) / n : z0;
+        if (blocked(x, z)) {
+          changed = true;
+          flush();
+        } else run.push(x, z);
+      }
+    }
+    flush();
+    if (changed) cut++;
+  }
+  window.__murosCasas = cut; // (tests)
   return out;
 }
 function reservedPlotsClear() {
@@ -405,13 +447,14 @@ function buildTac67(root, B, M) {
   const fr0 = cFrame(T.ox, g, T.oz, T.ang),
     fr = (x, y, z) => fr0(T.M * x, y, z);
   const box = (x0, x1, y0, y1, z0, z1, m, s = 2.4) => B.geo(cBox(x1 - x0, y1 - y0, z1 - z0, s), m, fr((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2));
-  // ground floor around the garage (x 0.6–4.5, 7 m deep, door 1.05–4.05 × 2.42 m) and the floors above
-  box(-hW, 0.6, yb, 3, -D, 0, peach, 3);
-  box(0.6, hW, yb, 3, -D, -7, peach, 3);
-  box(4.5, hW, yb, 3, -7, 0, peach, 3);
-  box(0.6, 1.05, yb, 3, -0.3, 0, peach, 3);
-  box(4.05, 4.5, yb, 3, -0.3, 0, peach, 3);
-  box(1.05, 4.05, 2.42, 3, -0.3, 0, peach, 3);
+  // ground floor around the garage and the floors above. v1.4.57 (Jonay: «en el garaje del Gold pon también una Wasakaka
+  // Gold; si no cabe, haz más grande el garaje y su puerta»): x 0.3–4.6 (4.3 m, before 3.9), door 0.7–4.3 (3.6 m, before 3)
+  box(-hW, 0.3, yb, 3, -D, 0, peach, 3);
+  box(0.3, hW, yb, 3, -D, -7, peach, 3);
+  box(4.6, hW, yb, 3, -7, 0, peach, 3);
+  box(0.3, 0.7, yb, 3, -0.3, 0, peach, 3);
+  box(4.3, 4.6, yb, 3, -0.3, 0, peach, 3);
+  box(0.7, 4.3, 2.42, 3, -0.3, 0, peach, 3);
   box(-hW, hW, 3, 12, -D, 0, peach, 3);
   box(-hW, hW, 12, 12.9, -0.25, 0, peach, 3); // parapet
   box(-hW - 0.06, hW + 0.06, 12.9, 13.0, -0.35, 0.1, white);
@@ -420,27 +463,27 @@ function buildTac67(root, B, M) {
   {
     let ha = 0;
     for (const [lx, lz] of [
-      [0.6, 0],
-      [4.5, 0],
-      [0.6, -7],
-      [4.5, -7]
+      [0.3, 0],
+      [4.6, 0],
+      [0.3, -7],
+      [4.6, -7]
     ])
       ha += gAt(lx, lz) / 4;
-    box(0.6, 4.5, ha - g - 0.4, ha - g + 0.03, -7, -0.3, floorM);
-    box(0.6, 0.66, 0, 2.99, -7, -0.3, inner);
-    box(4.44, 4.5, 0, 2.99, -7, -0.3, inner);
-    box(0.6, 4.5, 0, 2.99, -7, -6.94, inner);
-    box(0.6, 4.5, 2.93, 2.99, -7, -0.3, inner);
-    box(1.9, 3.2, 2.86, 2.93, -4.2, -3.9, lamp);
-    box(0.7, 1.0, 0.9, 1.0, -6.9, -2.5, white); // a shelf
+    box(0.3, 4.6, ha - g - 0.4, ha - g + 0.03, -7, -0.3, floorM);
+    box(0.3, 0.36, 0, 2.99, -7, -0.3, inner);
+    box(4.54, 4.6, 0, 2.99, -7, -0.3, inner);
+    box(0.3, 4.6, 0, 2.99, -7, -6.94, inner);
+    box(0.3, 4.6, 2.93, 2.99, -7, -0.3, inner);
+    box(1.8, 3.1, 2.86, 2.93, -4.2, -3.9, lamp);
+    box(0.4, 0.7, 0.9, 1.0, -6.9, -5.0, white); // a shelf (at the back: the car is on this side)
   }
   // granite plinth (not across the garage mouth), the white grille over the garage door
-  box(-hW - 0.04, 1.05, yb, 0.6, 0, 0.08, granite);
-  box(4.05, hW + 0.04, yb, 0.6, 0, 0.08, granite);
-  box(1.05, 4.05, 2.45, 2.95, -0.05, 0.008, mat(0x1a1d20, 0.8)); // (v1.4.47: out of the facade plane: it flickered)
-  for (let x = 1.1; x < 4.05; x += 0.1) box(x, x + 0.035, 2.45, 2.95, 0, 0.04, white);
-  box(1.0, 4.1, 2.42, 2.47, 0, 0.06, white);
-  box(1.0, 4.1, 2.93, 2.98, 0, 0.06, white);
+  box(-hW - 0.04, 0.7, yb, 0.6, 0, 0.08, granite);
+  box(4.3, hW + 0.04, yb, 0.6, 0, 0.08, granite);
+  box(0.7, 4.3, 2.45, 2.95, -0.05, 0.008, mat(0x1a1d20, 0.8)); // (v1.4.47: out of the facade plane: it flickered)
+  for (let x = 0.75; x < 4.3; x += 0.1) box(x, x + 0.035, 2.45, 2.95, 0, 0.04, white);
+  box(0.65, 4.35, 2.42, 2.47, 0, 0.06, white);
+  box(0.65, 4.35, 2.93, 2.98, 0, 0.06, white);
   // entrance door (white) with its frame and the step (v1.4.43: without the number)
   box(-1.12, -0.08, 0.12, 2.38, 0.0, 0.06, white);
   for (let y = 0.4; y < 2.3; y += 0.55) box(-1.0, -0.2, y, y + 0.03, 0.06, 0.08, mat(0xdedbd4, 0.6));
@@ -532,11 +575,11 @@ function buildTac67(root, B, M) {
   })();
   const outer = new THREE.Group(),
     hinge = new THREE.Group();
-  const [hx, hz] = T.toW(2.55, -0.16);
+  const [hx, hz] = T.toW(2.5, -0.16);
   outer.position.set(hx, g + 2.42, hz);
   outer.rotation.y = T.ang;
   const door = new THREE.Mesh(
-    new THREE.BoxGeometry(3.0, 2.42, 0.06),
+    new THREE.BoxGeometry(3.6, 2.42, 0.06),
     new THREE.MeshStandardMaterial({ map: doorTex, roughness: 0.55, metalness: 0.1 })
   );
   door.position.y = -1.21;
@@ -545,19 +588,19 @@ function buildTac67(root, B, M) {
   outer.add(hinge);
   outer.userData.noMerge = true; // it moves: kept out of the merged batches (05w_optimiza.js)
   root.add(outer);
-  box(4.27, 4.45, 1.18, 1.44, 0, 0.04, mat(0x8a8d90, 0.4, 0.6));
-  box(4.32, 4.4, 1.27, 1.35, 0.04, 0.08, red);
+  box(4.42, 4.6, 1.18, 1.44, 0, 0.04, mat(0x8a8d90, 0.4, 0.6));
+  box(4.47, 4.55, 1.27, 1.35, 0.04, 0.08, red);
   // collisions: façade, the garage (sides, back), the house's sides and back, the garden wall; the door (toggled)
   const seg = (a, b, c2, d) => {
     const [x1, z1] = T.toW(a, b),
       [x2, z2] = T.toW(c2, d);
     COL.addSeg(x1, z1, x2, z2);
   };
-  seg(-hW, 0, 1.05, 0);
-  seg(4.05, 0, hW, 0);
-  seg(0.6, -0.3, 0.6, -7);
-  seg(4.5, -0.3, 4.5, -7);
-  seg(0.6, -7, 4.5, -7);
+  seg(-hW, 0, 0.7, 0);
+  seg(4.3, 0, hW, 0);
+  seg(0.3, -0.3, 0.3, -7);
+  seg(4.6, -0.3, 4.6, -7);
+  seg(0.3, -7, 4.6, -7);
   seg(-hW, 0, -hW, -D);
   seg(hW, 0, hW, -D);
   seg(-hW, -D, hW, -D);
@@ -570,7 +613,7 @@ function buildTac67(root, B, M) {
   seg(-hW, 0, -hW, wz0);
   seg(hW, 0, hW, wz0);
   const doorSeg = COL.segs.length / 4;
-  seg(1.05, -0.1, 4.05, -0.1);
+  seg(0.7, -0.1, 4.3, -0.1);
   const cs = [
     [-hW, -D],
     [hW, -D],
@@ -583,8 +626,9 @@ function buildTac67(root, B, M) {
     hinge,
     doorSeg,
     doorXZ: COL.segs.slice(doorSeg * 4, doorSeg * 4 + 4),
-    button: T.toW(4.36, 0.4),
-    spot: T.toW(2.55, -3.7),
+    button: T.toW(4.51, 0.4),
+    spot: T.toW(1.6, -3.7), // the car on the left half, the Wasakaka Gold on the right
+    motoSpot: T.toW(3.75, -3.4),
     h: T.ang,
     lamp
   });
@@ -594,7 +638,8 @@ const GARAJE = (() => {
   let S = null,
     open = false,
     th = 0,
-    car = null;
+    car = null,
+    moto = null;
   function setup(s) {
     S = s;
   }
@@ -611,6 +656,15 @@ const GARAJE = (() => {
     if (typeof AUDIO !== 'undefined' && AUDIO.door) AUDIO.door();
     if (!open) for (let k = 0; k < 4; k++) COL.segs[S.doorSeg * 4 + k] = S.doorXZ[k];
     return true;
+  }
+  // v1.4.57: the Wasakaka Gold, beside the car, with the same rules (it comes back home if left far away)
+  function spawnMoto() {
+    if (!VMODELS.zyp750Gold || !S.motoSpot) return;
+    moto = new Car(null, null, S.motoSpot[0], S.motoSpot[1], S.h, VMODELS.zyp750Gold);
+    moto.persist = true;
+    moto.gold = true;
+    moto.mode = 'physics';
+    moto.driver = null;
   }
   function spawn() {
     if (!VMODELS.reventonGold) return;
@@ -644,6 +698,19 @@ const GARAJE = (() => {
       for (let k = 0; k < 4; k++) COL.segs[S.doorSeg * 4 + k] = S.doorXZ[k];
     }
     if (!car && dp < 140) spawn();
+    if (moto && (moto.dead || !CARS.includes(moto))) moto = null;
+    if (
+      moto &&
+      moto.driver !== 'player' &&
+      PLAYER.car !== moto &&
+      Math.hypot(moto.x - S.motoSpot[0], moto.z - S.motoSpot[1]) > 30 &&
+      Math.hypot(PLAYER.x - moto.x, PLAYER.z - moto.z) > 350 &&
+      dp > 250
+    ) {
+      moto.remove();
+      moto = null;
+    }
+    if (!moto && dp < 140) spawnMoto();
   }
   return {
     setup,

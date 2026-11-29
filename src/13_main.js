@@ -268,6 +268,7 @@ function updateSun() {
   lampPoolMat.color.setHex(0xfff2e2);
   headlightLevel.value = night * 3.6 + (w === 2 ? 1.5 : 0);
   headMat.emissiveIntensity = 0.2 + headlightLevel.value;
+  for (const m of MOTO_HEADLIGHTS) m.emissiveIntensity = 0.25 + headlightLevel.value * 0.8; // v1.4.57: the motorbikes' front lights too (06c_motos.js)
   tailMat.emissiveIntensity = 0.3 + night * 1.2;
 }
 /** (v1.1.7, code quality) part of updateSun: palette interpolation */
@@ -1381,6 +1382,7 @@ window.__dbg = {
   NPC,
   makeHuman,
   animHuman,
+  ...(window.__JETA_TEST ? { seatHuman, unseatHuman, animateMotoRider, humanBuild, humanLoGeo } : {}),
   VMODELS,
   BUILD,
   LMQ,

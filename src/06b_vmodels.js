@@ -1126,6 +1126,7 @@ function seatHuman(H, model, steering) {
   H.root.matrixWorldAutoUpdate = true;
   putOnMotoHelmet(H, model);
   if (H.skinned) {
+    humanMotoFootwear(H, true);
     H.pose = 'ride';
     H.moto = { anchors: model.moto.anchors, steering, posture: model.moto.posture };
     H.root.position.set(0, 0, 0);
@@ -1151,6 +1152,8 @@ function unseatHuman(H) {
   takeOffMotoHelmet(H);
   restoreMotoPose(H);
   if (H.skinned) {
+    humanMotoFootwear(H, false);
+    restoreMotoSkirt(H);
     H.pose = 'walk';
     H.moto = null;
     return;

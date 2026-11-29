@@ -1,5 +1,5 @@
 // ============ personajes con esqueleto (Quaternius Universal Base Characters + Universal Animation Library, CC0) ============
-// Random clothes (painted on body regions), skin tone, hairstyle, hair colour, beard, height and build per person.
+// Rig, animations, accessories and approved body and clothing meshes.
 // named sizes for makeHuman({ build: { size: 'superFat' } })
 const BODY_SIZES = {
   superSlim: { slim: 1, sslim: 1 },
@@ -10,7 +10,6 @@ const BODY_SIZES = {
   extraFat: { normal: 0.6, fat: 1, xfat: 1 },
   superFat: { normal: 0.6, fat: 1, xfat: 1, sfat: 1 }
 };
-const MORPHS = ['normal', 'fat', 'teen', 'old', 'xfat', 'sfat', 'slim', 'sslim']; // body shapes made by tools/morphs.py (our versions of the other body types)
 const HUM = (() => {
   const d = DATA.HUM;
   if (!d) return null;
@@ -69,19 +68,7 @@ const HUM = (() => {
     const B = d.bodies[k];
     const ibm = new Float32Array(bin(B.ibm));
     bodies[k] = {
-      parts: B.parts.map((p) => {
-        const geo = geoOf(p, true);
-        if (p.k === 'body' && B.morph) {
-          geo.morphAttributes.position = MORPHS.filter((n) => B.morph[n]).map((n) => {
-            const q = new Int8Array(bin(B.morph[n]));
-            const v = new Float32Array(q.length);
-            for (let i = 0; i < q.length; i++) v[i] = q[i] / 800;
-            return new THREE.BufferAttribute(v, 3);
-          });
-          geo.morphTargetsRelative = true;
-        }
-        return { k: p.k, geo };
-      }),
+      parts: B.parts.map((p) => ({ k: p.k, geo: geoOf(p, true) })),
       inv: d.skel.map((_, i) => new THREE.Matrix4().fromArray(ibm, i * 16)),
       tex: B.tex
     };
@@ -112,7 +99,7 @@ const HUM = (() => {
     }
     clips[name] = new THREE.AnimationClip(name, A.d, tracks);
   }
-  return { d, tex, bodies, hairs, clips };
+  return { d, tex, bodies, hairs, clips, bin };
 })();
 const HCOL = {
   shirt: [0xf2f2f2, 0x1b1b1b, 0x2b4c7e, 0xb3261e, 0x3c7a4a, 0xe8c547, 0x7b5aa6, 0xd77a2d, 0x8a8f96, 0x2f9c95, 0xf0a3b5, 0x5b3a29, 0x13294b, 0xc9b38f],
@@ -120,54 +107,79 @@ const HCOL = {
   shoes: [0xeeeeee, 0x111111, 0x5a3b22, 0x2b3a55, 0xb3261e, 0x8a8f96],
   hair: [0x1a1410, 0x2e1f14, 0x4a3020, 0x6b4a2b, 0x9c7a4a, 0xc9a86a, 0x8c8c8c, 0xd9d4cc, 0x101010, 0x7a2e18]
 };
-const humanMats = {};
 // v1.4.44 (FPS: each body is ~12.600 triangles, drawn whole up to 170 m): a light version of each body geometry, made once
 // by joining the vertices closer than 3 cm (by clothing region: aReg, so the colours of the clothes keep their edges),
-// keeping the skeleton weights, the UVs and the body-type morphs. actorCull (05w_optimiza.js) uses it past 35 m, where
+// keeping the skeleton weights and UVs. actorCull (05w_optimiza.js) uses it past 35 m, where
 // 3 cm are well under a pixel at 1080p, and a lighter one (6 cm) past 70 m.
+// v1.4.57: the bodies are outfits over a shared atlas (06aa_ropa.js, humanAtlas): the welding of the vertices (map and light
+// attributes) is made once per atlas (its position attribute) and each outfit only gets its index; aGar (the colour of
+// each garment piece) is kept apart like aReg
 const HUM_LO = [new WeakMap(), new WeakMap()];
+const HUM_WELD = [new WeakMap(), new WeakMap()];
 function humanLoGeo(g, far = false) {
   const cache = HUM_LO[far ? 1 : 0],
     cell = far ? 0.06 : 0.03; // past 70 m, 6 cm (still under a pixel there)
   let lo = cache.get(g);
   if (lo) return lo;
-  const P = g.attributes.position,
-    R = g.attributes.aReg,
-    n = P.count,
-    map = new Int32Array(n),
-    reps = [],
-    keys = new Map();
-  for (let i = 0; i < n; i++) {
-    const k = Math.floor(P.getX(i) / cell) + ',' + Math.floor(P.getY(i) / cell) + ',' + Math.floor(P.getZ(i) / cell) + ',' + (R ? R.getX(i) : 0);
-    let r = keys.get(k);
-    if (r === undefined) {
-      r = reps.length;
-      reps.push(i);
-      keys.set(k, r);
+  const P = g.attributes.position;
+  let W = HUM_WELD[far ? 1 : 0].get(P);
+  if (!W) {
+    const R = g.attributes.aReg,
+      G = g.attributes.aGar,
+      n = P.count,
+      map = new Int32Array(n),
+      reps = [],
+      keys = new Map();
+    for (let i = 0; i < n; i++) {
+      const k =
+        Math.floor(P.getX(i) / cell) +
+        ',' +
+        Math.floor(P.getY(i) / cell) +
+        ',' +
+        Math.floor(P.getZ(i) / cell) +
+        ',' +
+        (R ? R.getX(i) : 0) +
+        ',' +
+        (G ? G.getX(i) : 0);
+      let r = keys.get(k);
+      if (r === undefined) {
+        r = reps.length;
+        reps.push(i);
+        keys.set(k, r);
+      }
+      map[i] = r;
     }
-    map[i] = r;
+    const pick = (attr) => {
+      const sz = attr.itemSize,
+        src = attr.array,
+        dst = new src.constructor(reps.length * sz);
+      for (let j = 0; j < reps.length; j++) for (let q = 0; q < sz; q++) dst[j * sz + q] = src[reps[j] * sz + q];
+      return new THREE.BufferAttribute(dst, sz, attr.normalized);
+    };
+    const attrs = {};
+    for (const k in g.attributes) attrs[k] = pick(g.attributes[k]);
+    W = { map, attrs, count: reps.length };
+    HUM_WELD[far ? 1 : 0].set(P, W);
   }
+  const { map } = W,
+    n = P.count;
   const I = g.index ? g.index.array : null,
     tri = [];
-  const nIdx = I ? I.length : n;
-  for (let t = 0; t + 2 < nIdx; t += 3) {
-    const a = map[I ? I[t] : t],
-      b = map[I ? I[t + 1] : t + 1],
-      c = map[I ? I[t + 2] : t + 2];
-    if (a !== b && b !== c && a !== c) tri.push(a, b, c);
-  }
-  const pick = (attr) => {
-    const sz = attr.itemSize,
-      src = attr.array,
-      dst = new src.constructor(reps.length * sz);
-    for (let j = 0; j < reps.length; j++) for (let q = 0; q < sz; q++) dst[j * sz + q] = src[reps[j] * sz + q];
-    return new THREE.BufferAttribute(dst, sz, attr.normalized);
-  };
   lo = new THREE.BufferGeometry();
-  for (const k in g.attributes) lo.setAttribute(k, pick(g.attributes[k]));
-  for (const k in g.morphAttributes) lo.morphAttributes[k] = g.morphAttributes[k].map(pick);
-  lo.morphTargetsRelative = g.morphTargetsRelative;
-  lo.setIndex(reps.length < 65536 ? new THREE.Uint16BufferAttribute(tri, 1) : new THREE.Uint32BufferAttribute(tri, 1));
+  const grouped = g.groups.length > 0;
+  const groups = grouped ? g.groups : [{ start: 0, count: I ? I.length : n }];
+  for (const { start, count, materialIndex } of groups) {
+    const begin = tri.length;
+    for (let t = start; t + 2 < start + count; t += 3) {
+      const a = map[I ? I[t] : t],
+        b = map[I ? I[t + 1] : t + 1],
+        c = map[I ? I[t + 2] : t + 2];
+      if (a !== b && b !== c && a !== c) tri.push(a, b, c);
+    }
+    if (grouped && tri.length > begin) lo.addGroup(begin, tri.length - begin, materialIndex);
+  }
+  for (const k in W.attrs) lo.setAttribute(k, W.attrs[k]);
+  lo.setIndex(W.count < 65536 ? new THREE.Uint16BufferAttribute(tri, 1) : new THREE.Uint32BufferAttribute(tri, 1));
   lo.boundingSphere = g.boundingSphere ? g.boundingSphere.clone() : null;
   lo.userData.tris = tri.length / 3;
   cache.set(g, lo);
@@ -197,7 +209,7 @@ function skinMaterial(texKey, cloth, sleeve, longPants) {
         '#include <map_fragment>',
         `#include <map_fragment>
         int rg = int(vReg + 0.5);
-        bool cloth = rg > 0 && !(rg == 2 && uSleeve < 0.5) && !(rg == 4 && uLong < 0.5);
+        bool cloth = rg == 1 || (rg == 2 && uSleeve >= 0.5);
         if (uJacket.a > 0.5 && (rg == 1 || rg == 2)) cloth = true;
         if (cloth) { vec3 cc = rg == 1 ? uCloth[1] : rg == 2 ? uCloth[2] : rg == 3 ? uCloth[3] : rg == 4 ? uCloth[4] : uCloth[5];
           float grain = 0.9 + 0.1 * fract(sin(dot(floor(vMapUv * 256.0), vec2(12.99, 78.23))) * 43758.5);
@@ -233,13 +245,17 @@ function realHeight(fem) {
 function makeHumanSkinned(o = {}) {
   const { fem, B, root, body, bones, skeleton } = makeHumanSkinnedPart1(o);
   // appearance
-  const skinCol = o.skin ?? pick(SKIN);
-  const { shirt, pants, shoes, sleeve, longP, mat } = makeHumanSkinnedPart2(skinCol, o, B, fem);
-  let { hairCol, bodyMesh, head, spine, hs, bone } = makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton);
+  const skinCol = o.skin ?? pickW(HUMAN_SKIN_WEIGHTS);
+  const bt = humanBuild(o);
+  const { shirt, pants, shoes, sleeve, longP, mat, outfit } = makeHumanSkinnedPart2(skinCol, o, B, fem);
+  const fit = humanClothing(fem, bt.size, outfit, [shirt, pants, shoes], o.sole, mat);
+  let { hairCol, bodyMesh, head, spine, hs, bone } = makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton, fit.geometry);
   const { attachTo, eyeY } = makeHumanSkinnedPart4(fem, o, body, bone);
   makeHumanSkinnedPart5(o, eyeY, attachTo, bone, body);
-  let { bt, teen, oldK, slimK } = makeHumanSkinnedPart6(o, bodyMesh, bones, fem, body);
-  const { mixer, act, dummy } = makeHumanSkinnedPart7(slimK, teen, head, oldK, o, body, bones, root);
+  const legacyHeight = (fem ? 1.766 * 0.97 : 1.809) * o.scale;
+  const height = o.height ?? (o.scale == null ? realHeight(fem) : legacyHeight) * HUMAN_SCALE;
+  body.scale.setScalar(height / fit.height);
+  const { mixer, act, dummy } = makeHumanMixer(body);
   const look = {
     female: fem,
     skin: skinCol,
@@ -252,20 +268,31 @@ function makeHumanSkinned(o = {}) {
     hairStyle: hs,
     cap: o.cap,
     jacket: o.jacket,
-    beard: !!o.beard,
+    beard: body.beard,
     glasses: o.glasses,
     beanie: o.beanie,
     sole: o.sole,
     fat: o.fat,
     thin: o.thin,
-    build: bt
+    build: bt,
+    outfit
   };
-  ACTORS.set(root, { r: 170, dr: 40, thr: 0.07, sd: 25, body: bodyMesh, bodyHi: bodyMesh && bodyMesh.geometry }); // v1.0.0: not drawn past 170 m (about 10 pixels tall at 1080p), small parts not past 40 m; v1.4.44: no shadow past 25 m (sd)
+  ACTORS.set(root, {
+    r: 170,
+    dr: 40,
+    thr: 0.07,
+    sd: 25,
+    body: bodyMesh,
+    bodyHi: bodyMesh.geometry,
+    clothes: [] // (v1.4.57: the clothes are in the body mesh; only a skirt on a motorbike goes apart, humanMotoFootwear)
+  }); // v1.0.0: not drawn past 170 m (about 10 pixels tall at 1080p), small parts not past 40 m; v1.4.44: no shadow past 25 m (sd)
   const H = {
     look,
     root,
     body,
     skinned: true,
+    fit,
+    bodyMesh,
     skeleton,
     mixer,
     act,
@@ -286,19 +313,7 @@ function makeHumanSkinned(o = {}) {
   mixer.update(Math.random() * 2);
   return H;
 }
-/** (v1.1.7, code quality) part of makeHumanSkinned */
-function makeHumanSkinnedPart7(slimK, teen, head, oldK, o, body, bones, root) {
-  if (slimK > 0)
-    for (const n of ['spine_01', 'spine_02', 'pelvis']) {
-      const b = bones.find((x) => x.name === n);
-      b.scale.set(1 - 0.06 * slimK, 1, 1 - 0.07 * slimK);
-    }
-  if (teen) head.scale.setScalar(1 + 0.06 * teen);
-  if (oldK > 0.5 && o.hair === undefined)
-    for (const c of root.children)
-      c.traverse((m) => {
-        if (m.isMesh && m.material && m.material.alphaTest > 0) m.material.color.set(pick([0x8c8c8c, 0xd9d4cc, 0xb0aca5]));
-      });
+function makeHumanMixer(body) {
   const mixer = new THREE.AnimationMixer(body);
   const actions = {};
   const act = (n) => {
@@ -314,73 +329,6 @@ function makeHumanSkinnedPart7(slimK, teen, head, oldK, o, body, bones, root) {
   };
   const dummy = () => ({ p: new THREE.Object3D(), j: new THREE.Object3D() });
   return { mixer, act, dummy };
-}
-/** (v1.1.7, code quality) part of makeHumanSkinned: build: the base bodies are superheroes, so narrow them and vary height */
-function makeHumanSkinnedPart6(o, bodyMesh, bones, fem, body) {
-  // build: the base bodies are superheroes, so narrow them and vary height
-  // body type: mix of our morphs (normal / fat / teen / old) on the "superhero" base; old call sites pass fat / thin
-  let bt = o.build;
-  // only street people get a random body (o.random); the player, mission and story characters are medium build
-  if (!bt) {
-    if (o.fat) bt = { fat: rnd(0.6, 1), normal: 0.6 };
-    else if (o.thin) bt = { normal: 1, teen: 0.5 };
-    else if (!o.random) bt = { normal: 0.7 };
-    else {
-      const roll = Math.random();
-      // Skip the XXL interval for riders, keeping the relative weights of the remaining body shapes.
-      let r = roll;
-      if (o.excludeXXL) {
-        r *= 0.98;
-        if (r >= 0.86) r += 0.02;
-      }
-      bt =
-        r < 0.02
-          ? { slim: rnd(0.5, 0.7) }
-          : r < 0.08
-            ? { slim: rnd(0.2, 0.5) }
-            : /* v1.0.2 (Jonay: «los delgados son demasiado delgados y deformados; las cabezas no se adelgazan tanto»): milder slim, no super-slim */ r <
-                0.64
-              ? { normal: rnd(0.5, 1), fat: rnd(0, 0.35) }
-              : r < 0.7
-                ? { normal: rnd(0, 0.3) }
-                : r < 0.82
-                  ? { normal: 0.6, fat: rnd(0.5, 1) }
-                  : r < 0.86
-                    ? { normal: 0.6, fat: 1, xfat: rnd(0.4, 1) }
-                    : r < 0.88
-                      ? { normal: 0.6, fat: 1, xfat: 1, sfat: rnd(0.5, 1) }
-                      : r < 0.95
-                        ? { old: rnd(0.6, 1), normal: 0.6, fat: rnd(0, 0.4) }
-                        : { teen: 1, normal: 0.4 };
-    }
-  }
-  if (bt.size && BODY_SIZES[bt.size]) bt = { ...BODY_SIZES[bt.size], ...bt };
-  if (bodyMesh && bodyMesh.morphTargetInfluences)
-    MORPHS.filter((n) => HUM.d.bodies[fem ? 'f' : 'm'].morph?.[n]).forEach((n, i) => {
-      bodyMesh.morphTargetInfluences[i] = bt[n] || 0;
-    });
-  const teen = bt.teen || 0,
-    fatK = (bt.fat || 0) + 0.6 * (bt.xfat || 0) + 0.7 * (bt.sfat || 0),
-    oldK = bt.old || 0,
-    slimK = (bt.slim || 0) + (bt.sslim || 0);
-  const w = o.thin ? 0.8 : rnd(0.86, 0.92) + 0.08 * Math.min(fatK, 1) + 0.05 * Math.max(0, fatK - 1);
-  bones[0].scale.set(
-    w,
-    o.thin ? 0.9 : 1,
-    1
-  ); /* v1.0.2: only narrower, no longer shorter too (the height comes from realHeight) */ /* narrower shoulders than the superhero */
-  // v1.0.0 (Jonay, 3-nov, with a table of heights: «ahora son más gordos o flacos, pero no más altos o bajos»): the height
-  // comes from the real spread for men and women (realHeight); the root bone's narrowing (w) also shortened them, so
-  // the scale makes up for it. Teens are 10 % shorter, old people 2 %. A given o.scale (mission people) stays as it was.
-  const s =
-    o.scale ?? (realHeight(fem) * (1 - 0.1 * teen) * (1 - 0.02 * oldK)) / (((fem ? 1.656 : 1.699) + 0.11) * (o.thin ? 0.9 : 1) * (fem ? 0.97 : 1));
-  body.scale.setScalar(s * (fem ? 0.97 : 1) * HUMAN_SCALE); // v1.2.8: every person 5 % smaller (HUMAN_SCALE, 06_actors.js)
-  if (fatK > 0.5)
-    for (const n of ['spine_01', 'spine_02', 'pelvis']) {
-      const b = bones.find((x) => x.name === n);
-      b.scale.set(1 + 0.08 * fatK, 1, 1 + 0.1 * fatK);
-    }
-  return { bt, teen, oldK, slimK };
 }
 /** (v1.1.7, code quality) part of makeHumanSkinned */
 function makeHumanSkinnedPart5(o, eyeY, attachTo, bone, body) {
@@ -469,7 +417,7 @@ function makeHumanSkinnedPart4(fem, o, body, bone) {
   return { attachTo, eyeY };
 }
 /** (v1.1.7, code quality) part of makeHumanSkinned: hairstyle(s) rigidly on the head bone */
-function makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton) {
+function makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton, geometry) {
   const hairCol = o.hair ?? pick(HCOL.hair);
   let bodyMesh = null;
   for (const p of B.parts) {
@@ -478,7 +426,7 @@ function makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton) {
     else if (p.k === 'eyes') m = new THREE.MeshStandardMaterial({ map: HUM.tex.eye, roughness: 0.3 });
     else
       m = new THREE.MeshStandardMaterial({ map: HUM.tex[fem ? 'h2' : 'h1'], color: hairCol, alphaTest: 0.4, roughness: 0.9, side: THREE.DoubleSide });
-    const sm = new THREE.SkinnedMesh(p.geo, m);
+    const sm = new THREE.SkinnedMesh(p.k === 'body' ? geometry : p.geo, m);
     if (p.k === 'body') bodyMesh = sm;
     sm.bind(skeleton, new THREE.Matrix4());
     sm.castShadow = p.k === 'body';
@@ -497,7 +445,8 @@ function makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton) {
     h.castShadow = true;
     head.add(h);
   }
-  if (!fem && (o.beard ?? Math.random() < 0.3)) {
+  body.beard = !fem && (o.beard ?? Math.random() < 0.3);
+  if (body.beard) {
     const h = new THREE.Mesh(HUM.hairs.Hair_Beard.geo, hairMat('Hair_Beard'));
     head.add(h);
   }
@@ -524,17 +473,23 @@ function makeHumanSkinnedPart2(skinCol, o, B, fem) {
   const shirt = o.shirt ?? pick(HCOL.shirt),
     pants = o.pants ?? pick(HCOL.pants),
     shoes = o.shoes ?? pick(HCOL.shoes);
-  const sleeve = o.sleeve ?? Math.random() < 0.4,
-    longP = o.longPants ?? Math.random() < 0.72;
-  const texKey = B.tex[darkSkin ? 0 : 1] + (o.hd && !fem ? 'h' : '');
-  const mat = skinMaterial(HUM.tex[texKey] ? texKey : B.tex[darkSkin ? 0 : 1], [0, shirt, shirt, pants, pants, shoes], sleeve, longP);
+  const outfit = {
+    top: o.jacket !== undefined ? null : (o.sleeve ?? Math.random() < 0.64) ? 'Camisa' : fem ? 'Tirantes' : 'Baloncesto',
+    bottom: (o.longPants ?? Math.random() < 0.72) ? 'Vaqueros' : fem ? 'Falda' : 'Corto',
+    footwear: o.shoeStyle ?? (Math.random() < 0.72 ? 'Running' : fem ? 'Tacón' : 'Diario')
+  };
+  const sleeve = outfit.top === 'Camisa' || o.jacket !== undefined;
+  const longP = outfit.bottom === 'Vaqueros';
+  // (v1.4.57: own material per person, not M(): it carries the colours of this person's clothes, garmentPalette)
+  let mat = new THREE.MeshStandardMaterial({ color: skinCol, roughness: 0.75, metalness: 0 });
   if (o.jacket !== undefined) {
+    const texKey = B.tex[darkSkin ? 0 : 1] + (o.hd && !fem ? 'h' : '');
+    mat = skinMaterial(HUM.tex[texKey] ? texKey : B.tex[darkSkin ? 0 : 1], [0, shirt, shirt, pants, pants, shoes], sleeve, longP);
+    mat.color.set(skinCol);
     const jc = new THREE.Color(o.jacket);
     mat.userData.u.uJacket.value.set(jc.r, jc.g, jc.b, 1);
   }
-  if (longP && (o.belt ?? !fem)) mat.userData.u.uBelt.value.w = fem ? 1.045 : 1.062;
-  if (o.sole !== undefined) mat.userData.u.uSole.value.set(o.sole);
-  return { shirt, pants, shoes, sleeve, longP, mat };
+  return { shirt, pants, shoes, sleeve, longP, mat, outfit };
 }
 /** (v1.1.7, code quality) part of makeHumanSkinned: skeleton (own bones per person) */
 function makeHumanSkinnedPart1(o) {
@@ -601,7 +556,14 @@ function animHumanSkinned(H, dt, speed, state) {
   if (H.pose === 'ride' && H.moto) {
     const steer = H.moto.steering.quaternion.y;
     const tuck = H.moto.tuck || 0;
-    if (H.moto.lastSteer === undefined || Math.abs(steer - H.moto.lastSteer) > 0.002 || Math.abs(tuck - (H.moto.lastTuck || 0)) > 0.008) {
+    // v1.4.57 (revisión: the rider's pose was fitted again almost every frame for every motorbike at any distance —
+    // the traffic's bars never stop moving—: +37 % painting time in the 1.4.56 audit): only within 45 m of the camera,
+    // at most 20 times a second, and for a real turn of the bars (0.01) or of the tuck; the first fit always
+    H.moto.fitT = (H.moto.fitT || 0) + dt;
+    const first = H.moto.lastSteer === undefined;
+    const near = first || H.root.getWorldPosition(MOTO_TMP.v[0]).distanceToSquared(camera.position) < 45 * 45;
+    if (first || (near && H.moto.fitT >= 0.05 && (Math.abs(steer - H.moto.lastSteer) > 0.01 || Math.abs(tuck - (H.moto.lastTuck || 0)) > 0.008))) {
+      H.moto.fitT = 0;
       H.moto.lastSteer = steer;
       H.moto.lastTuck = tuck;
       if (!H.moto.basePose) {
@@ -616,22 +578,27 @@ function animHumanSkinned(H, dt, speed, state) {
   } else H.mixer.update(dt);
 }
 // Fit the existing seated animation to the Blender seat, grips and footrests.
+// (v1.4.57: the helpers that run most reuse these work objects instead of allocating on every call)
+const MOTO_TMP = {
+  v: Array.from({ length: 8 }, () => new THREE.Vector3()),
+  q: Array.from({ length: 3 }, () => new THREE.Quaternion())
+};
 function aimMotoBone(bone, child, target) {
   const parent = bone.parent;
-  const from = parent.worldToLocal(child.getWorldPosition(new THREE.Vector3())).sub(bone.position).normalize();
-  const to = parent.worldToLocal(target.clone()).sub(bone.position).normalize();
-  const turn = new THREE.Quaternion().setFromUnitVectors(from, to);
-  bone.quaternion.premultiply(turn);
+  const [from, to] = [MOTO_TMP.v[1], MOTO_TMP.v[2]];
+  parent.worldToLocal(child.getWorldPosition(from)).sub(bone.position).normalize();
+  parent.worldToLocal(to.copy(target)).sub(bone.position).normalize();
+  bone.quaternion.premultiply(MOTO_TMP.q[0].setFromUnitVectors(from, to));
   bone.updateWorldMatrix(false, true);
 }
 
 function bendMotoLimb([upper, lower, end], target, pole) {
-  const start = upper.getWorldPosition(new THREE.Vector3());
-  const middle = lower.getWorldPosition(new THREE.Vector3());
-  const finish = end.getWorldPosition(new THREE.Vector3());
+  const start = upper.getWorldPosition(MOTO_TMP.v[3]);
+  const middle = lower.getWorldPosition(MOTO_TMP.v[4]);
+  const finish = end.getWorldPosition(MOTO_TMP.v[5]);
   const a = start.distanceTo(middle),
     b = middle.distanceTo(finish);
-  const dir = target.clone().sub(start);
+  const dir = MOTO_TMP.v[6].copy(target).sub(start);
   const distance = clamp(dir.length(), Math.abs(a - b) + 0.001, a + b - 0.001);
   dir.normalize();
   const projected = (a * a - b * b + distance * distance) / (2 * distance);
@@ -645,12 +612,12 @@ function bendMotoLimb([upper, lower, end], target, pole) {
 }
 
 function setMotoBoneWorldRotation(bone, rotation) {
-  bone.quaternion.copy(bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(rotation));
+  bone.quaternion.copy(bone.parent.getWorldQuaternion(MOTO_TMP.q[1]).invert().multiply(rotation));
   bone.updateWorldMatrix(false, true);
 }
 
 function gripMotoHandle(grip, hand, direction, bikeRotation) {
-  const desired = bikeRotation.clone().multiply(direction).multiply(grip.rest);
+  const desired = MOTO_TMP.q[2].copy(bikeRotation).multiply(direction).multiply(grip.rest);
   setMotoBoneWorldRotation(hand, desired);
   for (const [index, finger] of grip.fingers.entries()) {
     const bend = grip.flex[index];
@@ -696,7 +663,6 @@ function rideMoto(H) {
         flex,
         palm: palm.applyQuaternion(turn),
         arm,
-        lengths: arm.map((b) => b.position.clone()),
         footRest,
         soleToAnkle: anklePoint.sub(sole)
       };
@@ -732,7 +698,7 @@ function rideMoto(H) {
   const leanLimit = sport ? 0.94 + 0.33 * tuck : 0.81 + 0.13 * tuck;
   const lean = Math.min(leanLimit, posture + Math.max(0, 0.99 - scale) * 0.7 + (sport ? 0.19 : 0) + (sport ? 0.49 : 0.33) * tuck);
   const orient = (bone, next, direction) =>
-    aimMotoBone(bone, next, bone.getWorldPosition(new THREE.Vector3()).add(direction.transformDirection(bike.matrixWorld)));
+    aimMotoBone(bone, next, bone.getWorldPosition(MOTO_TMP.v[7]).add(direction.transformDirection(bike.matrixWorld)));
   const pivot = new THREE.Vector3(...anchors.PIVOTE_DIRECCION);
   const bikeRotation = bike.getWorldQuaternion(new THREE.Quaternion());
   const wrists = arms.map((_, i) => {
@@ -770,14 +736,9 @@ function rideMoto(H) {
   // Use the seated clip's forward gaze as the reference, then extend the neck along the upper spine.
   orient(neck, H.head, new THREE.Vector3(0, 1, 0.04));
   const forwardHead = H.head.getWorldQuaternion(new THREE.Quaternion());
-  // Both links contribute to the visible neck. The base of the neck starts high above the clavicles.
-  // Lower it within the upper torso and bring the head closer, without moving or scaling the shoulders.
-  neck.position.multiplyScalar(0.84);
-  neck.updateWorldMatrix(false, true);
   const neckBase = neck.getWorldPosition(new THREE.Vector3());
   const spineDirection = neckBase.clone().sub(chest.getWorldPosition(new THREE.Vector3()));
   aimMotoBone(neck, H.head, neckBase.clone().add(spineDirection));
-  H.head.position.multiplyScalar(0.55);
   const axis = new THREE.Vector3(1, 0, 0).applyQuaternion(bikeRotation);
   const pitch = new THREE.Quaternion().setFromAxisAngle(axis, 0.19 + 0.34 * tuck);
   setMotoBoneWorldRotation(H.head, pitch.multiply(forwardHead));
@@ -796,23 +757,10 @@ function rideMoto(H) {
     const target = wrists[i];
     const direction = new THREE.Vector3(side * 0.48, -1, -0.5).transformDirection(bike.matrixWorld);
     const turn = steering.quaternion;
-    // Reach via the shoulder first. Only stretch the upper arm and forearm for the small remainder.
-    const [shoulder, elbow, wrist] = grip.arm;
-    const origin = shoulder.getWorldPosition(new THREE.Vector3());
-    const delta = target.clone().sub(origin);
-    const distance = delta.length();
-    const shortfall = Math.max(0, distance - armReach[i] + 0.021);
-    if (shortfall > 0) {
-      const shift = Math.min(0.095, shortfall * 0.8);
-      shoulder.position.copy(shoulder.parent.worldToLocal(origin.addScaledVector(delta.normalize(), shift)));
-      shoulder.updateWorldMatrix(false, true);
-      const scale = 1 + (shortfall - shift) / armReach[i];
-      elbow.position.copy(grip.lengths[1]).multiplyScalar(scale);
-      wrist.position.copy(grip.lengths[2]).multiplyScalar(scale);
-    }
     bendMotoLimb(arms[i], target, direction);
     gripMotoHandle(grip, arms[i][2], turn, bikeRotation);
   }
+  fitMotoSkirt(H);
 }
 function punchSkinned(H) {
   const n = H.lastPunch === 'Punch_Jab' ? 'Punch_Cross' : 'Punch_Jab';

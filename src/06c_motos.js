@@ -22,6 +22,17 @@ for (const [id, name, cat, top, acc, steer, posture, helmets, weight] of MOTO_SP
   STREET_MOTOS.push([model, weight]);
 }
 const MOTORWAY_MOTOS = STREET_MOTOS.filter(([m]) => m.cat !== 'Ciclomotor');
+// v1.4.57 (Jonay: «en el garaje del Gold pon también una Wasakaka Gold»): the ZYP 750 in polished gold, only in the garage
+// of C. Tacoronte 67 (not in the traffic: weight 0); base: the bike whose model it uses
+if (VMODELS.zyp750)
+  VMODELS.zyp750Gold = Object.assign({}, VMODELS.zyp750, {
+    id: 'zyp750Gold',
+    base: 'zyp750',
+    name: 'Wasakaka ZYP 750 Gold',
+    w: 0,
+    gold: true,
+    moto: Object.assign({}, VMODELS.zyp750.moto, { top: 310, acc: 15.6 })
+  }); // (Jonay: «es la que más corre, como el Linguini»: 310 km/h, above the CBD 1000's 295, and +20 % launch)
 // Previously used identifiers still load the closest approved model in a saved game.
 for (const [old, id] of Object.entries({
   pcx: 'pci125',
@@ -38,6 +49,7 @@ for (const [old, id] of Object.entries({
 }
 
 const MOTO_PARTS = new WeakMap();
+const MOTO_HEADLIGHTS = []; // (the front-light materials, shared by every bike of a model: updateSun lights them at night)
 function motoParts(asset) {
   if (MOTO_PARTS.has(asset)) return MOTO_PARTS.get(asset);
   const bin = atob(asset.z);
@@ -78,7 +90,8 @@ function motoParts(asset) {
           emissive: light ? color : 0,
           emissiveIntensity: light === 1 ? 0.65 : 0.25
         });
-    const brake = light === 2 ? material.clone() : null;
+    if (light === 1 && material) MOTO_HEADLIGHTS.push(material); // (v1.4.57: the front light goes on at night, as the cars')
+    const brake = light === 2 && material ? material.clone() : null; // (a painted part can't be a brake light: no material of its own)
     if (brake) brake.emissiveIntensity = 2;
     return { group, paint, material, brake, geometry };
   });
@@ -87,7 +100,7 @@ function motoParts(asset) {
 }
 
 function makeMotoMesh(model, color) {
-  const asset = MOTO_DATA.bikes[model.id];
+  const asset = MOTO_DATA.bikes[model.base || model.id];
   const anchors = model.moto.anchors;
   const g = new THREE.Group();
   const body = new THREE.Group();
@@ -109,7 +122,11 @@ function makeMotoMesh(model, color) {
   };
   const wheels = [wheel('EJE_DELANTERO', true), wheel('EJE_TRASERO', false)];
   const groups = [body, steering, wheels[0].w, wheels[1].w];
-  const paint = carPaintMat({ color });
+  const paint = carPaintMat({ color: model.gold ? 0xd9a520 : color });
+  if (model.gold) {
+    paint.metalness = 0.95; // (polished gold, as the Linguini Gold Edition)
+    paint.roughness = 0.18;
+  }
   const brakeLights = [];
   for (const part of motoParts(asset)) {
     const mesh = new THREE.Mesh(part.geometry, part.paint ? paint : part.material);

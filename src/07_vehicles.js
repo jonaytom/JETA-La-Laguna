@@ -427,7 +427,7 @@ class Car {
     this.T.acc = acceleration;
     if (model?.moto) this.T.grip = 10;
     // v1.4.47 (Jonay: «el Gold Edition, además de correr un 20 % más, también debe frenar un 20 % más, o no hay quien lo frene»)
-    this.T.brkK = model && model.id === 'reventonGold' ? 1.2 : 1;
+    this.T.brkK = model && (model.id === 'reventonGold' || model.gold) ? 1.2 : 1; // (v1.4.57: and the Wasakaka Gold)
     // pool (audit P0.2): traffic cars that leave are kept and reused instead of building a new model every time
     const pk = model ? model.id + (model.phys === 'moto' ? ':m' : '') : null;
     const pooled = pk && CARPOOL[pk] && CARPOOL[pk].length ? CARPOOL[pk].pop() : null;
@@ -522,7 +522,9 @@ class Car {
     this.locked = !bike && this.brkT > 0.6 && vf > 19; // (v1.4.54, Jonay: «ahora clava demasiado… el clavado un poco más tarde»)
     if (brk > 0) {
       if (vf > 0.5) {
-        const force = bike ? 9.2 : 20 * T.brkK * (1 + 0.5 * Math.min(1, this.brkT / 1.2));
+        // (v1.4.57, Jonay: «revisa la frenada de las motos, creo que frenan poco en comparación con los coches»: 9.2 fixed →
+        // as the cars, a little softer, and biting harder when held)
+        const force = (bike ? 17 : 20) * T.brkK * (1 + 0.5 * Math.min(1, this.brkT / 1.2));
         vf -= bike ? Math.min(vf, force * brk * dt) : force * brk * dt;
       } else if (!broken && this.driver) {
         const limit = bike ? -1.8 : -9;
@@ -1428,7 +1430,7 @@ function buildParkedPart2() {
       }
     };
     if (model.moto) {
-      const asset = MOTO_DATA.bikes[model.id];
+      const asset = MOTO_DATA.bikes[model.base || model.id];
       for (const part of motoParts(asset.parked)) {
         const g = part.geometry.toNonIndexed();
         g.scale(CAR_SCALE, CAR_SCALE, CAR_SCALE);

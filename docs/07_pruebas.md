@@ -134,3 +134,12 @@ ningún archivo** (erratas, funciones borradas) y **nombres declarados dos veces
 python -c "import re;s=open('dist/test.html',encoding='utf-8').read();open('chk.mjs','w').write(re.findall(r'<script type=\"module\">(.*?)</script>',s,re.S)[-1])"
 node --check chk.mjs
 ```
+
+
+## Complexiones, vestuario y motos
+
+La prueba de vestuario recorre las 14 siluetas en marcha, carrera y salto. Comprueba la escala uniforme,
+las longitudes del esqueleto, las prendas compatibles, la estatura y el calzado de El Chopa y el reparto
+de tallas. Para las nueve motos comprueba el apoyo de manos y pies, el ajuste de falda con el cuerpo
+simplificado, el calzado al montar y desmontar y la exclusión de XXL. La prueba de aparcamiento comprueba
+la cuota del 15 % y activa una moto de calle y otra de garaje.
