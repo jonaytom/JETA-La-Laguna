@@ -186,12 +186,17 @@ function gpuCutHole(p, y) {
       If(textureLoad(CG_TEX, cgc, int(0)).r.greaterThan(0.5), () => {
         Loop({ start: int(0), end: uGrpN, type: 'int', condition: '<', name: 'g' }, ({ g }) => {
           const B = textureLoad(TCUT_TEX, ivec2(g, 2), int(0));
-          If(p.x.lessThan(B.x).or(p.y.lessThan(B.y)).or(p.x.greaterThan(B.z)).or(p.y.greaterThan(B.w)), () => Continue());
+          If(p.x.lessThan(B.x).or(p.y.lessThan(B.y)).or(p.x.greaterThan(B.z)).or(p.y.greaterThan(B.w)), () => {
+            Continue();
+          });
           const rg = textureLoad(TCUT_TEX, ivec2(g, 3), int(0));
           Loop({ start: int(rg.x), end: int(rg.y), type: 'int', condition: '<', name: 'k' }, ({ k }) => {
             const c = textureLoad(TCUT_TEX, ivec2(k, 0), int(0)),
               cw = textureLoad(TCUT_TEX, ivec2(k, 1), int(0));
-            if (y) If(cw.w.lessThan(-1e8), () => Continue());
+            if (y)
+              If(cw.w.lessThan(-1e8), () => {
+                Continue();
+              });
             const ab = c.zw.sub(c.xy),
               t = clamp(dot(p.sub(c.xy), ab).div(max(dot(ab, ab), 1e-3)), 0.0, 1.0),
               q = c.xy.add(ab.mul(t)).sub(p);
@@ -203,7 +208,9 @@ function gpuCutHole(p, y) {
               Break();
             });
           });
-          If(hole, () => Break());
+          If(hole, () => {
+            Break();
+          });
         });
       });
     });
@@ -214,7 +221,9 @@ function gpuCutHole(p, y) {
 function gpuCutAware(mat) {
   gpuBeforeDiffuse(mat, () => {
     const { positionWorld, If, Discard } = THREE.TSL;
-    If(gpuCutHole(positionWorld.xz, positionWorld.y), () => Discard());
+    If(gpuCutHole(positionWorld.xz, positionWorld.y), () => {
+      Discard();
+    });
   });
 }
 /** the terrain (04_world.js, buildTerrain): cuttings, photo grain, detail, the paved mask; earth colour seen from below */
@@ -222,7 +231,11 @@ function gpuTerrain(m, mtex) {
   const T = THREE.TSL;
   const { vec3, float, texture, clamp, mix, dot, max, smoothstep, uv, If, frontFacing, positionGeometry } = T;
   const vW = positionGeometry.xz;
-  gpuBeforeDiffuse(m, () => T.If(gpuCutHole(vW, null), () => T.Discard()));
+  gpuBeforeDiffuse(m, () =>
+    T.If(gpuCutHole(vW, null), () => {
+      T.Discard();
+    })
+  );
   gpuAfterDiffuse(m, () => {
     const bc = T.diffuseColor.rgb.toVar();
     const gr = clamp(bc.g.sub(max(bc.r, bc.b)).mul(9.0), 0.0, 1.0);
@@ -236,7 +249,9 @@ function gpuTerrain(m, mtex) {
     const pm = texture(mtex, uv()).r;
     const pv = texture(TEX.paving, vW.div(4.0)).rgb.mul(vec3(1.0, 0.98, 0.95));
     T.diffuseColor.rgb.assign(mix(c1, pv.mul(mix(0.8, 1.0, pm)), smoothstep(0.3, 0.8, pm)));
-    If(frontFacing.not(), () => T.diffuseColor.rgb.assign(vec3(0.16, 0.12, 0.09)));
+    If(frontFacing.not(), () => {
+      T.diffuseColor.rgb.assign(vec3(0.16, 0.12, 0.09));
+    });
   });
 }
 /** the values each person's clothes read when drawn (materialReference, gpuSkin), on the ORIGINAL material: WebGPU builds
@@ -290,7 +305,9 @@ function gpuSkin(m) {
             .equal(1)
             .and(abs(abs(vB.x).sub(0.08)).lessThan(0.008))
             .and(vB.z.greaterThan(0.0)),
-          () => cc.mulAssign(0.6)
+          () => {
+            cc.mulAssign(0.6);
+          }
         );
       });
       If(
@@ -303,14 +320,16 @@ function gpuSkin(m) {
           grain.assign(1.0);
         }
       );
-      If(rg.equal(3).or(rg.equal(4)), () =>
+      If(rg.equal(3).or(rg.equal(4)), () => {
         grain.mulAssign(
           sin(vB.x.mul(900.0).add(vB.y.mul(40.0)))
             .mul(0.06)
             .add(0.94)
-        )
-      );
-      If(rg.equal(5).and(vB.y.lessThan(0.035)), () => cc.assign(uSole));
+        );
+      });
+      If(rg.equal(5).and(vB.y.lessThan(0.035)), () => {
+        cc.assign(uSole);
+      });
       T.diffuseColor.rgb.assign(cc.mul(grain));
     });
   });
@@ -326,7 +345,10 @@ function gpuGarment(m) {
     const g = T.int(T.attribute('aGar', 'float').add(0.5)).toVar();
     T.If(g.greaterThan(0), () => {
       const c = T.vec3(T.materialReference('jtG0', 'color')).toVar();
-      for (let i = 1; i < 18; i++) T.If(g.equal(i + 1), () => c.assign(T.materialReference('jtG' + i, 'color')));
+      for (let i = 1; i < 18; i++)
+        T.If(g.equal(i + 1), () => {
+          c.assign(T.materialReference('jtG' + i, 'color'));
+        });
       T.diffuseColor.rgb.assign(c);
     });
   });

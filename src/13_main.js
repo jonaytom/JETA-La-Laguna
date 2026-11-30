@@ -1086,6 +1086,11 @@ async function boot() {
     [
       'Arrancando el tráfico…',
       () => {
+        // v1.4.60 (auditoría: el baloncesto preparaba sus dibujos en los primeros fotogramas): its 9 small layers start
+        // loading here, during the loading screen, so a game opened right away already builds its players at the start
+        try {
+          BKSHEET.ready();
+        } catch (e) {}
         for (let i = 0; i < Q.traffic; i++) {
           const sp = trafficSpawnPoint(20, Q.far * 0.3 + 40, false);
           if (sp) {

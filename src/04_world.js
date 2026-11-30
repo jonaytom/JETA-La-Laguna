@@ -2413,10 +2413,8 @@ function shallowCrossCaps() {
 // the roundabout had to climb 5 m over the motorway in 15 m and the car fell into the step; there the motorway sinks too
 // Puente del Coromoto: the avenue follows the local grade and the TF-5 passes through an open cutting.
 const COROMOTO_CUT = { x0: -846, x1: -553, z0: 200, z1: 510, ramp: 105, D: 6.5 };
-const isCoromotoCut = (x, z) =>
-  x > COROMOTO_CUT.x0 && x < COROMOTO_CUT.x1 && z > COROMOTO_CUT.z0 && z < COROMOTO_CUT.z1;
-const isCoromotoBridge = (rd) =>
-  (rd[3] & 2) && STR[rd[1]] === 'Avenida República de Venezuela' && polyMinDist(rd[4], -703, 323) < 38;
+const isCoromotoCut = (x, z) => x > COROMOTO_CUT.x0 && x < COROMOTO_CUT.x1 && z > COROMOTO_CUT.z0 && z < COROMOTO_CUT.z1;
+const isCoromotoBridge = (rd) => rd[3] & 2 && STR[rd[1]] === 'Avenida República de Venezuela' && polyMinDist(rd[4], -703, 323) < 38;
 
 const TF5T = {
   zones: [
@@ -4334,7 +4332,17 @@ function tunnelRoadPart1(cls, c, w, tile, hf, opt) {
     for (const [a, b, ln] of lineRuns(TUN_RI, c)) {
       const pc = subPoly(c, a, b);
       if (pc.length >= 4)
-        ribbon(pc, w, ln ? cls : 'asphalt', ln ? YOFF[cls] : YOFF.asphalt, ln ? tile : 8, ln ? 1 : w / 8, (q, x, z) => hf(q + a, x, z), true, shoulder);
+        ribbon(
+          pc,
+          w,
+          ln ? cls : 'asphalt',
+          ln ? YOFF[cls] : YOFF.asphalt,
+          ln ? tile : 8,
+          ln ? 1 : w / 8,
+          (q, x, z) => hf(q + a, x, z),
+          true,
+          shoulder
+        );
     }
   } else ribbon(c, w, cls, YOFF[cls], tile, isLines(cls) ? 1 : w / 8, hf, true, shoulder);
   // v1.2.0 (Jonay, San Honorato: «¿eso azul a los lados qué es?»): the strip between the carriageway and the walls had no

@@ -71,6 +71,51 @@ const BKSHEET = (() => {
     if (look.hair === undefined && !seed) return null;
     return seed ? ['short', 'afro', 'beard', 'short', null, 'beard'][seed % 6] : 'short';
   }
+  /** v1.4.60 (Jonay: «cuando saltan, las piernas de cintura para abajo salen desplazadas respecto al tronco… posiblemente
+   *  esté rodado un píxel en el original»): in the pack's jumping row (3) the whole lower body (legs, shorts and shoes, in
+   *  every layer alike) is drawn 3 px to the left of the torso: the waist breaks. The new animations copy that row
+   *  (BK_ANIM), so they broke too (rebote, tapón, 360, molino, espaldas, piernas). Measured with tests/herramientas/
+   *  foto_bk_anim.py: the shorts' top against the shirt's bottom, −3 px in all four frames. Fixed once on the built sheet:
+   *  [row, dx] for the rows whose lower body is off, moved from the waist down (the shorts' first row in each frame) */
+  const LOWER_FIX = [[3, 3]];
+  let waists = null;
+  function fixLowerBody(x) {
+    if (!waists) {
+      // the waist of each frame of those rows: the first row with shorts in the shorts layer
+      const im = IM[BK_DATA.shorts],
+        t = document.createElement('canvas');
+      t.width = im.width;
+      t.height = im.height;
+      const g = t.getContext('2d');
+      g.drawImage(im, 0, 0);
+      const a = g.getImageData(0, 0, t.width, t.height).data;
+      waists = LOWER_FIX.map(([row]) =>
+        Array.from({ length: 10 }, (_, f) => {
+          for (let y = row * 64; y < row * 64 + 64; y++) for (let xx = f * 80; xx < f * 80 + 80; xx++) if (a[(y * t.width + xx) * 4 + 3]) return y;
+          return -1;
+        })
+      );
+    }
+    LOWER_FIX.forEach(([row, dx], k) =>
+      waists[k].forEach((y0, f) => {
+        if (y0 < 0) return;
+        const x0 = f * 80,
+          h = row * 64 + 64 - y0,
+          d = x.getImageData(x0, y0, 80, h);
+        x.clearRect(x0, y0, 80, h);
+        x.putImageData(d, x0 + dx, y0, 0, 0, 80 - dx, h);
+      })
+    );
+  }
+  /** how far a pixel of the raw sheet (sx, sy) moves with LOWER_FIX (0 if its row is fine or it is above the waist) */
+  function lowerShift(sx, sy) {
+    if (!waists) return 0;
+    const row = Math.floor(sy / 64),
+      k = LOWER_FIX.findIndex(([r]) => r === row);
+    if (k < 0) return 0;
+    const y0 = waists[k][Math.floor(sx / 80)];
+    return y0 >= 0 && sy >= y0 ? LOWER_FIX[k][1] : 0;
+  }
   /** the sheet (800 × 448, frames of 80 × 64 facing left) of a look, built once */
   function sheet(look, seed = 0) {
     const key = keyOf(look, seed);
@@ -96,6 +141,13 @@ const BKSHEET = (() => {
     tinted(x, BK_DATA.shirt, rampTop(rgb(look.shirt, 0x777777)));
     const hs = hairOf(look, seed);
     if (hs) tinted(x, BK_DATA.hair[hs], ramp(rgb(look.hair, 0x222222)));
+    // (the raw sheet stays for the animations, which copy its pixels by position; the one drawn gets the fix)
+    const raw = document.createElement('canvas');
+    raw.width = 800;
+    raw.height = 448;
+    raw.getContext('2d').drawImage(c, 0, 0);
+    c.raw = raw;
+    fixLowerBody(x);
     C.set(key, c);
     return c;
   }
@@ -108,7 +160,7 @@ const BKSHEET = (() => {
       M = BK_ANIM.map,
       n = M.length,
       W = 80 * n,
-      sd = sh.getContext('2d').getImageData(0, 0, 800, 448).data;
+      sd = sh.raw.getContext('2d').getImageData(0, 0, 800, 448).data;
     const c = document.createElement('canvas');
     c.width = W;
     c.height = 64;
@@ -122,9 +174,13 @@ const BKSHEET = (() => {
           m = rr[k + 2],
           s0 = rr[k + 3],
           t0 = rr[k + 4];
+        // (v1.4.60: a pixel from the lower body of a row in LOWER_FIX goes as far to the right as the sheet's fix)
+        const sh2 = lowerShift(s0, t0);
         for (let j = 0; j < m; j++) {
           const si = (t0 * 800 + s0 + j) * 4,
-            di = (y * W + i * 80 + x0 + j) * 4;
+            xd = x0 + j + sh2;
+          if (xd < 0 || xd >= 80) continue;
+          const di = (y * W + i * 80 + xd) * 4;
           o[di] = sd[si];
           o[di + 1] = sd[si + 1];
           o[di + 2] = sd[si + 2];

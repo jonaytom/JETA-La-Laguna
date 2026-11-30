@@ -3,6 +3,13 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.60 — 2026-11-30 — Alpha 1.4.60: limpieza de rendimiento y código, y el salto del baloncesto
+
+- **Baloncesto: las piernas ya no se separan del tronco al saltar** (Jonay: «cuando saltan las piernas de cintura para abajo salen desplazadas respecto al tronco… posiblemente esté rodado un píxel en el original»). Venía del pack: en la fila de saltos de la hoja, toda la parte de abajo (piernas, pantalón y zapatillas) está dibujada 3 píxeles a la izquierda del tronco. Las animaciones nuevas (rebote, tapón, 360, molino, espaldas, piernas) copian esa fila, así que heredaban el fallo. Se corrige al montar la hoja de cada jugador, de la cintura para abajo, y las animaciones toman esos píxeles ya corregidos (medido con `tests/herramientas/foto_bk_anim.py`).
+- **Baloncesto sin tirones al empezar**: la hoja y las animaciones de cada jugador se preparan al abrir el partido, no en los primeros fotogramas (aviso de las auditorías).
+- **Consola limpia con WebGPU** (pendiente de Jonay del 23-nov): ni un aviso en el casco, los Menceyes y la autopista. Las funciones de los `If` de TSL devolvían un valor y TSL lo tomaba por un `return` (regla general aplicada a todo el código TSL). 55 piezas instanciadas con textura y sin coordenadas UV reciben UV a cero: se ven igual. Herramienta: `tests/herramientas/sonda_consola_gpu.py`.
+- **Ningún objetivo de luz se congela**: el punto al que apuntan los faros del jugador se congelaba con la ciudad y el vigilante tenía que soltarlo (`prueba_congelados.py`). Antes solo se dejaba fuera el del sol.
+
 ## 1.4.59 — 2026-11-30 — Alpha 1.4.59: campos con escaleras, el Chopa de verde y sombra más barata
 
 - **Se puede entrar y salir andando de todos los campos y canchas rebajados** (Jonay: «con la rebaja del terreno en los campos y canchas algunas quedan inaccesibles y si accedes saltando luego no puedes salir… hay que tener forma de entrar y salir caminando»). Regla general: en cada puerta de la valla que queda por debajo de la calle, una escalera pegada al muro de contención sube hasta un rellano a la altura de la calle, por donde se sale. Son 136 escaleras en 138 campos hundidos. La puerta y la escalera se eligen juntas, con el pasillo y la salida libres de árboles, farolas y edificios; si un lado no tiene sitio, se usa otro y se abre allí la puerta. En los campos con gradas en los laterales, las puertas van en los fondos. Los muros y vallas del mapa ya no cierran los campos (la misma regla que en las casas hechas a mano). Una prueba nueva entra, sale y sube andando por cada escalera.

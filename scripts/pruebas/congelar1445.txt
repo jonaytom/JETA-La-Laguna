@@ -11,3 +11,4 @@ prueba_misiones.py
 herramientas/foto_1441.py
 prueba_prologo_1427.py
 prueba_congelados.py
+herramientas/sonda_descongelados.py

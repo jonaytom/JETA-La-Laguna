@@ -499,6 +499,12 @@ function splitInstanced() {
     cc = new THREE.Color();
   let made = 0;
   for (const im of list) {
+    // v1.4.60 (consola con WebGPU: «Vertex attribute uv not found on geometry», 55 piezas): a textured material on a
+    // geometry without UVs (they were lost when its parts were joined) read the texture at (0, 0): the same colour
+    // everywhere. Zero UVs give exactly that, without the warning
+    const ms = Array.isArray(im.material) ? im.material : [im.material];
+    if (!im.geometry.attributes.uv && ms.some((m) => m && m.map))
+      im.geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(im.geometry.attributes.position.count * 2), 2));
     const cells = new Map(),
       a = im.instanceMatrix.array;
     for (let i = 0; i < im.count; i++) {
@@ -593,9 +599,12 @@ function freezeStatics() {
   scene.updateMatrixWorld(true);
   const doors = new Set(typeof DOORMARKS !== 'undefined' ? DOORMARKS.map((k) => k.m) : []);
   const lodSwap = new Set(LOD.items.filter((it) => it.lo).map((it) => it.m));
+  // v1.4.60 (prueba_congelados.py: an Object3D in X −187, Y 20 thawed: the target of the player's headlights, headSpot,
+  // which follows him): the target of any light moves with it, never frozen (before only the sun's was left out)
+  const targets = new Set();
+  scene.traverse((o) => o.isLight && o.target && targets.add(o.target));
   const walk = (o) => {
-    if (o.isLight || o === sun.target || o.isCamera || o.isBone || o.isSkinnedMesh || doors.has(o) || (o.userData && o.userData.noMerge))
-      return false;
+    if (o.isLight || targets.has(o) || o.isCamera || o.isBone || o.isSkinnedMesh || doors.has(o) || (o.userData && o.userData.noMerge)) return false;
     let all = true;
     for (const c of o.children) if (!walk(c)) all = false;
     o.updateMatrix();

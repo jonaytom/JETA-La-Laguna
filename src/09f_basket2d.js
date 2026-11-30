@@ -1314,7 +1314,7 @@ const BASKET2D = (() => {
         style === 'colegio'
           ? ['#efe6c8', '#f2efe6', '#e8d9b5', '#c9d8c0']
           : ['#e8d9b5', '#d9a441', '#b5552f', '#f2efe6', '#7d9c6f', '#c9c2b5', '#a8564a'];
-      for (let xx = -10; xx < Wd; ) {
+      for (let xx = -10; xx < Wd;) {
         const w = 30 + rr() * 50,
           h = (style === 'colegio' ? 34 : 18) + rr() * 22;
         x.fillStyle = cols[(rr() * cols.length) | 0];
@@ -1878,6 +1878,13 @@ const BASKET2D = (() => {
       stake: opt.stake || 0,
       style: opt.style || 'calle'
     };
+    // v1.4.60 (auditoría: «baloncesto prepara dibujos mientras se juega… en los primeros 3 s»): each player's sheet and
+    // strip of animations, built here when the game opens, not on the first frames they are drawn
+    if (BKSHEET.ready())
+      for (const p of st.p) {
+        BKSHEET.sheet(p.look, p.seed);
+        BKSHEET.anim(p.look, p.seed);
+      }
     for (const q of st.p)
       if (q.team === 1) q.lv = opt.lv ?? 0.5;
       else if (!q.human) q.lv = opt.mateLv ?? 0.6;
