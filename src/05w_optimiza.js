@@ -735,6 +735,33 @@ function buildBundles() {
   }
   return { bundles: BUNDLES.list.length, en_bundles: n, bundles_ms: Math.round(performance.now() - t0) };
 }
+// v1.4.59 (perfil de CPU: the sun's shadow, ~15 % of the frame): a cell on for the camera was replayed whole in the shadow
+// pass too (a bundle is not culled piece by piece), the far cells up to 1.5 km included, though the shadow covers a few
+// hundred metres round the player. During the shadow pass only the cells its area touches are on (three.js renders the
+// shadow inside the main render, from ShadowNode.renderShadow: wrapped here once)
+(() => {
+  const SN = (THREE.GPU && THREE.GPU.ShadowNode) || (THREE.TSL && THREE.TSL.ShadowNode);
+  if (!SN || SN.prototype.__jetaBundles) return;
+  const orig = SN.prototype.renderShadow,
+    was = [];
+  SN.prototype.__jetaBundles = true;
+  SN.prototype.renderShadow = function (frame) {
+    const L = BUNDLES.list;
+    if (!L.length || this.light !== sun) return orig.call(this, frame);
+    const sc = this.shadow.camera;
+    this.shadow.updateMatrices(this.light);
+    BUNDLES.FS.setFromProjectionMatrix(BUNDLES.M.multiplyMatrices(sc.projectionMatrix, sc.matrixWorldInverse));
+    for (let i = 0; i < L.length; i++) {
+      was[i] = L[i].visible;
+      if (was[i]) L[i].visible = BUNDLES.FS.intersectsBox(L[i].userData.box);
+    }
+    try {
+      return orig.call(this, frame);
+    } finally {
+      for (let i = 0; i < L.length; i++) L[i].visible = was[i];
+    }
+  };
+})();
 /** before each render of the city: cells seen by the camera or by the sun's shadow area on, the rest off; a cell whose
  *  visible pieces changed is recorded again */
 function bundleStep(cam) {

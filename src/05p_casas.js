@@ -301,7 +301,9 @@ function reservedPlots() {
 function wallsOffReserved(list) {
   const P = reservedPlots(),
     out = [];
-  const blocked = (x, z) => P.some(([px, pz, inP, front]) => Math.abs(px - x) < 60 && Math.abs(pz - z) < 60 && (inP(x, z) || (front && front(x, z))));
+  const blocked = (x, z) =>
+    P.some(([px, pz, inP, front]) => Math.abs(px - x) < 60 && Math.abs(pz - z) < 60 && (inP(x, z) || (front && front(x, z)))) ||
+    (typeof nearPitchForWalls === 'function' && nearPitchForWalls(x, z)); // v1.4.59: nor round a pitch (05i_sports.js)
   let cut = 0;
   for (const w of list) {
     const c = w[3];

@@ -68,14 +68,14 @@ async def run(pg):
       }
       const player = d.playerHuman;
       return { valid, bikes, crowd, riderCrowd, player: {
-        height: player.body.scale.y * player.fit.height, jacket: player.look.jacket, sole: player.bodyMesh.material.userData.gar[15].getHex(),
+        height: player.body.scale.y * player.fit.height, jacket: player.look.jacket ?? null, top: player.fit.names[0], shirt: player.look.shirt, sole: player.bodyMesh.material.userData.gar[15].getHex(),
         shoes: player.fit.names[2], jeans: player.fit.names[1]
       }};
     }""")
     print(result)
     assert len(result["valid"]) == 14 and all(result["valid"]), result
     assert abs(result["player"]["height"] - 1.83) < 1e-6, result
-    assert result["player"]["jacket"] == 0x1F4D2B and result["player"]["sole"] == 0xD62828, result
+    assert result["player"]["jacket"] is None and result["player"]["top"] == "Camisa" and result["player"]["shirt"] == 0x1F4D2B and result["player"]["sole"] == 0xD62828, result  # (v1.4.59: camiseta verde, sin chaqueta)
     assert result["player"]["shoes"] == "Running" and result["player"]["jeans"] == "Vaqueros", result
 
     assert len(result["bikes"]) == 9, result

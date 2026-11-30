@@ -12,8 +12,10 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 MEASURE = """([x,z]) => new Promise(resolve => {
   // (a frame = the main scene with the main camera: WebGPU also calls scene.onAfterRender for the shadow passes)
-  const d=__dbg, R=d.renderer, old=R.render, frames=[], calls=[], tris=[];
-  R.render=function(sc,cam){ const o=old.apply(this,arguments); if(sc===d.scene && cam===d.camera){ frames.push(performance.now());
+  const d=__dbg, R=d.renderer, old=R.render, frames=[], calls=[], tris=[], sh=[];
+  R.render=function(sc,cam){ const t0=performance.now(), c0=R.info.render.drawCalls; const o=old.apply(this,arguments);
+    if(cam===d.sun.shadow.camera) sh.push([performance.now()-t0, R.info.render.drawCalls-c0]);
+    if(sc===d.scene && cam===d.camera){ frames.push(performance.now());
     const r=R.info.render; calls.push(r.drawCalls ?? r.calls); tris.push(r.triangles);} return o; };
   setTimeout(()=>{ R.render=old;
     const g=frames.slice(1).map((t,i)=>t-frames[i]).sort((a,b)=>a-b), q=p=>g[Math.max(0,Math.ceil(g.length*p)-1)];
@@ -22,7 +24,7 @@ MEASURE = """([x,z]) => new Promise(resolve => {
     const traffic=d.CARS.filter(c=>c.mode==='traffic'), motos=traffic.filter(c=>c.model&&c.model.moto);
     resolve({fps:+((frames.length-1)*1000/(frames.at(-1)-frames[0])).toFixed(1), ms_med:+q(.5).toFixed(1), p95:+q(.95).toFixed(1),
       llamadas:Math.round(avg(calls)), triangulos:Math.round(avg(tris)), cpu:P, trafico:traffic.length, motos:motos.length,
-      coches_cerca:traffic.filter(c=>Math.hypot(c.x-d.PLAYER.x,c.z-d.PLAYER.z)<150).length, peatones:d.PEDS.length});
+      sombra_ms:+avg(sh.map(x=>x[0])).toFixed(2), sombra_llamadas:Math.round(avg(sh.map(x=>x[1]))), sombras_por_fotograma:+(sh.length/Math.max(1,frames.length)).toFixed(2), coches_cerca:traffic.filter(c=>Math.hypot(c.x-d.PLAYER.x,c.z-d.PLAYER.z)<150).length, peatones:d.PEDS.length});
   },6000); })"""
 
 async def measure(url, counts):

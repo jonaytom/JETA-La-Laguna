@@ -984,7 +984,17 @@ function heightAt(x, z) {
       if (Math.abs(dx) > S.r || Math.abs(dz) > S.r) continue;
       const u = dx * S.ux + dz * S.uz,
         v = dx * S.vx + dz * S.vz;
-      if (u > S.u0 && u < S.u1 && v > S.v0 && v < S.v1) return S.y + (S.k || 0) * u; // (k: a sloping one, the Plaza de la Milagrosa)
+      if (u > S.u0 && u < S.u1 && v > S.v0 && v < S.v1) {
+        // v1.4.59: the stairs at its gates, from the floor up to the street's level (05i_sports.js, pitchTerrace)
+        if (S.ramps)
+          for (const R of S.ramps) {
+            const c = R.au ? v : u;
+            if (c <= R.c0 || c >= R.c1) continue;
+            const t = ((R.au ? u : v) - R.s0) * R.dir;
+            if (t > 0) return t >= R.L ? R.y1 : S.y + ((R.y1 - S.y) * t) / R.L;
+          }
+        return S.y + (S.k || 0) * u; // (k: a sloping one, the Plaza de la Milagrosa)
+      }
     }
   return SUNK_RAW(x, z);
 }

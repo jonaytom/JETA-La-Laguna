@@ -70,7 +70,10 @@ let playerHuman;
 function initPlayer() {
   playerHuman = makeHuman({
     skin: 0xd9a47c,
-    shirt: 0xf5f5f5,
+    // v1.4.59 (Jonay: «el Chopa sale sin la ropa nueva… ponle un vaquero y una camiseta verde que ya tenemos y quita el
+    // collar»): the Blender T-shirt in his green and the jeans, instead of the old painted jacket; no chain (it will come
+    // from Blender) and no painted belt (the jeans bring theirs)
+    shirt: 0x1f4d2b,
     pants: 0x2b3a55,
     hair: 0x1a1410,
     shoes: 0xf2f2f2,
@@ -79,14 +82,11 @@ function initPlayer() {
     female: false,
     shoeStyle: 'Running',
     beard: false,
-    sleeve: false,
+    sleeve: true,
     longPants: true,
     hairStyle: 'Hair_SimpleParted',
     hd: true,
-    jacket: 0x1f4d2b,
-    watch: 0xc9c9c9,
-    chain: true,
-    belt: true
+    watch: 0xc9c9c9
   });
   scene.add(playerHuman.root);
   // start: Calle Teobaldo Power at the junction with Calle Adelantado

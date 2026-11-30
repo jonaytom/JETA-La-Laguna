@@ -279,7 +279,7 @@ function makeHumanSkinned(o = {}) {
   };
   ACTORS.set(root, {
     r: 170,
-    dr: 40,
+    dr: 20, // (v1.4.59: 40 → 20 m, ×2 in «alta»: eyes, brows and watch are under a pixel past 40 m; the hair stays: it is not small)
     thr: 0.07,
     sd: 25,
     body: bodyMesh,

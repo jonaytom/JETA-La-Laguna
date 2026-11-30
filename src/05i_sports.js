@@ -279,11 +279,11 @@ let SUNK_GID = 7000;
 function pitchTerrace(P) {
   const F = P.F,
     e = P.area >= 1700 ? 2.7 : 1.5,
-    u0 = F.u0 - e,
+    W = (u, v) => [P.cx + F.ux * u + F.vx * v, P.cz + F.uz * u + F.vz * v];
+  let u0 = F.u0 - e,
     u1 = F.u1 + e,
     v0 = F.v0 - e,
-    v1 = F.v1 + e,
-    W = (u, v) => [P.cx + F.ux * u + F.vx * v, P.cz + F.uz * u + F.vz * v];
+    v1 = F.v1 + e;
   let h = 1e9,
     top = -1e9;
   for (let u = u0; u <= u1 + 0.01; u += 2)
@@ -294,6 +294,92 @@ function pitchTerrace(P) {
       top = Math.max(top, g);
     }
   if (top - h < 0.2) return h; // (flat enough: nothing to dig)
+  // v1.4.59 (Jonay: «con la rebaja del terreno en los campos y canchas algunas quedan inaccesibles, y si accedes saltando
+  // luego no puedes salir… hay que tener forma de entrar y salir caminando»): at each gate of the fence (pitchGates) where
+  // the street is above the floor, a flight of stairs against the retaining wall. The dig is 1.8 m wider on that side;
+  // the stairs start beside the gate at the floor and go up along the wall (towards the end where the street is lower)
+  // to a landing at the street's level, from which one steps out over the wall. heightAt follows them (SUNK.ramps)
+  const ramps = [],
+    big = P.area >= 1700,
+    gateW = big ? 4 : 2.4,
+    RW = 1.8;
+  let level = 0,
+    noRoom = 0;
+  const stairsAt = (sd) => {
+    const au = sd === 0 || sd === 2, // (sides 0 and 2 run along u; 1 and 3 along v)
+      sign = sd === 0 || sd === 3 ? -1 : 1,
+      cOld = sd === 0 ? v0 : sd === 1 ? u1 : sd === 2 ? v1 : u0,
+      cNew = cOld + sign * RW,
+      LW = (a, c) => (au ? W(a, c) : W(c, a)),
+      aLo = au ? u0 : v0,
+      aHi = au ? u1 : v1,
+      amid = au ? (F.u0 + F.u1) / 2 : (F.v0 + F.v1) / 2,
+      outside = (a) => {
+        const [x, z] = LW(a, cNew + sign * 0.8);
+        return SUNK_RAW(x, z) - h;
+      };
+    if (Math.max(outside(amid - gateW / 2), outside(amid + gateW / 2)) < 0.35) {
+      return 'level'; // (the gate is at street level)
+    }
+    let best = null;
+    for (const dir of [1, -1]) {
+      const s0 = amid + dir * (gateW / 2 + 0.3),
+        room = dir > 0 ? aHi - 0.6 - s0 : s0 - aLo - 0.6;
+      if (room < 2) continue;
+      // the shortest flight that is not steeper than 0.55 (a comfortable stair, ~29°), or the whole room if none
+      let L = room;
+      for (let l = 1.5; l <= room; l += 0.5)
+        if (outside(s0 + dir * l) / l <= 0.55) {
+          L = l;
+          break;
+        }
+      // (the landing at the highest street level just past the top: the wall beside it is never above it, one steps out)
+      // (one must be able to step out at the top: no building, wall or fence just outside the landing)
+      const [ox, oz] = LW(s0 + dir * Math.min(room, L + 0.5), cNew + sign * 1.2);
+      if ((typeof inAnyBuilding === 'function' && inAnyBuilding(ox, oz)) || COL.nearSeg(ox, oz, 0.4)) continue;
+      // (and the way itself free: a tree, a lamp or a bench put there before the pitch was dug would close it)
+      const cm = (cOld + cNew) / 2;
+      let blocked = false;
+      for (let a = amid; (a - (s0 + dir * Math.min(room, L + 0.5))) * dir < 0 && !blocked; a += dir * 0.5) {
+        const [x, z] = LW(a, cm),
+          q = COL.resolve(x, z, 0.35);
+        if (Math.hypot(q.x - x, q.z - z) > 0.05 || (typeof inAnyBuilding === 'function' && inAnyBuilding(x, z))) blocked = true;
+      }
+      if (blocked) continue;
+      const rise = Math.max(0.2, outside(s0 + dir * L), outside(s0 + dir * Math.min(room, L + 1)), outside(s0 + dir * Math.min(room, L + 2)));
+      if (!best || rise / L < best.rise / best.L) best = { dir, s0, L, rise };
+    }
+    if (!best) return 'none';
+    ramps.push({
+      au,
+      g: amid,
+      out: sign,
+      c0: Math.min(cOld, cNew),
+      c1: Math.max(cOld, cNew),
+      s0: best.s0,
+      dir: best.dir,
+      L: best.L,
+      y1: h + best.rise,
+      LW,
+      aEnd: best.dir > 0 ? aHi : aLo
+    });
+    if (sd === 0) v0 = cNew;
+    else if (sd === 1) u1 = cNew;
+    else if (sd === 2) v1 = cNew;
+    else u0 = cNew;
+    return 'ok';
+  };
+  const res = (P.gates || []).map(stairsAt);
+  level = res.filter((r) => r === 'level').length;
+  noRoom = res.filter((r) => r === 'none').length;
+  // no gate at street level and no stairs fit at any: another side gets the stairs, and the fence a gate there
+  if (!level && !ramps.length)
+    for (const sd of [0, 1, 2, 3])
+      if (!P.gates.includes(sd) && stairsAt(sd) === 'ok') {
+        P.gates.push(sd);
+        noRoom = 0;
+        break;
+      }
   // the cut: capsules along the length and two across the ends (all in one group, consecutive)
   const r = Math.min(5, (v1 - v0) / 2, (u1 - u0) / 2),
     gid = SUNK_GID++,
@@ -314,7 +400,24 @@ function pitchTerrace(P) {
     return h;
   }
   TCUTS.push(...caps);
-  SUNK.push({ cx: P.cx, cz: P.cz, ux: F.ux, uz: F.uz, vx: F.vx, vz: F.vz, u0, u1, v0, v1, y: h, r: Math.hypot(u1 - u0, v1 - v0) / 2 });
+  SUNK.push({
+    cx: P.cx,
+    cz: P.cz,
+    ux: F.ux,
+    uz: F.uz,
+    vx: F.vx,
+    vz: F.vz,
+    u0,
+    u1,
+    v0,
+    v1,
+    y: h,
+    r: Math.hypot(u1 - u0, v1 - v0) / 2,
+    level,
+    noRoom,
+    ramps: ramps.length ? ramps.map(({ au, g, out, c0, c1, s0, dir, L, y1 }) => ({ au, g, out, c0, c1, s0, dir, L, y1 })) : null
+  });
+  if (ramps.length) pitchStairs(ramps, h);
   // the retaining wall: up from the floor to the ground outside, where it is higher
   const wp = [],
     wi = [],
@@ -360,6 +463,56 @@ function pitchTerrace(P) {
     wi.length / 6
   ]);
   return h;
+}
+/** v1.4.59: the stairs of a dug-out pitch (pitchTerrace): one step every ~17 cm and the landing, in one mesh */
+let SUNK_STAIRS_MAT = null;
+function pitchStairs(ramps, h) {
+  const pos = [],
+    idx = [];
+  // a block between two «along» values and the lane's two «cross» values, from under the floor up to y
+  const block = (R, a0, a1, y) => {
+    const q = [R.LW(a0, R.c0), R.LW(a1, R.c0), R.LW(a1, R.c1), R.LW(a0, R.c1)],
+      b = pos.length / 3,
+      lo = h - 0.3;
+    for (const [x, z] of q) pos.push(x, y, z);
+    for (const [x, z] of q) pos.push(x, lo, z);
+    // the top and the four sides (both windings are not needed: DoubleSide)
+    idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      idx.push(b + i, b + 4 + i, b + 4 + j, b + i, b + 4 + j, b + j);
+    }
+  };
+  for (const R of ramps) {
+    const rise = R.y1 - h,
+      n = Math.max(2, Math.ceil(rise / 0.17));
+    for (let k = 0; k < n; k++) block(R, R.s0 + (R.dir * R.L * k) / n, R.s0 + (R.dir * R.L * (k + 1)) / n, h + (rise * (k + 1)) / n);
+    block(R, R.s0 + R.dir * R.L, R.aEnd, R.y1); // the landing, at the street's level
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  if (!SUNK_STAIRS_MAT)
+    SUNK_STAIRS_MAT = new THREE.MeshStandardMaterial({ color: 0xb9b4aa, roughness: 0.9, side: THREE.DoubleSide, flatShading: true });
+  const m = new THREE.Mesh(g, SUNK_STAIRS_MAT);
+  m.receiveShadow = m.castShadow = true;
+  scene.add(m);
+  window.__escalerasCampos = (window.__escalerasCampos || 0) + ramps.length; // (tests)
+}
+/** v1.4.59 (prueba_campos_accesos.py: the gates of 7 dug-out pitches were closed by the map's walls and fences, drawn
+ *  round the sports grounds): no wall of the map (05y_muros.js, wallsOffReserved) within the pitch's own fence, its
+ *  retaining wall, the stairs' lane and the step out at the top (the pitch brings its own fence and wall there) */
+function nearPitchForWalls(x, z) {
+  for (const P of pitchRects()) {
+    const F = P.F,
+      m = (P.area >= 1700 ? 2.7 : 1.5) + 3.3;
+    if (Math.abs(x - P.cx) > P.r + m || Math.abs(z - P.cz) > P.r + m) continue;
+    const u = (x - P.cx) * F.ux + (z - P.cz) * F.uz,
+      v = (x - P.cx) * F.vx + (z - P.cz) * F.vz;
+    if (u > F.u0 - m && u < F.u1 + m && v > F.v0 - m && v < F.v1 + m) return true;
+  }
+  return false;
 }
 // inside a pitch or court (plus margin m, metres)? Used to keep trees, lamps and benches off them
 function inPitch(x, z, m = 1) {
@@ -420,13 +573,18 @@ function buildSportsEach(a, sportsAreas, white, fenceMat, dark, orange) {
     area = len * wid;
   PITCH_Y = null;
   try {
+    // (a pitch with grandstands along its long sides: the gates at the ends, the stands would block the stairs' top)
+    const stands =
+      pr.kind === 'f11' &&
+      sportsAreas.some((s2) => s2[1] >= 0 && /Estadio|Campo|Complejo/.test(STR[s2[1]]) && !/Francisco Peraza/.test(STR[s2[1]]) && pip(cx, cz, s2[2]));
+    pr.gates = pitchGates(area, F, cx, cz, stands);
     PITCH_Y = pitchTerrace(pr); // v1.4.51: flat, at its lowest point, dug out
   } catch (e) {
     console.error('terraza del campo', e);
   }
   const { kind, at, add } = buildSportsEachPart1(pr, len, wid, F);
   buildSportsEachPart2(kind, F, add, white, fenceMat, at, dark, orange);
-  buildSportsEachPart3(area, F, fenceMat, cx, cz, sportsAreas);
+  buildSportsEachPart3(area, F, fenceMat, cx, cz, sportsAreas, pr.gates);
   // floodlights on football pitches
   if (kind === 'f11' || kind === 'f7') {
     for (const [u, v] of [
@@ -484,16 +642,11 @@ function buildSportsEach(a, sportsAreas, white, fenceMat, dark, orange) {
 // «haz vallas de campos y accesos a canchas»): the football pitches too (before only the small courts had a fence),
 // and the way in faces the street the pitch is reached from (before: always the same side, sometimes against a wall);
 // the big pitches get a second gate on the opposite side when there is room outside it.
-const SPORT_WALL_BOX = new THREE.BoxGeometry(1, 1, 1);
-let SPORT_WALL_MAT = null;
-function buildSportsEachPart3(area, F, fenceMat, cx, cz, sportsAreas) {
-  if (sportsAreas.some((s2) => s2[1] >= 0 && /Francisco Peraza/.test(STR[s2[1]]) && pip(cx, cz, s2[2]))) return; // its own walls (05v_peraza.js)
-  const big = area >= 1700;
-  const e = big ? 2.4 : 1.2,
-    wallH = big ? 0.8 : 0.5,
-    topH = big ? 4.6 : 3.6,
-    gateW = big ? 4 : 2.4;
-  if (!SPORT_WALL_MAT) SPORT_WALL_MAT = M(0xc9c4b8, 0.9);
+/** v1.4.59: the sides of a pitch with a gate (0: v = v0, 1: u = u1, 2: v = v1, 3: u = u0), chosen once: the fence opens
+ *  them (buildSportsEachPart3) and, when the pitch is dug out, the stairs go up from them (pitchTerrace) */
+function pitchGates(area, F, cx, cz, stands = false) {
+  const big = area >= 1700,
+    e = big ? 2.4 : 1.2;
   const cor = [
     [F.u0 - e, F.v0 - e],
     [F.u1 + e, F.v0 - e],
@@ -518,6 +671,7 @@ function buildSportsEachPart3(area, F, fenceMat, cx, cz, sportsAreas) {
     }
   } catch (err) {}
   const facing = [-dv, du, dv, -du]; // side 0: v = v0, 1: u = u1, 2: v = v1, 3: u = u0
+  if (stands) facing[0] = facing[2] = -9;
   const order = [0, 1, 2, 3].sort((a, b) => facing[b] - facing[a]);
   // a gate needs open ground outside it (not a building, a wall or the carriageway)
   const outward = [
@@ -543,10 +697,29 @@ function buildSportsEachPart3(area, F, fenceMat, cx, cz, sportsAreas) {
       break;
     }
   if (!gates.length) gates.push(order[0]);
+  if (big && free((gates[0] + 2) % 4)) gates.push((gates[0] + 2) % 4);
+  return gates;
+}
+const SPORT_WALL_BOX = new THREE.BoxGeometry(1, 1, 1);
+let SPORT_WALL_MAT = null;
+function buildSportsEachPart3(area, F, fenceMat, cx, cz, sportsAreas, gatesIn) {
+  if (sportsAreas.some((s2) => s2[1] >= 0 && /Francisco Peraza/.test(STR[s2[1]]) && pip(cx, cz, s2[2]))) return; // its own walls (05v_peraza.js)
+  const big = area >= 1700;
+  const e = big ? 2.4 : 1.2,
+    wallH = big ? 0.8 : 0.5,
+    topH = big ? 4.6 : 3.6,
+    gateW = big ? 4 : 2.4;
+  if (!SPORT_WALL_MAT) SPORT_WALL_MAT = M(0xc9c4b8, 0.9);
+  const cor = [
+    [F.u0 - e, F.v0 - e],
+    [F.u1 + e, F.v0 - e],
+    [F.u1 + e, F.v1 + e],
+    [F.u0 - e, F.v1 + e]
+  ];
+  const gates = gatesIn || pitchGates(area, F, cx, cz);
   const positions = [],
     uvs = [],
     indices = [];
-  if (big && free((gates[0] + 2) % 4)) gates.push((gates[0] + 2) % 4);
   for (let i = 0; i < 4; i++) {
     const [ua, va] = cor[i],
       [ub, vb] = cor[(i + 1) % 4];

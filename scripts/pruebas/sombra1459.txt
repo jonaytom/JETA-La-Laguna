@@ -1,0 +1,2 @@
+herramientas/foto_vista.py sombra_casco1459 -60 -230 25 -10 -150
+herramientas/foto_vista.py sombra_calle1459 -40 -200 4 -10 -150

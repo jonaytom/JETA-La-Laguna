@@ -1,0 +1,3 @@
+herramientas/foto_vista.py campo_tacoronte 1990 1300 45 1975 1335
+herramientas/foto_vista.py campo_2420 2440 3850 40 2420 3883
+herramientas/foto_vista.py campo_2411 2430 3950 40 2411 3985

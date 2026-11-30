@@ -3,6 +3,12 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.59 — 2026-11-30 — Alpha 1.4.59: campos con escaleras, el Chopa de verde y sombra más barata
+
+- **Se puede entrar y salir andando de todos los campos y canchas rebajados** (Jonay: «con la rebaja del terreno en los campos y canchas algunas quedan inaccesibles y si accedes saltando luego no puedes salir… hay que tener forma de entrar y salir caminando»). Regla general: en cada puerta de la valla que queda por debajo de la calle, una escalera pegada al muro de contención sube hasta un rellano a la altura de la calle, por donde se sale. Son 136 escaleras en 138 campos hundidos. La puerta y la escalera se eligen juntas, con el pasillo y la salida libres de árboles, farolas y edificios; si un lado no tiene sitio, se usa otro y se abre allí la puerta. En los campos con gradas en los laterales, las puertas van en los fondos. Los muros y vallas del mapa ya no cierran los campos (la misma regla que en las casas hechas a mano). Una prueba nueva entra, sale y sube andando por cada escalera.
+- **El Chopa con la ropa nueva** (Jonay: «sale sin la ropa nueva… ponle un vaquero y una camiseta verde que ya tenemos y quita el collar»): camiseta verde y vaqueros de Blender, en lugar de la chaqueta pintada sobre el cuerpo. Se quitan el collar y el cinturón pintados (el collar se hará en Blender).
+- **Sombra del sol más barata**: la pasada de sombra repetía enteras las celdas de ciudad grabadas que veía la cámara, hasta 1,5 km, aunque la sombra solo cubre la zona del jugador. Ahora, durante esa pasada, solo están activas las celdas que toca la sombra: de 3,6 a 2,5 ms en el casco y de 3,0 a 2,0 ms en los Menceyes. Unos 64–70 FPS en la GPU de pruebas (RX 6600, 1080p, alta, 36 coches). Los ojos, las cejas y el reloj de la gente se dibujan hasta 40 m en vez de 80.
+
 ## 1.4.58 — 2026-11-30 — Alpha 1.4.58: más tráfico, más motos y más FPS
 
 - **Más coches y más motos** (Jonay: «me da la sensación que hay pocos coches circulando… me costó mucho encontrar una moto»). El tráfico sube un 50 % (en calidad alta, de 24 a 36 coches; media 26, móvil 15, baja 13) y las motos pasan del 15 % al 25 % del tráfico. Medido con WebGPU antes de subirlo: 36 coches cuestan unos 0,6 ms; 48 ya bajaban un 15 % los FPS en los Menceyes.
