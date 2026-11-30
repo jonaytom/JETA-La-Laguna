@@ -566,6 +566,28 @@ function optimizeCity() {
 // Safety net (thawStep, each frame, a slice of the list): if something frozen is moved by code or gets a new child, it is
 // thawed for good and noted in FREEZE.thawed (the tests list them: they should be marked noMerge at their source).
 const FREEZE = { list: [], groups: [], i: 0, j: 0, thawed: [], n: 0, sub: 0 };
+// v1.4.58 (perfil de CPU con WebGPU: updateMatrixWorld, 14 % del fotograma; sonda_matrices1458.py: 23.425 objetos recorridos
+// y 9.906 matrices recompuestas en cada fotograma): three.js r187 changed updateMatrixWorld: it walks EVERY child, also the
+// ones with matrixWorldAutoUpdate = false (up to r17x it skipped them unless forced), so the freezing below (v1.4.44) and
+// the far people (actorCull) were walked again since the change to r187 (v1.4.43). And the scene itself recomposed its matrix
+// each frame, which forces the whole tree. Back to the old rule (three.js's own code, only the check in the loop restored):
+// a child with matrixWorldAutoUpdate = false is not walked unless forced; the scene's matrix is fixed (freezeStatics).
+THREE.Object3D.prototype.updateMatrixWorld = function (force) {
+  if (this.matrixAutoUpdate) this.updateMatrix();
+  if (this.matrixWorldNeedsUpdate || force) {
+    if (this.matrixWorldAutoUpdate === true) {
+      if (this.parent === null) this.matrixWorld.copy(this.matrix);
+      else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix);
+    }
+    this.matrixWorldNeedsUpdate = false;
+    force = true;
+  }
+  const children = this.children;
+  for (let i = 0, l = children.length; i < l; i++) {
+    const child = children[i];
+    if (child.matrixWorldAutoUpdate === true || force === true) child.updateMatrixWorld(force);
+  }
+};
 function freezeStatics() {
   const t0 = performance.now();
   scene.updateMatrixWorld(true);
@@ -590,6 +612,9 @@ function freezeStatics() {
     return all;
   };
   for (const c of scene.children) walk(c);
+  // (v1.4.58) the scene never moves: its matrix recomposed each frame forced the update of everything under it
+  scene.updateMatrix();
+  scene.matrixAutoUpdate = false;
   FREEZE.n = FREEZE.list.length;
   return { congelados: FREEZE.n, sin_recorrer: FREEZE.sub, congelar_ms: Math.round(performance.now() - t0) };
 }

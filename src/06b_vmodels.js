@@ -381,12 +381,13 @@ function modelForType(type) {
 }
 function trafficModel(edgeType) {
   const r = Math.random();
-  if (r < 0.15 && STREET_MOTOS.length) {
+  // v1.4.58: motorbikes 25 % of the traffic (before 15 %: three or four in the whole radius, hard to come across)
+  if (r < 0.25 && STREET_MOTOS.length) {
     const motos = ['motorway', 'motorway_link'].includes(edgeType) ? MOTORWAY_MOTOS : STREET_MOTOS;
     return pickW(motos);
   }
-  if (r < 0.2) return pickModel((m) => m.phys === 'taxi') || VMODELS.taxi;
-  if (r < 0.32 && ['primary', 'secondary', 'tertiary', 'trunk', 'motorway', 'motorway_link'].includes(edgeType)) return pickW(STREET_TRUCKS);
+  if (r < 0.3) return pickModel((m) => m.phys === 'taxi') || VMODELS.taxi;
+  if (r < 0.42 && ['primary', 'secondary', 'tertiary', 'trunk', 'motorway', 'motorway_link'].includes(edgeType)) return pickW(STREET_TRUCKS);
   return pickW(STREET_CARS);
 }
 

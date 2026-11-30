@@ -10,6 +10,11 @@ largo: ⚡ rápido (una tanda corta) · ◐ medio (una versión) · ● largo (v
 
 ## Pendientes por categoría
 
+### Avisos de auditoría v1.4.58 (APTO CON AVISOS)
+
+- Geometría en RAM 156,8 → 175,3 MB (+12 %), por el 50 % más de tráfico (más modelos de coche y moto cargados a la vez). Va con el punto de los pesos de piel en 8 bits.
+- El baloncesto sigue preparando dibujos al empezar (ya apuntado).
+
 ### Avisos de auditoría v1.4.57 (APTO CON AVISOS, tras unir cuerpo y ropa)
 
 - Geometría en RAM 149,3 → 156,8 MB (+5 %), por el atlas de cuerpo y ropa de cada talla. Se podría bajar guardando los pesos de piel en 8 bits (unorm8) en vez de float.
@@ -585,6 +590,8 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
 ### Coches y tráfico
 
 - **Revisión de todo lo que pesa en los FPS con técnicas probadas** (Jonay, 29-nov: «revisando técnicas disponibles que hayan por ahí creadas… reusar lo que existe y sabemos que funciona… estando en vanguardia»). Medir primero dónde se va el tiempo (CPU: animación de esqueletos, física, tráfico; GPU: draw calls, sombras, triángulos). Luego contrastarlo con la documentación de three.js/WebGPU y lo que usan otros juegos de mundo abierto: BatchedMesh e instancing por zonas, LOD e impostores, oclusión, animación de multitudes horneada en texturas (VAT) en vez de esqueletos por persona, y sombras en cascada. Va junto a lo de más tráfico: Jonay acepta bajar la distancia de dibujo y agrupar mejor las zonas para compensar.
+  - **Hecho en la 1.4.58**: perfil de CPU con WebGPU (`tests/herramientas/perfil_cpu_gpu.py`, con three sin minificar). Recalcular matrices dejaba de saltarse lo congelado desde three r187 y la escena se recomponía entera: de 23.425 a 1.824 objetos por fotograma. Los coches lejanos miran el suelo 1 de cada 3 fotogramas. En la RX 6600 a 1080p en alta, de 52–55 a 62–66 FPS con 36 coches.
+  - **Siguiente, por peso en el perfil**: (1) enviar cada objeto dibujado, ~33 % de la CPU: menos objetos con BatchedMesh e instancing para coches y piezas sueltas, y más ciudad en BundleGroup. (2) La sombra del sol, ~15 %: se redibuja entera cada fotograma; cachear lo estático (`sun.shadow.autoUpdate = false` y `needsUpdate` cuando se mueve el sol, que va a saltos de 2 m) y dibujar cada fotograma solo coches y gente. (3) Decidir qué se ve, ~12 %: 12.400 hijos directos de la escena; agruparlos por trozo de ciudad para descartar trozos enteros. (4) BatchedMesh `perObjectFrustumCulled`, ~4 %.
 
 - **Poco tráfico y casi ninguna moto** (Jonay, 29-nov: «me da la sensación que hay pocos coches circulando… me costó mucho encontrar una moto»). Hoy circulan 24 vehículos en alta (17 media, 11 móvil, 10 baja; `Q.traffic`, 01_core.js) en un radio de ~400 m, y las motos son el 15 % (`trafficModel`): 3–4 motos. Propuesta: tras unir cuerpo y ropa en una malla (menos draw calls), subir el tráfico (p. ej. 36 en alta) y las motos al ~25 %, midiendo FPS antes y después.
 

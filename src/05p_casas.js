@@ -275,8 +275,12 @@ function reservedPlots() {
           const [lx, lz] = T.toL(x, z);
           return Math.abs(lx) < T.hw + 0.3 && lz > T.back - 0.5 && lz < 1;
         },
-        // (v1.4.57) its front: the garden, the drive and the pavement before the garage door: no wall there
-        (x, z) => tac67Blocks(x, z) || tac67Yard(x, z)
+        // (v1.4.57) its front: the whole strip between the facade and the street, across all its width (Jonay: «aquí
+        // sigue un muro»: one stood 5.5 m before the left half, out of the garden and the drive that were kept first)
+        (x, z) => {
+          const [lx, lz] = T.toL(x, z);
+          return (Math.abs(lx) < T.hw + 1 && lz > -1 && lz < 9) || tac67Blocks(x, z) || tac67Yard(x, z);
+        }
       ]
     ];
   for (const h of CUSTOM_HOUSES) {

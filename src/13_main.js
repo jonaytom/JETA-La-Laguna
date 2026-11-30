@@ -1340,6 +1340,9 @@ window.__dbg = {
   INICIO,
   CONC_TOWER,
   CONC_CARVE,
+  get Q() {
+    return Q; // v1.4.58 (sonda_fps_trafico_gpu.py: more or fewer cars to measure what they cost)
+  },
   get playerHuman() {
     return playerHuman;
   },

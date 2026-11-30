@@ -793,8 +793,14 @@ class Car {
   }
   sync(dt = 0.016) {
     const py = this.y;
-    let low = lowAt(this.x, this.z, py);
-    if (low) {
+    // v1.4.58 (perfil de CPU: the ground under the four wheels, deckAt and lowAt, 5 % of the frame with 36 cars): a car that
+    // nobody drives and is more than 70 m from the camera asks for its ground one frame in three (it moves under a metre in
+    // between: a few cm of height at that distance) and reuses the four heights in the others
+    const far = this.driver !== 'player' && this.mode !== 'physics' && this.mesh.position.distanceToSquared(camera.position) > 70 * 70;
+    const reuse = far && this._gc && (this._gk = (this._gk + 1) % 3) !== 0;
+    if (!reuse) this._gk = 0;
+    let low = reuse ? this.low : lowAt(this.x, this.z, py);
+    if (low && !reuse) {
       const dk = deckAt(this.x, this.z, py - 1.3, true, 2.2);
       if (dk > low.y + 1.5 && Math.abs(py - dk) < Math.abs(py - low.y)) low = null;
     } // v1.1.0 (Jonay: «me he caído por aquí con el coche… me dejó bloqueado», enlace de la Autopista del Norte X −3292, Y −161): on a deck over a low cutting the car stays on the deck
@@ -825,12 +831,16 @@ class Car {
       fz = Math.cos(this.h),
       L = this.T.L * 0.4,
       W = this.T.W * 0.45;
-    const hf = G(this.x + fx * L, this.z + fz * L),
-      hb = G(this.x - fx * L, this.z - fz * L),
-      hr = G(this.x - fz * W, this.z + fx * W),
-      hl = G(this.x + fz * W, this.z - fx * W);
+    const [hf, hb, hr, hl] = reuse
+      ? this._gc
+      : (this._gc = [
+          G(this.x + fx * L, this.z + fz * L),
+          G(this.x - fx * L, this.z - fz * L),
+          G(this.x - fz * W, this.z + fx * W),
+          G(this.x + fz * W, this.z - fx * W)
+        ]);
     this.y = (hf + hb) / 2 + 0.17;
-    this.onDeck = onDk;
+    if (!reuse) this.onDeck = onDk;
     const tp = -Math.atan2(hf - hb, 2 * L),
       tr = Math.atan2(hl - hr, 2 * W); // rotateZ(+) lowers the right side (-X local)
     this.pitch = lerp(this.pitch, tp, 0.2);
@@ -991,6 +1001,7 @@ function unstuck(car, dt) {
   if (car.driver === 'player' && typeof HUD !== 'undefined') HUD.toast('Coche recolocado en la calle', '#f5b72e');
 }
 function spawnTraffic(car, e, dir, s) {
+  car._gc = null; // (v1.4.58: the ground heights kept by sync belong to where it was before)
   car.mode = 'traffic';
   car.driver = 'ai';
   car.tr = { e, dir, s, v: Math.min(car.type === 'moto' ? car.T.maxV : Infinity, GRAPH.edges[e].speed * 0.8), off: laneOff(GRAPH.edges[e], dir) };

@@ -3,6 +3,13 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.58 — 2026-11-30 — Alpha 1.4.58: más tráfico, más motos y más FPS
+
+- **Más coches y más motos** (Jonay: «me da la sensación que hay pocos coches circulando… me costó mucho encontrar una moto»). El tráfico sube un 50 % (en calidad alta, de 24 a 36 coches; media 26, móvil 15, baja 13) y las motos pasan del 15 % al 25 % del tráfico. Medido con WebGPU antes de subirlo: 36 coches cuestan unos 0,6 ms; 48 ya bajaban un 15 % los FPS en los Menceyes.
+- **+15–25 % de FPS: la ciudad congelada vuelve a no recorrerse** (Jonay: «revisa todo lo que tenga impacto en los FPS»). Un perfil de CPU con WebGPU mostró que recalcular matrices se llevaba el 14 % del fotograma. Desde three.js r187 (v1.4.43), three.js recorría cada fotograma los 23.425 objetos de la escena, incluida la ciudad congelada en la v1.4.44, y recomponía 9.906 matrices. Ahora recorre 1.824 (de 3 ms a 0,37 ms): se recupera la regla de antes (no se entra en lo congelado) y la propia escena deja de recomponerse. Con 36 coches: de 52–55 a 62–66 FPS en la GPU de pruebas (RX 6600, 1080p, alta).
+- **Los coches lejanos miran el suelo uno de cada tres fotogramas**: la altura bajo las cuatro ruedas (puentes, túneles, asfalto) era un 5 % del fotograma. A más de 70 m de la cámara se mueven menos de un metro entre dos medidas.
+- **Ningún muro delante de una casa hecha a mano, en todo su ancho** (Jonay: «aquí sigue un muro»). La regla de la 1.4.57 dejaba libre solo el jardín y la entrada del garaje de la C. Tacoronte 67; ahora queda libre toda la franja entre la fachada y la calle.
+
 ## 1.4.57 — 2026-11-29 — Alpha 1.4.57: complexiones y vestuario de Blender
 
 - Catorce siluetas para peatones, motoristas, compañeros y personajes de misión. El juego elige la talla completa y aplica una escala uniforme de altura. Las complexiones extremas pesan un 2 % cada una. Los tonos de piel cálidos e intermedios de mayor peso suman un 60 %.

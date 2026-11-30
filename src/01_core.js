@@ -1040,10 +1040,12 @@ function makeFrameGate(fps = fpsCap('2d')) {
 
 // ---------- quality
 const QUALITY = {
-  baja: { pr: 0.75, shadow: 0, far: 520, peds: 12, traffic: 10, trees: 0.5 },
-  media: { pr: 1, shadow: 1024, far: 800, peds: 20, traffic: 17, trees: 0.8 },
-  movil: { pr: 1, shadow: 0, far: 600, peds: 14, traffic: 11, trees: 0.6 },
-  alta: { pr: 1.5, shadow: 2048, far: 1150, peds: 30, traffic: 24, trees: 1, dist: 2, view: 1500, vis: 1.5 } // v1.4.44/45: detail ×2 (distK), view 1500 m (viewFar), people 255 m and cars 540 m (visK): measured, WebGPU over 60 FPS
+  // v1.4.58 (Jonay: «hay pocos coches circulando… me costó mucho encontrar una moto»): traffic ×1.5 (alta 24 → 36). Measured
+  // with WebGPU (sonda_fps_trafico_gpu.py): +0.6 ms of CPU and the same FPS within noise; 48 cost 15 % on the Menceyes
+  baja: { pr: 0.75, shadow: 0, far: 520, peds: 12, traffic: 13, trees: 0.5 },
+  media: { pr: 1, shadow: 1024, far: 800, peds: 20, traffic: 26, trees: 0.8 },
+  movil: { pr: 1, shadow: 0, far: 600, peds: 14, traffic: 15, trees: 0.6 },
+  alta: { pr: 1.5, shadow: 2048, far: 1150, peds: 30, traffic: 36, trees: 1, dist: 2, view: 1500, vis: 1.5 } // v1.4.44/45: detail ×2 (distK), view 1500 m (viewFar), people 255 m and cars 540 m (visK): measured, WebGPU over 60 FPS
 };
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const QKEY = IS_TOUCH ? 'gtall_qm' : 'gtall_q';
