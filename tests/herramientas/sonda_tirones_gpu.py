@@ -34,7 +34,7 @@ async def main(url):
         pg.on('console', lambda m: print('  ', m.text[:3000]) if 'COCHE' in m.text else None)
         await pg.add_init_script("window.__JETA_TEST = true; if (window.speechSynthesis) window.speechSynthesis.speak = () => {};")
         await pg.goto(url); await pg.wait_for_function('window.__GAME_READY', timeout=300000)
-        await pg.evaluate("""() => { const d=__dbg,P=d.PLAYER; document.getElementById('menu').style.display='none'; d.GAME.state='play'; d.GAME.lock=()=>{};
+        await pg.evaluate("""() => { const d=__dbg,P=d.PLAYER; document.getElementById('menu').style.display='none'; d.AUDIO.init(); d.GAME.state='play'; d.GAME.lock=()=>{};
           Object.assign(P,{x:-60,z:-230,y:d.heightAt(-60,-230)+.17}); d.GAME.tod=16; }""")
         await pg.wait_for_timeout(4000)
         for name, t0, t1 in ([('atardecer', 17, 21.5), ('amanecer', 4, 8.5)] if not __import__('os').environ.get('SOLO_COCHE') else []):
@@ -46,7 +46,7 @@ async def main(url):
           const log=[]; let prev=performance.now(), i=0;
           const R=d.renderer, pc=()=>R._pipelines?R._pipelines.caches.size:-1; let p0=pc(); const tick=()=>{ const now=performance.now(); const p=pc(); log.push(+(now-prev).toFixed(0)+(p!==p0?'('+(p-p0)+'p)':'')); p0=p; prev=now; if(++i>=200) return res(log); requestAnimationFrame(tick); }; requestAnimationFrame(tick); })""")
         print('precompCity', await pg.evaluate('window.__precompCity'))
-        print('== primer coche (ms de los 90 fotogramas tras montarse):', r[:20], 'peor', max(int(str(x).split('(')[0]) for x in r), flush=True)
+        print('== primer coche (ms de los 90 fotogramas tras montarse):', r[:20], 'lentos', [(i, x) for i, x in enumerate(r) if int(str(x).split('(')[0]) > 40], 'peor', max(int(str(x).split('(')[0]) for x in r), flush=True)
         await b.close()
 if __name__ == '__main__':
     extra = sys.argv[1] if len(sys.argv) > 1 else ''

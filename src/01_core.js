@@ -1156,6 +1156,18 @@ if (USE_GPU) {
   try {
     renderer = new THREE.GPU.WebGPURenderer({ antialias: !IS_TOUCH, ...GPU_PREF });
     await renderer.init();
+    // v1.4.62 (tirón del primer coche; sonda_claves_gpu.py): WebGPU's compile() is compileAsync, which yields to the
+    // browser every ~8 ms; the loading started one without waiting (the sky's) and the city's ran at the same time: they
+    // shared three.js' «precompilation state», one cleared it under the other and the city's stopped half way (a
+    // TypeError), so ~1.000 kinds were never compiled and came up while playing. Now every compile waits for the one before
+    const ca = renderer.compileAsync.bind(renderer);
+    let compQ = Promise.resolve();
+    renderer.compileAsync = function () {
+      const r = compQ.then(() => ca(...arguments));
+      compQ = r.catch(() => {});
+      return r;
+    };
+    if (window.__JETA_TEST && window.__onRenderer) window.__onRenderer(renderer); // (test probes: from the first frame)
     if (!(renderer.backend && renderer.backend.isWebGPUBackend)) throw new Error('sin WebGPU (respaldo WebGL2 de three.js)');
   } catch (e) {
     console.warn('WebGPU no arranca, se usa WebGL:', e && e.message);

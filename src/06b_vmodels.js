@@ -819,6 +819,8 @@ litCarBodyMat.onBeforeCompile = (shader) => {
     );
 };
 if (USE_GPU) gpuLazy(litCarBodyMat, (m) => gpuCarLamp(m, headlightLevel)); // v1.4.44
+litCarBodyMat.userData.needsAttr = 'lampMask'; // (only the bodies that have lamps)
+matAlt(restMat, litCarBodyMat); // v1.4.62: a car with a driver wears the lit one (07_vehicles.js, sync)
 const kGlassMat = new THREE.MeshStandardMaterial({ color: 0x1e2830, roughness: 0.12, metalness: 0.35 });
 const wheelMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.1 });
 function makeOwnCarMesh(model, color) {

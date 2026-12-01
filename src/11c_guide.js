@@ -118,6 +118,9 @@ const GUIDE = (() => {
     get lead() {
       return lastLead;
     }, // tests: where the arrow over the car points
+    build() {
+      if (!g) makeGuide();
+    }, // v1.4.62: while loading, so its arrow is precompiled (13_main.js)
     update() {
       if (!g) makeGuide();
       if (pressed('KeyG')) {
@@ -144,8 +147,12 @@ const GUIDE = (() => {
         const red = MISSIONS.isRace()
           ? null
           : L.filter((q) => q[2] === '#ff3b30').sort((p, q) => Math.hypot(p[0] - car.x, p[1] - car.z) - Math.hypot(q[0] - car.x, q[1] - car.z))[0];
-        const lead = (GPS.followPoint && L.find((q) => q[0] === GPS.followPoint[0] && q[1] === GPS.followPoint[1])) ||
-          L.find((q) => q[2] === '#e040fb') || red || L.find((q) => q[2] === '#f5b72e') || L[0];
+        const lead =
+          (GPS.followPoint && L.find((q) => q[0] === GPS.followPoint[0] && q[1] === GPS.followPoint[1])) ||
+          L.find((q) => q[2] === '#e040fb') ||
+          red ||
+          L.find((q) => q[2] === '#f5b72e') ||
+          L[0];
         lastLead = lead;
         bob += 0.05;
         const H = (car.T && car.T.H) || 1.5;
@@ -198,7 +205,10 @@ const GUIDE = (() => {
       // the ring takes the colour of the leading goal: your own map mark (pink) if you set one, else the main mission (yellow)
       const lead =
         (GPS.followPoint && L.find((q) => q[0] === GPS.followPoint[0] && q[1] === GPS.followPoint[1])) ||
-        L.find((q) => q[2] === '#e040fb') || (!MISSIONS.isRace() && L.find((q) => q[2] === '#ff3b30')) || L.find((q) => q[2] === '#f5b72e') || L[0];
+        L.find((q) => q[2] === '#e040fb') ||
+        (!MISSIONS.isRace() && L.find((q) => q[2] === '#ff3b30')) ||
+        L.find((q) => q[2] === '#f5b72e') ||
+        L[0];
       ring.material = ringMat(lead[2]);
       L.slice(0, 6).forEach((q, i) => {
         const t = tip(i);

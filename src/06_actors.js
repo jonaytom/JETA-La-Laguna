@@ -242,6 +242,7 @@ const headMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xff
 const tailMat = new THREE.MeshStandardMaterial({ color: 0x8a0d0d, emissive: 0xdd0a08, emissiveIntensity: 0.3, roughness: 0.28, toneMapped: false });
 const tailBrakeMat = tailMat.clone();
 tailBrakeMat.emissiveIntensity = 0.92;
+matAlt(tailMat, tailBrakeMat); // v1.4.62: braking swaps them (05w_optimiza.js, precompileCity)
 const policeBlue = new THREE.MeshStandardMaterial({ color: 0x0a2a8a, emissive: 0x2255ff, emissiveIntensity: 0, roughness: 0.3 });
 const policeRed = new THREE.MeshStandardMaterial({ color: 0x0a2a8a, emissive: 0x2255ff, emissiveIntensity: 0, roughness: 0.3 });
 function textPlane(txt, w, h, bg, fg, font = 'bold 48px Arial') {

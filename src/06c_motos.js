@@ -132,7 +132,10 @@ function makeMotoMesh(model, color) {
     const mesh = new THREE.Mesh(part.geometry, part.paint ? paint : part.material);
     mesh.castShadow = !mesh.material.transparent;
     groups[part.group].add(mesh);
-    if (part.brake) brakeLights.push({ mesh, idle: part.material, brake: part.brake });
+    if (part.brake) {
+      brakeLights.push({ mesh, idle: part.material, brake: part.brake });
+      matAlt(part.material, part.brake); // v1.4.62 (05w_optimiza.js, precompileCity)
+    }
   }
   return { g, body, wheels, steering, brakeLights, hl: [], tl: [], bar: null, paint, moto: true };
 }

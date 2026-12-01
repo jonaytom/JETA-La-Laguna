@@ -1190,12 +1190,18 @@ async function boot() {
       'Compilando sombreadores…',
       async () => {
         precomputeEnv();
+        GUIDE.build(); // v1.4.62: what the first frames would build (its materials are compiled now, not while playing)
         updateCamera(0.016);
-        if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
-        else renderer.compile(scene, camera);
-        renderer.compile(bgScene, bgCamera);
+        if (renderer.compileAsync) {
+          await renderer.compileAsync(scene, camera);
+          await renderer.compileAsync(bgScene, bgCamera); // (v1.4.62: waited for: see 01_core.js)
+        } else {
+          renderer.compile(scene, camera);
+          renderer.compile(bgScene, bgCamera);
+        }
         precompileShadows(); // v1.4.44: the shadow shaders too (05w_optimiza.js)
         await precompileCity(); // v1.4.61: and every kind of the city the first camera does not see
+        await uploadCityGeometry(); // v1.4.62: and all its geometry goes up to the graphics card (05w_optimiza.js)
         warmFirstCar();
         preloadDone();
       }

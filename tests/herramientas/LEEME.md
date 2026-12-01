@@ -68,3 +68,6 @@ Pruebas completas (en `tests/`): `prueba_misiones.py [desde] [hasta]` juega sola
 - `sonda_llamadas_gpu.py` (v1.4.59): de qué son las llamadas de dibujo de un fotograma (pasada principal y sombra).
 - `sonda_consola_gpu.py` (v1.4.60): los avisos de la consola con WebGPU, agrupados, y las mallas con textura sin UV.
 - `sonda_memoria_geo.py` (v1.4.61): la geometría en RAM como la cuenta el auditor y la real (cada array una vez), por tipo de objeto.
+- `sonda_claves_gpu.py` (v1.4.62): apunta cada pipeline WebGPU que se crea (al cargar, al precompilar y al subir al primer coche) con su clave, material, geometría y cámara; de los del coche dice si su objeto estaba al precompilar y qué cambia (código del sombreador o estado).
+- `perfil_primer_coche.py [carpeta web] [fotogramas]` (v1.4.62): perfil de CPU y tiempos de los primeros fotogramas tras subir al primer coche (`MODO=giro`: girar la cámara 180°), con lo que se sube a la tarjeta (buffers, texturas), el tiempo de `render` y los objetos de dibujo nuevos de cada fotograma.
+- `traza_giro_gpu.py [fotogramas]` (v1.4.62): traza de Chrome (Tracing) de esos fotogramas (`MODO=coche`, `MODO=nada` de referencia): tareas más largas de cada hilo (página, GPU, trabajadores).

@@ -887,6 +887,17 @@ function precompileShadows() {
 // camera): the loading compiled only what its camera saw. Now one piece of each kind (material, geometry attributes,
 // instanced / batched / skinned) that the camera does not see is shown for a moment, without culling, and compiled with
 // compileAsync while the loading screen is up (as precompileShadows does for the shadows)
+// v1.4.62 (sonda_claves_gpu.py: the first car still made 3 pipelines, all of traffic cars): materials that the game swaps
+// on a mesh while playing (a car with a driver lights its lamps, the brake lights) are another pipeline each; the loading
+// only saw the one on the mesh. matAlt(a, b, …) says «a mesh with a may wear b»: precompileCity compiles those too
+const MAT_ALT = new Map();
+function matAlt(a, ...alts) {
+  for (const m of [a, ...alts]) {
+    const s = MAT_ALT.get(m) || new Set();
+    for (const n of [a, ...alts]) if (n !== m) s.add(n);
+    MAT_ALT.set(m, s);
+  }
+}
 async function precompileCity() {
   if (!renderer.compileAsync) return;
   const t0 = performance.now(),
@@ -904,35 +915,49 @@ async function precompileCity() {
     );
   };
   actorCull(false);
-  const actors = new Set(ACTORS.keys()),
-    isActor = (o) => {
-      for (let p = o; p; p = p.parent) if (actors.has(p)) return true;
-      return false;
-    };
+  // v1.4.62: people and cars too (the first car's last pipelines were traffic cars'): the scene's «before render» (actorCull,
+  // which hides the far ones) is switched off while compiling, and everything is given back as it was afterwards
+  const beforeR = scene.onBeforeRender,
+    afterR = scene.onAfterRender;
+  scene.onBeforeRender = scene.onAfterRender = () => {};
   const seen = new Set(),
     proxies = [];
   const inBundle = (o) => {
     for (let p = o.parent; p && p !== scene; p = p.parent) if (p.isBundleGroup) return true;
     return false;
   };
+  const proxy = (o, mat) => {
+    const q = new THREE.Mesh(o.geometry, mat);
+    q.matrixAutoUpdate = false;
+    q.matrix.copy(o.matrixWorld);
+    q.matrixWorld.copy(o.matrixWorld);
+    q.frustumCulled = false;
+    q.castShadow = o.castShadow;
+    q.receiveShadow = o.receiveShadow;
+    q.renderOrder = o.renderOrder;
+    scene.add(q);
+    proxies.push(q);
+  };
+  const alts = (o) => {
+    if (Array.isArray(o.material) || o.isInstancedMesh || o.isBatchedMesh || o.isSkinnedMesh) return;
+    for (const a of MAT_ALT.get(o.material) || []) {
+      if (a.userData.needsAttr && !o.geometry.attributes[a.userData.needsAttr]) continue;
+      const k = a.uuid + '|' + Object.keys(o.geometry.attributes).join(',');
+      if (seen.has(k)) continue;
+      seen.add(k);
+      proxy(o, a);
+    }
+  };
   scene.traverse((o) => {
-    if (!o.isMesh || !o.geometry || isActor(o)) return;
+    if (!o.isMesh || !o.geometry) return;
     const k = kind(o);
     if (seen.has(k)) return;
     seen.add(k);
+    alts(o);
     // (compileAsync does not go into the WebGPU bundles: a piece that lives only in a recorded cell was compiled the first
     // time its cell was recorded. A loose copy of it, the same geometry and material, makes the same pipeline)
     if (inBundle(o) && !o.isInstancedMesh && !o.isBatchedMesh && !o.isSkinnedMesh) {
-      const q = new THREE.Mesh(o.geometry, o.material);
-      q.matrixAutoUpdate = false;
-      q.matrix.copy(o.matrixWorld);
-      q.matrixWorld.copy(o.matrixWorld);
-      q.frustumCulled = false;
-      q.castShadow = o.castShadow;
-      q.receiveShadow = o.receiveShadow;
-      q.renderOrder = o.renderOrder;
-      scene.add(q);
-      proxies.push(q);
+      proxy(o, o.material);
       return;
     }
     for (let p = o; p && p !== scene; p = p.parent)
@@ -946,6 +971,7 @@ async function precompileCity() {
     }
   });
   LOD.off = true;
+  let tAll = 0;
   try {
     await renderer.compileAsync(scene, camera);
     // the other geometry of the pieces the LOD swaps with the distance (its attributes differ: its own pipeline), one of
@@ -974,17 +1000,74 @@ async function precompileCity() {
     if (swapped.length) await renderer.compileAsync(scene, camera);
     for (const [m, g] of swapped) m.geometry = g;
     seen.add('lod:' + swapped.length);
+    // v1.4.62 (tirón del primer coche; perfil_primer_coche.py with MODO=giro: just turning the camera round for the first
+    // time took ~100 ms, ~570 new «render objects» of three.js at ~0,15 ms each: its bindings and uniforms, made the first
+    // time a mesh is drawn): every piece of the city (not one per kind), with the LOD showing all and no culling, gets its
+    // render object now, while the loading screen is up. The recorded cells (bundles) make theirs when they are recorded
+    tAll = performance.now();
+    if (/[?&]sintodo=1/.test(location.search)) throw 0; // (to measure without it)
+    lodShowAll();
+    scene.traverse((o) => {
+      if ((o.isMesh || o.isLine || o.isPoints) && o.frustumCulled) {
+        o.frustumCulled = false;
+        unculled.push(o);
+      }
+    });
+    await renderer.compileAsync(scene, camera);
+    tAll = performance.now() - tAll;
   } catch (e) {
-    console.error('precompileCity', e);
+    if (e !== 0) console.error('precompileCity', e);
   }
   LOD.off = false;
+  scene.onBeforeRender = beforeR;
+  scene.onAfterRender = afterR;
   actorCull(false); // (compileAsync runs the scene's «before render», which hides the far actors, not the «after»: v1.4.46)
   for (const q of proxies) scene.remove(q);
   for (const o of shown) o.visible = false;
   for (const o of unculled) o.frustumCulled = true;
   updateCityLOD(true);
-  window.__precompCity = { copias: proxies.length, tipos: seen.size, ms: Math.round(performance.now() - t0) };
+  window.__precompCity = { copias: proxies.length, tipos: seen.size, ms: Math.round(performance.now() - t0), todoMs: Math.round(tAll) };
   console.log('ciudad precompilada', seen.size, 'tipos', window.__precompCity.ms, 'ms');
+}
+
+// v1.4.62 (tirón del primer coche; perfil_primer_coche.py: with no new pipeline left, its first frame still took ~110 ms
+// making ~1.100 buffers, ~9 MB of the city's geometry seen for the first time from the car's higher camera; the same
+// happens the first time the camera looks anywhere new): WebGPU makes a mesh's buffers the first time it is drawn. Now
+// every geometry of the scene (and the other geometry of the LOD pieces) goes up to the graphics card while the loading
+// screen is up, in short turns so the page does not freeze. Its RAM copy is then freed as when it is drawn (01_core.js)
+async function uploadCityGeometry() {
+  const A = renderer._attributes,
+    B = renderer.backend;
+  if (!USE_GPU || !A || !B || !B.getBufferAttribute || /[?&]sinsubida=1/.test(location.search)) return;
+  const t0 = performance.now(),
+    done = new Set();
+  let n = 0,
+    bytes = 0,
+    tick = performance.now();
+  const up = (a, type) => {
+    const b = B.getBufferAttribute(a);
+    if (done.has(b)) return;
+    done.add(b);
+    if (!b.array || !b.array.length || A.get(b).version !== undefined) return;
+    bytes += b.array.byteLength;
+    A.update(b, type);
+    n++;
+  };
+  const geos = new Set();
+  scene.traverse((o) => {
+    if (o.geometry && (o.isMesh || o.isLine || o.isPoints)) geos.add(o.geometry);
+  });
+  for (const it of LOD.items) for (const g of [it.hi, it.lo]) if (g) geos.add(g);
+  for (const g of geos) {
+    for (const a of Object.values(g.attributes)) up(a, 1); // (three.js AttributeType: 1 vertex, 2 index)
+    if (g.index) up(g.index, 2);
+    if (performance.now() - tick > 8) {
+      await new Promise((r) => setTimeout(r, 0));
+      tick = performance.now();
+    }
+  }
+  window.__subidaGeo = { buffers: n, MB: Math.round(bytes / 1048576), ms: Math.round(performance.now() - t0) };
+  console.log('geometría subida', n, 'buffers', window.__subidaGeo.MB, 'MB', window.__subidaGeo.ms, 'ms');
 }
 
 // v1.4.44 (punto 2, BatchedMesh; Jonay: «dale caña a todo»): the trees were one InstancedMesh per kind and per 250 m cell:

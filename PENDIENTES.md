@@ -31,9 +31,16 @@ audita y publica. Al terminar cada encargo, dejar dicho qué archivos cambian y 
 
 ## Pendientes por categoría
 
+### Avisos de auditoría v1.4.62 (APTO CON AVISOS)
+
+- Ya no sale «se preparan 2 shaders por el camino»: era la precompilación de la ciudad cortada a la mitad.
+- [ ] ⚡ **Fuga trazada 16 → 21 geometrías** tras pasear (`spawnPed` ×19, `Car` de `manageTraffic` ×2): revisar que la gente y los coches que vuelven a la reserva no se queden con geometría nueva.
+- Baloncesto sigue preparando lienzos los primeros 3 s (ya apuntado). Pintar 9,8 → 10,2 ms y arranque +0,4 s: dentro del ruido.
+- Pruebas que siguen fallando como desde la 1.4.57: `prueba_luces_pasos_1437_gpu.py` (faros de 22 coches, espera el paquete de Codex) y `prueba_mapa_reventon_1439_gpu.py` (`barrierScan`; se verá en el repaso de túneles y puentes).
+
 ### Avisos de auditoría v1.4.61 (APTO CON AVISOS)
 
-- «Recorrido: se preparan 2 shaders por el camino (depth, physical)»: es lo mismo que el tirón del primer coche (precompilar con `compileAsync` no deja la misma clave de pipeline que al dibujar de verdad; apuntado en «Rendimiento»).
+- «Recorrido: se preparan 2 shaders por el camino (depth, physical)»: era la precompilación de la ciudad cortada a la mitad (v1.4.62, dos `compileAsync` a la vez); comprobar en la auditoría de la 1.4.62.
 - Baloncesto: el auditor cuenta la preparación que se hace al abrir el partido (ya apuntado en la 1.4.60).
 - Análisis estático: `12z_bench.js` arma el JSON del resultado una vez al final de la ruta; `updateEnvironmentLive` crea el suelo del reflejo una sola vez. No es por fotograma.
 - Mejoras: geometría en RAM 179,6 → 117,4 MB (−35 %), pintar 11,7 → 9,8 ms. Benchmark WebGPU (`reportes/benchmark/1.4.61_webgpu.json`): 68 FPS a pie y en coche, memoria ~1,0 GB a pie y 0,9 GB en coche (antes ~2,3–2,5 GB).
@@ -852,7 +859,8 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
         X 243 Z −352, X −291 Z 2699), un servicio del aeropuerto en una ladera de pendiente imposible (X −3247 Z −359).
 
 ### Rendimiento, auditorías y código
-- [~] ◐ v1.4.61 (de ~760 + 540 ms a ~240 + 440 ms; precompileCity y warmFirstCar) **Tirón al subir al primer coche** (Jonay, 30-nov): no es el coche, es la ciudad que se ve por primera vez desde su cámara. Quedan 9 pipelines que se crean en ese momento (`sonda_tirones_gpu.py`, con `SOLO_COCHE=1`): cristaleras (`chunk:glassHouse`), aeropuerto, mallas sueltas y piezas del coche. Su tipo ya está compilado al cargar con `compileAsync`, pero al dibujar de verdad acaban con otra clave de pipeline. Comparar `renderObject.getCacheKey()` al compilar y al dibujar para ver qué cambia.
+- [ ] ⚡ **Algún pipeline suelto de coches del tráfico que aparecen después de cargar** (1-dic, v1.4.62): un modelo de coche que no estaba en la escena al cargar sale con su pipeline más tarde (~40 ms, de vez en cuando, `sonda_claves_gpu.py`). Precompilar un coche de cada modelo de `VMODELS` al cargar.
+- [ ] ◐ **Coste de tener toda la ciudad preparada** (1-dic, v1.4.62): ~0,3 ms de CPU a pie en el benchmark (63,5 frente a 65,9 FPS, `?sintodo=1&sinsubida=1`). Mirar si es la recogida de basura (más objetos vivos) y si se puede preparar por zonas alrededor del jugador en vez de toda la ciudad. Con WebGL la geometría sigue subiéndose al dibujarla por primera vez.
 - [ ] ◐ **Tirones sueltos: un 2–3 % de fotogramas lentos (p99 ~31 ms) en el benchmark** (30-nov, v1.4.61): con la misma ruta y la misma semilla. Cazar qué los produce (recogida de basura, subidas de trozos de ciudad, bundles que se graban otra vez) con un perfil de esos fotogramas.
 - [ ] ⚡ **La geometría que cuenta el auditor duplica la de la gente** (30-nov): los conjuntos de ropa comparten el atlas de su talla y el auditor (`memoria_geometria.js`) suma los atributos de cada geometría, aunque sean los mismos arrays: ~21 MB de más. Contar cada array una sola vez (como `tests/herramientas/sonda_memoria_geo.py`).
 - [ ] ⚡ **Prueba de conducción por túneles y puentes: 2 tramos de la Autopista del Norte** (30-nov, v1.4.60: X −181, Y 895 con un escalón de 1 m, y X −4397, Y −395; en la 1.4.59 pasaba aparte). Jonay: se deja pendiente hasta el repaso de túneles y puentes, que va justo después de rendimiento y código.
@@ -960,6 +968,7 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
   - Pasos: probar 2 o 3 frases de El Blanco con cada modelo (normal, gritando, riendo) y que Jonay elija; luego una herramienta que lea los diálogos de `12_*.js`, genere los audios por personaje y emoción y los deje junto a la radio; el juego los reproduce con el subtítulo.
 ## Hecho
 
+- [x] v1.4.62 (de ~240 + 440 ms a un fotograma de ~50 ms; girar la cámara por primera vez de ~100 a ~45 ms) **Tirón al subir al primer coche** (Jonay, 30-nov): la precompilación de la ciudad se cortaba (dos `compileAsync` a la vez: ahora en fila), coches, gente y materiales que se cambian al jugar (`matAlt`) se precompilan, y toda la ciudad prepara sus objetos de dibujo y sube su geometría en la carga.
 - [x] v1.4.57 (`dist/` y los logs fuera de git; los 3 commits locales rehechos sin ellos y subidos: GitHub ya tiene hasta la 1.4.56; copia de seguridad en la rama local `copia-antes-limpieza-1457`; Git LFS no hizo falta) **GitHub no sube: no es el login, es el tamaño** (29-nov): el remoto sigue en la 1.4.52; cada versión sube `dist/` (HTML de 23–35 MB, mapa de 17 MB, motos y coches de 9 MB) y GitHub corta por tiempo (HTTP 408). Propuesta: sacar `dist/` y los `.log` de git, los JSON grandes con Git LFS, y rehacer los 3 commits locales sin `dist/`. Falta el visto bueno de Jonay.
 - [x] v1.4.56 **Motos de Blender en el juego** (Jonay, 27-nov). Nueve modelos aprobados, cascos por tipo de moto, colores aleatorios, un solo conductor por moto y conducción por modelo.
 
