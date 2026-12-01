@@ -75,6 +75,32 @@ function pedCrossingRoute(x, z, tx, tz) {
       l.push([id, i / 2]);
     }
   });
+  // v1.4.67 (Jonay, Plaza del Doctor Olivera X −537, Y −304: «los peatones se meten todos en este cuadro y no salen… van
+  // adelante y atrás como locos… como si fuera el único trozo de acera cuando toda esa zona es peatonal»): a footway of
+  // the OSM 2 points long, loose in the middle of the square (it touches no other way), was the nearest way for everyone
+  // spawned there, and its two ends turned them back. People do not walk, nor are put, on a group of connected ways that
+  // adds up to less than 40 m
+  const parent = PEDWAYS.map((_, i) => i);
+  const root = (i) => {
+    while (parent[i] !== i) i = parent[i] = parent[parent[i]];
+    return i;
+  };
+  for (const list of PEDKEY.values()) for (let k = 1; k < list.length; k++) parent[root(list[k][0])] = root(list[0][0]);
+  const total = new Map();
+  PEDWAYS.forEach((W, i) => {
+    let len = 0;
+    for (let k = 0; k + 3 < W.c.length; k += 2) len += hyp(W.c[k + 2] - W.c[k], W.c[k + 3] - W.c[k + 1]);
+    const r = root(i);
+    total.set(r, (total.get(r) || 0) + len);
+  });
+  let n = 0;
+  PEDWAYS.forEach((W, i) => {
+    if (total.get(root(i)) < 40) {
+      W.dead = true;
+      n++;
+    }
+  });
+  window.__pedIslas = n; // (tests)
 })();
 const PEDS = [];
 function newPedHuman(can, long = Math.random() < 0.45) {

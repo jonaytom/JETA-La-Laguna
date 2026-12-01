@@ -678,7 +678,7 @@ const S_CANCHA = {
         this.st.c = c;
         this.st.step = 1;
         K.goto(c.cx, c.cz, 6, 0xff5fa2);
-        K.setObjective('Ve con Coco y El Blanco a ' + b2(c.label));
+        K.setObjective('Ve con ' + BASKET_MATES_TXT + ' a ' + b2(c.label));
       }
     );
   },

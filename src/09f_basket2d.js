@@ -1804,19 +1804,16 @@ const BASKET2D = (() => {
     draw();
   }
   // ---------- public
-  // a third player for the teams of two (the old callers): with you, El Blanco; for the rivals, one more in their clothes
+  // a third player for the teams of two (the old callers): with you, the mate missing from basketMates (12i_canchas.js:
+  // v1.4.68, Boca Papa); for the rivals, one more in their clothes
   function fill3(list, mine) {
     const L = (list || []).slice(0, 3);
     if (L.length >= 3) return L;
-    if (mine)
-      L.push({
-        name: 'EL BLANCO',
-        look:
-          typeof NPC !== 'undefined' && NPC.blanco && NPC.blanco.H
-            ? { ...NPC.blanco.H.look }
-            : { skin: 0xc68a5e, shirt: 0x2e6b3a, pants: 0x3a3a3a, hair: 0x2a1a10 }
-      });
-    else {
+    if (mine) {
+      const have = new Set(L.map((q) => q.name));
+      const m = typeof basketMates === 'function' ? basketMates().find((q) => !have.has(q.name)) : null;
+      L.push(m || { name: 'BOCA PAPA', look: { skin: 0xb5815e, hair: 0xa9a9a9, beard: true } });
+    } else {
       const b = L[0] || { name: 'RIVAL', look: {} };
       const SK = [0xe0ac86, 0x8d5a3b, 0xc68a5e, 0xf1c9a5],
         HR = [0x1a1410, 0x6b3e1e, 0xd8b56a, 0x2a1a10];

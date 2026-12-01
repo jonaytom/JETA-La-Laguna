@@ -65,6 +65,17 @@ function addCatastro() {
     }
     console.log('catastro: bloques gruesos del OSM cambiados', q);
   }
+  // v1.4.67 (Jonay, Calle El Pozo X −660, Y −422: «se ve de una textura y al girar un pelín la cámara se ve verde… hace
+  // flick»; sonda_solapes.py: 544 pairs of buildings in the same place): catastro_add2 and catastro_add3 (two passes of the
+  // v1.4.48, each against the map without the other) share 357 identical buildings, and others land on an OSM one; two
+  // footprints in the same place draw their facades in the same plane and flicker. Rule, as catastro_add.py meant it: a
+  // Catastro building is not added where more than 80 % of its footprint is already one of the Catastro's added just
+  // before: a copy. (20 % left out 79 that only touch another one and have parts of their own: holes)
+  // (only against the Catastro's own buildings added here: an OSM footprint there now may still go later —a coarse block
+  // swapped or split by the old town's rules— and testing against it took away real houses: Calle El Pozo)
+  const taken = footprintIndex([]),
+    ocupado = [0, 0, 0, 0, 0];
+  let dup = 0;
   for (const [fl, c] of CB) {
     let cx = 0,
       cz = 0;
@@ -79,6 +90,13 @@ function addCatastro() {
       skip++;
       continue;
     }
+    const share = taken.coveredShare(c);
+    if (share > 0.8) {
+      dup++;
+      ocupado[Math.min(4, Math.floor(share * 5))]++; // (tests: how covered the ones left out were, by fifths)
+      continue;
+    }
+    taken.add(c);
     const R = mulberry((Math.round(cx * 7.3) * 92821 + Math.round(cz * 13.1)) | 0),
       r = R();
     const lv = Math.max(1, Math.min(14, fl)),
@@ -88,9 +106,65 @@ function addCatastro() {
     DATA.B.push([Math.round((lv * (style === 0 ? 3.6 : 3.1) + 0.6) * 10), style, lv, roofT, -1, Math.floor(R() * 1e6), c]);
     n++;
   }
-  console.log('catastro: edificios añadidos', n, 'no añadidos por estar en un sitio hecho a mano', skip);
+  console.log('catastro: edificios añadidos', n, 'no añadidos por estar en un sitio hecho a mano', skip, 'por estar ya ocupado', dup);
   window.__catHecho = skip; // (tests)
+  window.__catOcupado = { n: dup, quintos: ocupado }; // (tests)
   return n;
+}
+/** v1.4.67: the footprints of the buildings by 25 m cells, to say how much of a new footprint is already a building
+ *  (sampled every metre over its box). Used once, while loading */
+function footprintIndex(list) {
+  const CS = 25,
+    grid = new Map();
+  const box = (c) => {
+    let x0 = Infinity,
+      z0 = Infinity,
+      x1 = -Infinity,
+      z1 = -Infinity;
+    for (let i = 0; i < c.length; i += 2) {
+      x0 = Math.min(x0, c[i]);
+      x1 = Math.max(x1, c[i]);
+      z0 = Math.min(z0, c[i + 1]);
+      z1 = Math.max(z1, c[i + 1]);
+    }
+    return [x0, z0, x1, z1];
+  };
+  const add = (c) => {
+    if (!c || c.length < 6) return;
+    const [x0, z0, x1, z1] = box(c),
+      item = { c, x0, z0, x1, z1 };
+    for (let gx = Math.floor(x0 / CS); gx <= Math.floor(x1 / CS); gx++)
+      for (let gz = Math.floor(z0 / CS); gz <= Math.floor(z1 / CS); gz++) {
+        const k = gx + ',' + gz;
+        const L = grid.get(k);
+        if (L) L.push(item);
+        else grid.set(k, [item]);
+      }
+  };
+  for (const b of list) add(b[6]);
+  /** the share (0–1) of the footprint c whose sample points fall inside some building already in the index */
+  const coveredShare = (c) => {
+    const [x0, z0, x1, z1] = box(c),
+      near = new Set();
+    for (let gx = Math.floor(x0 / CS); gx <= Math.floor(x1 / CS); gx++)
+      for (let gz = Math.floor(z0 / CS); gz <= Math.floor(z1 / CS); gz++)
+        for (const it of grid.get(gx + ',' + gz) ?? []) if (it.x1 > x0 && it.x0 < x1 && it.z1 > z0 && it.z0 < z1) near.add(it);
+    if (!near.size) return 0;
+    let inC = 0,
+      hit = 0;
+    for (let x = x0 + 0.5; x < x1; x += 1)
+      for (let z = z0 + 0.5; z < z1; z += 1) {
+        if (!pip(x, z, c)) continue;
+        inC++;
+        for (const it of near)
+          if (x > it.x0 && x < it.x1 && z > it.z0 && z < it.z1 && pip(x, z, it.c)) {
+            hit++;
+            break;
+          }
+      }
+    return inC ? hit / inC : 0;
+  };
+  return { add, coveredShare };
 }
 
 // garden walls along the street side of the blocks that the game fills with houses along the edge (05q_inicio.js): where

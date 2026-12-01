@@ -472,7 +472,7 @@ function syncPauseUI() {
   $('tod').value = GAME.tod;
   $('sens').value = SETTINGS.sens;
   $('fpscap').value = fpsCap('city') || 144; // v1.4.44
-  $('fpsv').textContent = $('fpscap').value;
+  fpsLabel();
   document.querySelectorAll('#segGpu button').forEach((b) => b.classList.toggle('on', +b.dataset.g === (USE_GPU ? 1 : 0)));
   $('vol').value = AUDIO.A.vol;
 }
@@ -519,7 +519,7 @@ $('tod').addEventListener('input', (e) => {
 // v1.4.44: FPS limit (applies at once) and graphics engine (applies on reload)
 $('fpscap').addEventListener('input', (e) => {
   SETTINGS.fps = +e.target.value;
-  $('fpsv').textContent = SETTINGS.fps;
+  fpsLabel();
   saveSettings();
 });
 document.querySelectorAll('#segGpu button').forEach((b) =>
@@ -740,9 +740,34 @@ const FPSM = (() => {
   };
 })();
 FPSM.show();
+// v1.4.67 (Jonay: «aunque he puesto el limitador a 90 se queda clavado a 60, ¿por qué?»): the browser draws no faster than
+// the screen (requestAnimationFrame follows its refresh), so the limit is only a ceiling. The screen's rate is measured
+// from 90 intervals between frames (before the limiter; one array, no garbage) and the Opciones label says it
+const SCREEN_HZ = { hz: 0, n: 0, prev: 0, d: new Float32Array(90) };
+function measureScreenHz(now) {
+  const S = SCREEN_HZ;
+  if (S.hz) return;
+  const dt = now - S.prev; // (the first call comes with performance.now(), the rest with the frame times: a negative step is skipped)
+  if (S.prev && dt > 0 && dt < 100) S.d[S.n++] = dt;
+  S.prev = now;
+  if (S.n < S.d.length) return;
+  const med = S.d.sort()[S.d.length >> 1];
+  let hz = 1000 / med,
+    best = 60;
+  for (const r of [30, 50, 60, 72, 75, 90, 100, 120, 144, 165, 170, 180, 240, 360]) if (Math.abs(r - hz) < Math.abs(best - hz)) best = r;
+  S.hz = best;
+  fpsLabel();
+}
+/** the FPS limit in Opciones, with the screen's ceiling when the limit is above it */
+function fpsLabel() {
+  const v = +$('fpscap').value,
+    hz = SCREEN_HZ.hz;
+  $('fpsv').textContent = hz && v > hz ? `${v} (tu pantalla: ${hz} Hz)` : String(v);
+}
 const cityFrameDue = makeFrameGate(() => fpsCap('city')); // v1.4.44: the Opciones bar (SETTINGS.fps); 30 on phones by default
 function loop(now = performance.now()) {
   requestAnimationFrame(loop);
+  measureScreenHz(now);
   if (window.__manual || !cityFrameDue(now)) return;
   const tWork = performance.now(); // (v1.4.61: the CPU of the frame from when its work starts, not from the frame's timestamp)
   updateMiniGamepad();
@@ -1527,7 +1552,7 @@ window.__dbg = {
   NPC,
   makeHuman,
   animHuman,
-  ...(window.__JETA_TEST ? { seatHuman, unseatHuman, animateMotoRider, humanBuild, humanLoGeo } : {}),
+  ...(window.__JETA_TEST ? { seatHuman, unseatHuman, animateMotoRider, humanBuild, humanLoGeo, BEACON, ringClear, spawnPed, SCREEN_HZ, gangTeam } : {}), // (v1.4.67: BEACON and ringClear for foto_baliza.py, spawnPed for sonda_peds_isla.py)
   VMODELS,
   BUILD,
   LMQ,

@@ -15,8 +15,13 @@ const WEAPON = { has: false, ammo: 0, max: 6, aiming: false, cd: 0, mesh: null, 
   document.addEventListener('pointerlockchange', () => {
     if (!document.pointerLockElement && !WEAPON.touchAim) WEAPON.aiming = WEAPON.want = false;
   });
+  // v1.4.68 (Jonay, 23-nov: «al apuntar a veces me salta el menú contextual de web… me pasó en las latas del Blanco»): only
+  // blocked while the mouse was captured, and in the cans of El Blanco (or when the capture is lost for a moment) the
+  // browser's menu came up. Blocked whenever the game is being played, except over text fields
   document.addEventListener('contextmenu', (e) => {
-    if (document.pointerLockElement) e.preventDefault();
+    const t = e.target,
+      text = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+    if (!text && (document.pointerLockElement || GAME.state !== 'menu')) e.preventDefault();
   });
 })();
 function canUse() {

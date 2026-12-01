@@ -432,7 +432,7 @@ function obispoCourt(kind) {
   return COURTS.filter((c) => c.gate === 'court' && !c.final && c.sport !== 'fut').sort((a, b) => a.dist - b.dist)[0] || null;
 }
 // the football team besides you (gangTeam(), 12j_campos.js): keeper, defenders, midfielder
-const TEAM_FUT_TXT = 'El Blanco, Boca Papa, Sastrón y Coco';
+const TEAM_FUT_TXT = 'El Blanco, Boca Papa, Sastrón, Coco y el Canarión'; // (v1.4.68: gangTeam, 12j_campos.js)
 const shortName = () => {
   const g = (MISSIONS.gang && MISSIONS.gang.name) || '';
   const s = g.replace(/^(Los|Las|La|El)\s+/i, '').toUpperCase();
@@ -489,7 +489,10 @@ function obispoGame(m, o) {
       if (m.st && m.st.step === 1) obispoStartGame(m, o, c);
     };
     K.goto(c.x, c.z, 2.2, 0xb388ff);
-    K.setObjective(`Ve con Coco y El Blanco al ${K.bold(c.label)} (${c.street || 'la calle'}) y entra con ${CONTROLS.kbd('use')}`);
+    // (v1.4.68: the team of the sport played, as in the open courts below; before, always the basketball pair)
+    K.setObjective(
+      `Ve con ${o.sport === 'fut' ? TEAM_FUT_TXT : BASKET_MATES_TXT} al ${K.bold(c.label)} (${c.street || 'la calle'}) y entra con ${CONTROLS.kbd('use')}`
+    );
   } else {
     m.gate = null;
     K.goto(c.cx, c.cz, o.sport === 'fut' ? 10 : 6, 0xb388ff);
@@ -497,7 +500,7 @@ function obispoGame(m, o) {
     K.setObjective(
       o.sport === 'fut'
         ? `Ve con ${TEAM_FUT_TXT} a ${K.bold(c.label)} para el partido`
-        : `Ve a ${K.bold(c.label)} con Coco y El Blanco para el partido`
+        : `Ve a ${K.bold(c.label)} con ${BASKET_MATES_TXT} para el partido`
     );
   }
 }

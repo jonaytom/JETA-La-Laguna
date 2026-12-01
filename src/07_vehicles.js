@@ -1585,7 +1585,10 @@ function buildParkedPart1() {
           /* (the middle of the 2.2 m parking lane) */ const x = x1 + dx * s - dz * off * side,
             z = z1 + dz * s + dx * off * side;
           if (COL.nearSeg(x, z, 1.3) || onBigRoad(x, z) || onFootpath(x, z)) continue; // v0.99.5 (Jonay): never on the motorway, its slip roads or the Vía de Ronda
-          const h = Math.atan2(dx, dz) + (side < 0 ? Math.PI : 0);
+          // v1.4.67 (Jonay: «pasa en muchos sitios que los coches están aparcados al revés del sentido de marcha real de la
+          // calle»): the left side faces the other way only on a two-way street; on a one-way street both sides face where
+          // the street goes
+          const h = Math.atan2(dx, dz) + (side < 0 && !ow ? Math.PI : 0);
           const mdl = CAR_GEO ? parkedModel() : null;
           PARKED.slots.push({ x, z, h, type: mdl ? mdl.id : pick(types), color: pickColor(mdl), alive: true });
         }

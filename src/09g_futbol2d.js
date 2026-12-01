@@ -1213,6 +1213,12 @@ const FUTBOL2D = (() => {
     return 'rgb(' + [0, 1, 2].map((i) => Math.round(A[i] + (B[i] - A[i]) * t)).join(',') + ')';
   };
   const full = (h) => (h.length === 4 ? '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3] : h);
+  /** #rrggbb a share k of the way to white */
+  const lighten = (h, k) => {
+    const v = parseInt(h.slice(1), 16),
+      f = (c) => Math.round(c + (255 - c) * k);
+    return '#' + ((f((v >> 16) & 255) << 16) | (f((v >> 8) & 255) << 8) | f(v & 255)).toString(16).padStart(6, '0');
+  };
   const DGT = {
     0: '111101101101111',
     1: '010110010010111',
@@ -1230,13 +1236,18 @@ const FUTBOL2D = (() => {
       shorts = full(hx(K.shorts, '#222222')),
       socks = full(hx(K.socks, shirt)),
       sk = full(hx(look.skin, '#d9a47c')),
-      hr = full(hx(look.hair, '#222222'));
+      // v1.4.68 (Jonay: «Coco, calvo»): a man with no hairstyle and nothing on his head is bald: his «hair» is his scalp,
+      // the skin a little lighter (every view of the head draws the hair with this colour)
+      bald = 'hairStyle' in look && !look.hairStyle && !look.cap && !look.beanie,
+      hr = bald ? lighten(sk, 0.12) : full(hx(look.hair, '#222222')),
+      // (v1.4.67, Jonay: «Boca Papa en el juego 2D debe tener barba… y con pelo cano»): the beard, in the colour of the hair
+      bd = look.beard ? full(hx(look.hair, '#222222')) : '';
     const light = (h) => {
       const v = parseInt(h.slice(1), 16);
       return ((v >> 16) & 255) * 0.3 + ((v >> 8) & 255) * 0.59 + (v & 255) * 0.11 > 150;
     };
     const trim = full(hx(K.stripe || K.trim, light(shirt) ? '#1a1a1a' : '#f2f2f2'));
-    const key = [shirt, shorts, socks, trim, sk, hr, view, l, a, num, gk ? 1 : 0].join('|');
+    const key = [shirt, shorts, socks, trim, sk, hr, bd, view, l, a, num, gk ? 1 : 0].join('|');
     let o = SPR.get(key);
     if (o) {
       SPR.delete(key); // v1.1.8 (auditor): the most recently used goes last, so the one dropped is the least used
@@ -1379,6 +1390,7 @@ const FUTBOL2D = (() => {
         Rr(hx0 + hw - 2, hy0 + 5, 1, 2, '#1a1010');
         Rr(hx0 + hw - 4, hy0 + 3, 3, 1, sh(hr, 0.2));
         Rr(hx0 + 3, hy0 + 5, 2, 3, sh(sk, 0.25));
+        if (bd) Rr(hx0 + 3, hy0 + hh - 5, hw - 4, 4, bd); // (the jaw and the chin)
         Rr(hx0 + hw - 3, hy0 + 9, 2, 1, sh(sk, 0.45));
       } else {
         Rr(hx0, hy0 - 1, hw, 4, hr);
@@ -1392,7 +1404,13 @@ const FUTBOL2D = (() => {
           Rr(ex, ey - 2, 2, 1, sh(hr, 0.2));
         }
         Rr(Math.round(hx0 + hw / 2 - 0.5), ey + 2, 1, 2, sh(sk, 0.3));
-        Rr(Math.round(hx0 + hw / 2 - 1.5), ey + 5, 3, 1, sh(sk, 0.5));
+        if (bd) {
+          // (cheeks and chin under the eyes, the mouth drawn over it)
+          Rr(hx0, ey + 3, 2, hh - (ey + 3 - hy0), bd);
+          Rr(hx0 + hw - 2, ey + 3, 2, hh - (ey + 3 - hy0), bd);
+          Rr(hx0 + 1, ey + 4, hw - 2, hh - (ey + 4 - hy0), bd);
+        }
+        Rr(Math.round(hx0 + hw / 2 - 1.5), ey + 5, 3, 1, bd ? sh(bd, 0.55) : sh(sk, 0.5));
       }
     }
     const d = g.getImageData(0, 0, SZ, SZ),

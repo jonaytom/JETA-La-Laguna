@@ -210,13 +210,18 @@ function obispoCampo() {
   return f.filter((c) => c.gate === 'court' && c.kind !== 'fs').sort((a, b) => a.dist - b.dist)[0] || f.sort((a, b) => a.dist - b.dist)[0];
 }
 const lookOf = (k) => (NPC[k] && NPC[k].H && NPC[k].H.look ? { ...NPC[k].H.look } : {});
+// v1.4.68 (Jonay, 1-dic: «en el fútbol son el Blanco, Coco, Sastrón, Boca Papa, el Chopa y el Canarión… he visto un jugador 6
+// que no me gusta nada»): the formation has six (09g_futbol2d.js, FORM: keeper, 2 defenders, 2 midfielders, striker) and
+// the team had five, so the sixth came out as «JUG 6». The Canarión (the yellow-shirted fan of the streets) completes it;
+// you are the striker (you take the kick-off)
+const CANARION_LOOK = { skin: 0xc68a5e, hair: 0x1a1410, hairStyle: 'Hair_Short', shirt: 0xffd400, pants: 0x1f4ea8 };
 function gangTeam() {
-  // [keeper, 2 defenders, midfielder, striker]
   return [
     { name: 'EL BLANCO', look: lookOf('blanco') },
     { name: 'BOCA PAPA', look: lookOf('boca') },
     { name: 'SASTRÓN', look: lookOf('sastron') },
     { name: 'COCO', look: cocoLook() },
+    { name: 'EL CANARIÓN', look: { ...CANARION_LOOK } },
     { name: 'EL CHOPA', look: lookCopy(playerHuman.look) }
   ];
 }

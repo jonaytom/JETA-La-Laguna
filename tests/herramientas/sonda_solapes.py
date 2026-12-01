@@ -1,36 +1,44 @@
-# Calzadas paralelas que se montan una encima de otra (v1.1.9; Jonay, 9-nov, X 146 Y 1259 y X −1250 Y 9: «la autopista ahí
-# se mezcla con los laterales… no sé si es porque está más ancha de la cuenta»). Recorre las vías de coches cada 5 m y
-# busca otra vía casi paralela (menos de ~30°) cuyo eje está más cerca que la suma de los medios anchos (con los anchos
-# del juego, ya ensanchados): las dos calzadas se pisan sin ser un cruce ni una incorporación (lejos de un nodo común).
-# Agrupa por sitios de 60 m y da cuánto se pisan y qué ancho cabría. Uso: herramientas/sonda_solapes.py [n]
-import json, sys
-async def run(pg):
-    n = int(sys.argv[2]) if len(sys.argv) > 2 else 40
-    r = json.loads(await pg.evaluate("""(()=>{ const d=__dbg, R=d.DATA.R, RT=d.DATA.RT, S=d.DATA.S, CS=40, G=new Map(), segs=[];
-      R.forEach((rd,ri)=>{ if (rd[0]>12) return; const c=rd[4]; for (let i=0;i+3<c.length;i+=2) { const k=segs.push([ri,c[i],c[i+1],c[i+2],c[i+3]])-1;
-        for (let a=Math.floor(Math.min(c[i],c[i+2])/CS); a<=Math.floor(Math.max(c[i],c[i+2])/CS); a++) for (let b=Math.floor(Math.min(c[i+1],c[i+3])/CS); b<=Math.floor(Math.max(c[i+1],c[i+3])/CS); b++) { const kk=a*100003+b; let l=G.get(kk); if (!l) G.set(kk,(l=[])); l.push(k); } } });
-      const ends=new Map(); const kk=(x,z)=>Math.round(x)+','+Math.round(z);
-      R.forEach((rd,ri)=>{ const c=rd[4]; for (let i=0;i<c.length;i+=2) { const k=kk(c[i],c[i+1]); let a=ends.get(k); if (!a) ends.set(k,(a=[])); a.push([ri,c[i],c[i+1]]); } });
-      const nodesOf=(ri)=>{ const c=R[ri][4], o=[]; for (let i=0;i<c.length;i+=2) o.push([c[i],c[i+1]]); return o; };
-      const shared=(a,b)=>{ const B=new Set(nodesOf(b).map(p=>kk(p[0],p[1]))); return nodesOf(a).filter(p=>B.has(kk(p[0],p[1]))); };
-      const cells=new Map(); let total=0;
-      R.forEach((rd,ri)=>{ if (rd[0]>12) return; const c=rd[4]; const cache=new Map();
-        for (let i=0;i+3<c.length;i+=2) { const L=Math.hypot(c[i+2]-c[i],c[i+3]-c[i+1]); if (L<0.5) continue; const tx=(c[i+2]-c[i])/L, tz=(c[i+3]-c[i+1])/L;
-          for (let u=0;u<L;u+=5) { const x=c[i]+tx*u, z=c[i+1]+tz*u; const l=G.get(Math.floor(x/CS)*100003+Math.floor(z/CS)); if (!l) continue;
-            for (const k of l) { const [rj,ax,az,bx,bz]=segs[k]; if (rj<=ri) continue; const r2=R[rj]; const dx=bx-ax, dz=bz-az, L2=Math.hypot(dx,dz)||1;
-              if (Math.abs((dx*tx+dz*tz)/L2)<0.87) continue; const t=((x-ax)*dx+(z-az)*dz)/(L2*L2); if (t<0||t>1) continue;
-              const dd=Math.hypot(x-ax-dx*t, z-az-dz*t), need=(rd[2]+r2[2])/2; if (dd>=need-0.3) continue;
-              let sh=cache.get(rj); if (!sh) cache.set(rj,(sh=shared(ri,rj))); if (sh.some(p=>Math.hypot(p[0]-x,p[1]-z)<25)) continue; // a junction / merge
-              total++; const ck=Math.floor(x/60)+','+Math.floor(z/60); let e=cells.get(ck); if (!e) cells.set(ck,(e={ x:Math.round(x), z:Math.round(z), n:0, pares:{} }));
-              e.n++; const pk=ri+'-'+rj; const p=e.pares[pk]||(e.pares[pk]={ a:[RT[rd[0]], rd[1]>=0?S[rd[1]]:'', rd[2], rd[3]&2?'puente':rd[3]&4?'túnel':''], b:[RT[r2[0]], r2[1]>=0?S[r2[1]]:'', r2[2], r2[3]&2?'puente':r2[3]&4?'túnel':''], eje:+dd.toFixed(1), pisa:+(need-dd).toFixed(1), n:0 });
-              p.n++; if (need-dd>p.pisa) { p.pisa=+(need-dd).toFixed(1); p.eje=+dd.toFixed(1); } } } } });
-      const list=[...cells.values()].sort((a,b)=>b.n-a.n);
-      const tipos={}; for (const e of list) for (const p of Object.values(e.pares)) { const k=p.a[0]+' / '+p.b[0]; tipos[k]=(tipos[k]||0)+p.n; }
-      return JSON.stringify({ total, sitios: list.length, tipos, top: list.slice(0, 80).map(e=>({ x:e.x, z:e.z, n:e.n, pares:Object.values(e.pares).sort((a,b)=>b.pisa-a.pisa).slice(0,4) })) }); })()"""))
-    lines = [f'calzadas paralelas que se pisan: {r["total"]} puntos (cada 5 m) en {r["sitios"]} sitios de 60 m', 'por tipos: ' + json.dumps(dict(sorted(r['tipos'].items(), key=lambda kv: -kv[1])), ensure_ascii=False)]
-    for e in r['top'][:n]:
-        lines.append(f'  X {e["x"]}, Y {e["z"]} · {e["n"]} puntos')
-        for p in e['pares']: lines.append(f'      {p["a"]} con {p["b"]}: ejes a {p["eje"]} m, se pisan {p["pisa"]} m ({p["n"]} puntos)')
-    txt = '\n'.join(lines); print(txt)
-    open('shots/sonda_solapes.txt', 'w', encoding='utf-8').write(txt)
-    print('SONDA SOLAPES OK')
+"""v1.4.66 (Jonay, 1-dic, Calle El Pozo X −660, Y −422: «este edificio se ve de una textura y al girar un pelín la cámara
+se ve verde… hace flick»): dos edificios en el mismo sitio (fachadas en el mismo plano: la tarjeta pinta uno u otro según
+el ángulo). Busca en todo el mapa las parejas de DATA.B cuyas plantas se solapan más de un 20 % de la menor (muestreo
+cada metro), con sus índices, áreas, plantas y estilos. Uso: herramientas/sonda_solapes.py [mínimo_% = 20] [x y radio]
+(con x y radio, solo las parejas de esa zona)"""
+import collections
+import json
+import sys
+
+
+async def run(pg) -> None:
+    minimo = float(sys.argv[2]) if len(sys.argv) > 2 else 20
+    zona = [float(v) for v in sys.argv[3:6]] if len(sys.argv) > 5 else None
+    r = json.loads(await pg.evaluate("""(minimo) => { const B = __dbg.DATA.B, CS = 50, grid = new Map(), box = [];
+      const pip = (x, z, c) => { let o = false; const n = c.length / 2;
+        for (let i = 0, j = n - 1; i < n; j = i++) { const ax = c[2 * i], az = c[2 * i + 1], bx = c[2 * j], bz = c[2 * j + 1];
+          if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) o = !o; } return o; };
+      const area = (c) => { let a = 0; const n = c.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n; a += c[2 * i] * c[2 * j + 1] - c[2 * j] * c[2 * i + 1]; } return Math.abs(a) / 2; };
+      B.forEach((b, i) => { const c = b[6]; let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+        for (let k = 0; k < c.length; k += 2) { x0 = Math.min(x0, c[k]); x1 = Math.max(x1, c[k]); z0 = Math.min(z0, c[k + 1]); z1 = Math.max(z1, c[k + 1]); }
+        box[i] = [x0, z0, x1, z1, area(c)];
+        for (let gx = Math.floor(x0 / CS); gx <= Math.floor(x1 / CS); gx++) for (let gz = Math.floor(z0 / CS); gz <= Math.floor(z1 / CS); gz++) {
+          const k = gx + ',' + gz; let L = grid.get(k); if (!L) grid.set(k, (L = [])); L.push(i); } });
+      const seen = new Set(), out = [];
+      for (const L of grid.values()) for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) {
+        const i = Math.min(L[a], L[b]), j = Math.max(L[a], L[b]), key = i * 1e6 + j;
+        if (seen.has(key)) continue; seen.add(key);
+        const A = box[i], C = box[j], ox0 = Math.max(A[0], C[0]), oz0 = Math.max(A[1], C[1]), ox1 = Math.min(A[2], C[2]), oz1 = Math.min(A[3], C[3]);
+        if (ox1 - ox0 < 1 || oz1 - oz0 < 1) continue;
+        let n = 0;
+        for (let x = ox0 + 0.5; x < ox1; x += 1) for (let z = oz0 + 0.5; z < oz1; z += 1) if (pip(x, z, B[i][6]) && pip(x, z, B[j][6])) n++;
+        const pct = 100 * n / Math.max(1, Math.min(A[4], C[4]));
+        if (pct >= minimo) out.push({ a: i, b: j, solape_m2: n, pct: Math.round(pct), areas: [Math.round(A[4]), Math.round(C[4])],
+          plantas: [B[i][2], B[j][2]], estilos: [B[i][1], B[j][1]], x: Math.round((ox0 + ox1) / 2), y: Math.round((oz0 + oz1) / 2) }); }
+      return JSON.stringify({ total: B.length, parejas: out }); }""", minimo))
+    P = r['parejas']
+    if zona:
+        P = [p for p in P if (p['x'] - zona[0]) ** 2 + (p['y'] - zona[1]) ** 2 < zona[2] ** 2]
+    print('edificios', r['total'], '· parejas que se solapan más del %d %%: %d' % (minimo, len(P)))
+    # where the second of each pair comes from: DATA.B is built in order (OSM first, then the additions), so a high index is a late addition
+    tramos = collections.Counter((p['b'] // 1000) * 1000 for p in P)
+    print('  índice del segundo, por miles:', dict(sorted(tramos.items())))
+    for p in sorted(P, key=lambda q: -q['solape_m2'])[:40]:
+        print('SOLAPE', p)

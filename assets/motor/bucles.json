@@ -1,0 +1,56 @@
+{
+ "scooter": [
+  {
+   "archivo": "scooter_0.ogg",
+   "hz": 51.9,
+   "rms": 0.14,
+   "fuente": "scooter_vespa_px200_druki_158891"
+  },
+  {
+   "archivo": "scooter_1.ogg",
+   "hz": 62.5,
+   "rms": 0.26,
+   "fuente": "scooter_vespa_px200_druki_158891"
+  },
+  {
+   "archivo": "scooter_2.ogg",
+   "hz": 148.1,
+   "rms": 0.118,
+   "fuente": "scooter_vespa_px200_druki_158891"
+  }
+ ],
+ "moto_v2": [
+  {
+   "archivo": "moto_v2_0.ogg",
+   "hz": 83.3,
+   "rms": 0.253,
+   "fuente": "moto_vtwin_harley_sportster_demodave_502690"
+  },
+  {
+   "archivo": "moto_v2_1.ogg",
+   "hz": 87.0,
+   "rms": 0.257,
+   "fuente": "moto_vtwin_harley_sportster_demodave_502690"
+  }
+ ],
+ "moto_4c": [
+  {
+   "archivo": "moto_4c_0.ogg",
+   "hz": 38.5,
+   "rms": 0.317,
+   "fuente": "moto_4cil_zx6r_sclolex_211668"
+  },
+  {
+   "archivo": "moto_4c_1.ogg",
+   "hz": 61.5,
+   "rms": 0.238,
+   "fuente": "moto_4cil_cb400_alexanderche_362940"
+  },
+  {
+   "archivo": "moto_4c_2.ogg",
+   "hz": 80.0,
+   "rms": 0.233,
+   "fuente": "moto_4cil_cb400_alexanderche_362940"
+  }
+ ]
+}

@@ -1,4 +1,5 @@
-# v0.84: el basket a 3 contra 3. 1) un partido de cancha (equipo de 2 de los de antes: se completa con El Blanco y un
+# v0.84: el basket a 3 contra 3. 1) un partido de cancha (equipo de 2 de los de antes: se completa con Boca Papa —v1.4.67,
+# Jonay: «en el basket 3x3 son el Chopa, Boca Papa y Coco»— y un
 # tercer rival) tiene 6 jugadores, 3 por equipo; 2) cada uno defiende a uno distinto (marcas uno a uno); 3) jugado solo
 # por la máquina un buen rato: hay pases entre los tres, canastas y nadie se queda clavado; 4) foto del partido.
 import asyncio, os, base64, json
@@ -10,7 +11,7 @@ async def run(pg):
     a = json.loads(await pg.evaluate("""(()=>{ const B=__dbg.BASKET2D; const ok=B.start({ team: [{ name: 'EL CHOPA', look: {} }, { name: 'COCO', look: {} }], rival: [{ name: 'EL MÁS ALTO', look: { shirt: 0xc0392b } }, { name: 'EL PIBE', look: { shirt: 0xc0392b } }], rivalName: 'PRUEBA', time: 150, lv: 0.5, auto: true });
       const s=B._st(); return JSON.stringify({ abre: ok, n: s.p.length, t0: s.p.filter(q=>q.team===0).map(q=>q.name), t1: s.p.filter(q=>q.team===1).map(q=>q.name) }); })()"""))
     print('equipos', a)
-    ok1 = a['abre'] and a['n'] == 6 and len(a['t0']) == 3 and len(a['t1']) == 3 and 'EL BLANCO' in a['t0']
+    ok1 = a['abre'] and a['n'] == 6 and len(a['t0']) == 3 and len(a['t1']) == 3 and 'BOCA PAPA' in a['t0']
     print('EQUIPOS', 'OK' if ok1 else 'FALLA'); ok = ok and ok1
     b = json.loads(await pg.evaluate("""(()=>{ const B=__dbg.BASKET2D, s=B._st(); const pos0=s.p.map(q=>[q.x,q.z]); let holders=new Set(), passes=0, last=null, moved=s.p.map(()=>0), marksOk=true;
       for (let i=0;i<60*70;i++){ B._step(1); const h=s.ball.holder; if (h && h!==last) { if (last && last.team===h.team) passes++; holders.add(h.name); last=h; }

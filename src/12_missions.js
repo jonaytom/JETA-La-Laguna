@@ -6,7 +6,9 @@ const BEACON = (() => {
     opacity: 0.35,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
-    side: THREE.DoubleSide
+    // v1.4.67 (Jonay: «Boca Papa también queda amarillo… pinta demasiado lo que hay dentro»): only the far wall of the
+    // light (its inside face): with both, the near wall was drawn over whoever stands inside and the two walls added up
+    side: THREE.BackSide
   });
   const g = new THREE.CylinderGeometry(1, 1, 1, 32, 1, true);
   g.translate(0, 0.5, 0);
@@ -200,24 +202,39 @@ function openSpotNear(x, z, pref = 0) {
   return [x + 1.4, z + 1.4];
 }
 // a mission circle must not cut into a building: move its centre (up to ~6 m) until the whole ring stands in the open (Jonay, v0.62)
+// v1.4.67 (Jonay, Boca Papa en la torre de La Concepción: «el círculo se corta… pasa en más misiones»; foto_baliza.py:
+// half of the ring was inside the tower, so its wall hid it): how much of a ring is free is counted at 16 points of its
+// edge against buildings and walls (COL: towers, landmarks, railings), not only against the map's buildings. A spot
+// with the whole ring free is taken at once; if there is none within 8 m, the one with the most free edge (before: the
+// point as it was, inside the wall). Never a spot behind a wall from the point given (COL.raycast)
+function ringFree(a, b, r) {
+  if (inAnyBuilding(a, b) || COL.nearSeg(a, b, Math.min(0.6, r * 0.4))) return -1;
+  let n = 0;
+  for (let k = 0; k < 16; k++) {
+    const t = (k / 16) * Math.PI * 2,
+      px = a + Math.cos(t) * r * 0.95,
+      pz = b + Math.sin(t) * r * 0.95;
+    if (!inAnyBuilding(px, pz) && !COL.nearSeg(px, pz, 0.15)) n++;
+  }
+  return n;
+}
 function ringClear(x, z, r) {
-  const ok = (a, b) => {
-    if (inAnyBuilding(a, b) || COL.nearSeg(a, b, r * 0.8)) return false;
-    for (let k = 0; k < 8; k++) {
-      const t = (k / 8) * Math.PI * 2;
-      if (inAnyBuilding(a + Math.cos(t) * r * 0.95, b + Math.sin(t) * r * 0.95)) return false;
-    }
-    return true;
-  };
-  if (ok(x, z)) return [x, z];
-  for (let d = 0.5; d <= 6; d += 0.5)
+  let best = [x, z],
+    bestN = ringFree(x, z, r);
+  if (bestN === 16) return best;
+  for (let d = 0.5; d <= 8; d += 0.5)
     for (let k = 0; k < 16; k++) {
       const t = (k / 16) * Math.PI * 2,
         a = x + Math.cos(t) * d,
         b = z + Math.sin(t) * d;
-      if (ok(a, b) && !lowAt(a, b, heightAt(a, b))) return [a, b];
+      // (Jonay: «cuidado con meter el círculo tras un muro… o sitios inaccesibles»): only where you can walk straight from
+      // the point given (no wall, railing or façade in between) and not down in a cutting or a ramp
+      if (lowAt(a, b, heightAt(a, b)) || COL.raycast(x, z, a, b) < 1) continue;
+      const n = ringFree(a, b, r);
+      if (n === 16) return [a, b];
+      if (n > bestN) ((bestN = n), (best = [a, b]));
     }
-  return [x, z];
+  return best;
 }
 function safeSpot(x, z, clear = 0.7) {
   const ok = (a, b, strict) =>
@@ -540,6 +557,16 @@ const MISSIONS = (() => {
   window.__TALK = TALK;
   const bold = (s) => `<b>${s}</b>`;
   const CH = 'El Chopa';
+  // v1.4.67 (Jonay, 23-nov: «cuando te dice lo de las misiones… que te recuerde que tienes un diario con la J para todo el
+  // seguimiento; que lo diga con cada personaje, y si te llaman para juegos como el Bencomo»): when a mission starts and
+  // when a phone call ends, a line about the diary, with the key or button of the controls in use; at most once a minute
+  let diaryHintT = -1e9;
+  function diaryHint(delay = 0) {
+    const now = performance.now();
+    if (now - diaryHintT < 60000) return;
+    diaryHintT = now;
+    setTimeout(() => HUD.toast(`Lo tienes todo en el diario: ${CONTROLS.hintName('diary')}`, '#f5b72e', 4), delay);
+  }
   // spoken lines as subtitles: each one stays until you click / tap / press Space or Enter
   // v0.82.1: talk(lines, cb, title): a title files the lines under that entry of the diary (the phone calls that open
   // something: the maleantes, the arcades…) instead of the mission in course or «Charlas sueltas»
@@ -575,6 +602,7 @@ const MISSIONS = (() => {
         TALK.cur = null;
         $('sub').classList.remove('talking');
         HUD.sub('', 0.01);
+        if (phone) diaryHint(600);
         cb && cb();
         return;
       }
@@ -760,6 +788,7 @@ const MISSIONS = (() => {
     setObjective(null);
     HUD.big(active.title.toUpperCase(), '#fff', 3);
     active.start();
+    diaryHint(3200);
   }
   function abort(msg) {
     finish();
@@ -2083,7 +2112,7 @@ const MISSIONS = (() => {
       // Coco: bald ex-boxer, sleeps rough
       NPC.coco = mkNPC(
         {
-          skin: 0xd9a27e,
+          skin: 0xa8714d, // (v1.4.68, Jonay: «Coco, calvo y más moreno»)
           shirt: 0x7d7f6a,
           pants: 0x4b4a3f,
           hair: 0x6b5b4b,

@@ -358,15 +358,20 @@ const pickRivals = (seed) => {
   return [RIVAL_LOOKS[i], RIVAL_LOOKS[i + 1]];
 };
 const cocoLook = () => (NPC.coco && NPC.coco.H ? { ...NPC.coco.H.look } : {});
+// v1.4.68 (Jonay, 1-dic: «en el basket 3x3 los jugadores son el Chopa, Boca Papa y Coco»): your two mates in every 3×3, by
+// name and look, and how the objectives name them (12g_obispo.js, 12k_agua.js)
+const BASKET_MATES_TXT = 'Boca Papa y Coco';
+function basketMates() {
+  return [
+    { name: 'COCO', look: cocoLook() },
+    { name: 'BOCA PAPA', look: NPC.boca && NPC.boca.H ? { ...NPC.boca.H.look } : { skin: 0xb5815e, hair: 0xa9a9a9, beard: true } }
+  ];
+}
 function playCourtGame(c, o) {
   // o: rival, rivalName, lv, time, tutorial, onEnd
   if (PLAYER.car) exitCar();
   return BASKET2D.start({
-    team: [
-      { name: 'EL CHOPA', look: lookCopy(playerHuman.look), nose: true },
-      { name: 'COCO', look: cocoLook() },
-      { name: 'EL BLANCO', look: NPC.blanco && NPC.blanco.H ? { ...NPC.blanco.H.look } : {} }
-    ],
+    team: [{ name: 'EL CHOPA', look: lookCopy(playerHuman.look), nose: true }, ...basketMates()],
     /* v0.84: 3 contra 3 */ rival: o.rival,
     teamName: typeof shortName === 'function' ? shortName() : 'JETA',
     rivalName: o.rivalName,

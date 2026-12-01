@@ -95,18 +95,48 @@ const ROAD_TWOWAY = new Set(['Camino San Bartolomé de Geneto']);
 for (const r of DATA.R) if (r[1] >= 0 && ROAD_TWOWAY.has(DATA.S[r[1]]) && !(r[3] & 32)) r[3] &= ~1;
 for (const e of DATA.G.e) if (e[5] >= 0 && ROAD_TWOWAY.has(DATA.S[e[5]])) e[3] = 0;
 // v1.4.51: lanes Jonay gave (each carriageway): over the OSM's
+// v1.4.67 (Jonay, Calle San Antonio: «el primer tramo es solo una calle sin aparcamientos… tras el cruce ensancha a dos
+// carriles y tiene aparcamientos a ambos lados»): a street keeps its name across stretches of different kinds, and the data
+// given for one stretch (by its name) went to all of them. Each entry is now { ln: [lanes, left, right], w, swMin, en } or a
+// list of them: «en» ([[x, z], …]) are points the stretch passes through (within 4 m): only those ways take it; without
+// «en», every way of the street. w / swMin: carriageway (m) and how much of the pavement may go where there is no room
 const ROAD_LANES = {
-  'Calle San Antonio': [2, 2, 1], // (v1.4.54, Jonay, fotos: one way, two lanes, parking in a row on the left and along the right)
-  'Avenida de las Palmeras': [1, -1, 1] // («es de un carril por sentido y justamente hay palmeras en medio en una plaza; tiene aparcamientos a la derecha de cada carril»)
+  'Calle San Antonio': [
+    // (v1.4.54, Jonay, fotos: one way, two lanes, parking in a row on the left and along the right): Calle Maya → Juana La Blanca
+    { ln: [2, 2, 1], en: [[-698, -174]] },
+    // (v1.4.67, Street View, C. San Antonio 1 and 14): Catedral → Calle Maya, one lane a little wide, no parking, pavements both sides
+    { ln: [1, -1, -1], w: 4.2, swMin: 0.5, en: [[-626, -254]] }
+  ],
+  'Avenida de las Palmeras': { ln: [1, -1, 1] } // («es de un carril por sentido y justamente hay palmeras en medio en una plaza; tiene aparcamientos a la derecha de cada carril»)
 };
+/** v1.4.67: the entry of a table of streets given by hand (ROAD_LANES, ROAD_REAL) that applies to the way rd, or null */
+function handPick(table, rd) {
+  const v = rd[1] >= 0 && table[DATA.S[rd[1]]];
+  if (!v) return null;
+  const c = rd[4];
+  const passes = ([x, z]) => {
+    for (let i = 0; i + 3 < c.length; i += 2) {
+      const ax = c[i],
+        az = c[i + 1],
+        ex = c[i + 2] - ax,
+        ez = c[i + 3] - az,
+        L2 = ex * ex + ez * ez || 1,
+        t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / L2));
+      if (Math.hypot(x - ax - ex * t, z - az - ez * t) < 4) return true;
+    }
+    return false;
+  };
+  for (const e of Array.isArray(v) ? v : [v]) if (!e.en || e.en.some(passes)) return e;
+  return null;
+}
 // v1.4.51 (Jonay, Autovía Interconexión Norte-Sur: «solo tiene 2 carriles»; 14 of its 16 ways carry no lanes in the OSM):
 // a way with no lanes takes them from the next way of the same street and the same kind (one-way or not), through the
 // shared end points, as far as it goes
 function propagateLanes() {
   if (!DATA.LN) return;
   for (const r of DATA.R) {
-    const q = r[1] >= 0 && ROAD_LANES[DATA.S[r[1]]];
-    if (q) r.ln = q.slice();
+    const q = handPick(ROAD_LANES, r);
+    if (q && q.ln) r.ln = q.ln.slice();
   }
   const K = (x, z) => Math.round(x * 2) + ',' + Math.round(z * 2),
     ends = new Map();
@@ -380,6 +410,11 @@ DATA.R.forEach((rd, ri) => {
     // (the lanes the map gives, at 3.5 m: a one-way half of a dual road is not a one-lane slip road)
     const ln = DATA.LN && DATA.LN[ri] ? DATA.LN[ri][0] : 0;
     if (!(rd[3] & 6) && ln > 1 && rd[0] <= 11) rd[2] = Math.max(rd[2], rd[0] <= 8 ? Math.min(rd.wMax, ln * 3.5) : ln * 3.0); // (v1.4.54: the town streets too, 3 m lanes: C. San Antonio)
+    const hand = handPick(ROAD_LANES, rd); // (v1.4.67: a carriageway Jonay gave for this stretch)
+    if (hand && hand.w) {
+      rd[2] = hand.w;
+      if (hand.swMin !== undefined) rd.swMin = hand.swMin;
+    }
     rd.wMin = rd[2]; // (v1.4.48: its minimum: frontLines lets the pavement go down to half only where the street is at it)
   }
 });
@@ -393,7 +428,7 @@ const ROAD_REAL = {
 };
 // (tramos: [x, z, w]: the street is cut at its point nearest (x, z), within 3 m; the piece from its start to there takes w)
 DATA.R.forEach((rd, ri) => {
-  const q = rd[1] >= 0 && ROAD_REAL[DATA.S[rd[1]]];
+  const q = handPick(ROAD_REAL, rd); // (v1.4.67: by stretch too)
   if (!q || rd[3] & 7) return;
   rd[2] = rd.wMin = q.w;
   rd.swMin = q.swMin;

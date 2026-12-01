@@ -1,0 +1,3 @@
+herramientas/sonda_calles_en.py -788 -461 6
+herramientas/sonda_edificios_en.py -788 -461 30
+herramientas/foto_vista.py teobaldo_arriba2 -788 -440 70 -788 -462
