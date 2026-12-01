@@ -3,6 +3,15 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.63 — 2026-12-01 — Alpha 1.4.63: sin tirones cuando sale un modelo de coche o moto por primera vez
+
+- **Ningún vehículo da tirón la primera vez que sale.** Una sonda nueva (`sonda_pipelines_modelos.py`) saca un vehículo de cada uno de los 151 modelos de `VMODELS` delante del jugador. Salían dos fallos:
+  - Montar algunos modelos la primera vez tardaba mucho: 94 ms la moto Notenes 700, 41 ms la ZYP 750 y de 6 a 12 ms camiones, furgones, la grúa y el de bomberos.
+  - El camión Ivizco Nightly estrenaba los pipelines de su rótulo (un plano con fondo transparente) y de la sombra de ese rótulo.
+  - Regla general: durante la carga se monta un vehículo de cada modelo, que entra en la precompilación de sombras y de la ciudad y en la subida de geometría, y luego se quita. Ahora los 151 modelos salen sin pipelines nuevos y sin pasar de 4 ms al montarse. Para medir sin ello: `?sinmodelos=1`.
+  - La carga dura ~1 s más, y la geometría de los modelos (+70 MB en la tarjeta, ~+80 MB de memoria JS) se carga ya al empezar. Es la que el juego guarda en cuanto cada modelo sale una vez.
+- **Investigado el coste a pie de tener toda la ciudad preparada (1.4.62).** No es de la preparación, sino de tener la ciudad «vista»: tras recorrerla entera con la cámara, con y sin preparación se pinta igual (`sonda_ciudad_vista.py`). Se deja como está.
+
 ## 1.4.62 — 2026-12-01 — Alpha 1.4.62: sin tirón al subir al primer coche ni al mirar a un sitio nuevo
 
 - **El primer coche ya no da tirón** (Jonay: «tirones al montarme en un coche la primera vez»). Pasa de dos fotogramas de ~240 y ~440 ms a uno de ~50 ms (`sonda_tirones_gpu.py`). Eran tres causas, cada una con su regla general:

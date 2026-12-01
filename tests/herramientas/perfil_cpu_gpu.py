@@ -1,6 +1,8 @@
 """v1.4.58: perfil de CPU (muestreo de Chrome) del juego jugando con WebGPU: qué funciones gastan el tiempo del fotograma.
-Uso: python tests/herramientas/perfil_cpu_gpu.py <carpeta web> (p. ej. una copia de dist/web con three sin minificar)"""
-import asyncio, functools, http.server, json, sys, threading, collections
+Uso: python tests/herramientas/perfil_cpu_gpu.py <carpeta web> (p. ej. una copia de dist/web con three sin minificar)
+v1.4.63: EXTRA="&sintodo=1" añade eso a la dirección; SOLO=pie (o coche) perfila solo ese sitio; SALIDA=x cambia el nombre
+de los .cpuprofile (perfil_<sitio>_<x>.cpuprofile), para comparar dos variantes"""
+import asyncio, os, functools, http.server, json, sys, threading, collections
 from playwright.async_api import async_playwright
 SITES = [('Casco a pie', -60, -230, -10, -150, False), ('Menceyes en coche', 494, 1156, 539, 1203, True)]
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -40,6 +42,7 @@ async def run(url):
         cdp = await pg.context.new_cdp_session(pg)
         await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', {'interval': 200})
         for name, x, z, tx, tz, drive in SITES:
+            if os.environ.get('SOLO') and (os.environ['SOLO'] == 'coche') != drive: continue
             await pg.evaluate("""([x,z,tx,tz,drive]) => { const d=__dbg,P=d.PLAYER; window.__manual=true; document.getElementById('menu').style.display='none';
               if(P.car){const p=P.car; d.exitCar(); p.remove();} d.GAME.lock=()=>{}; d.GAME.state='play'; d.GAME.tod=12;
               const h=Math.atan2(tx-x,tz-z); Object.assign(P,{x,z,y:d.heightAt(x,z)+.17,h,low:null,dead:false,interior:null}); d.CAM.yaw=h;
@@ -49,12 +52,12 @@ async def run(url):
             await cdp.send('Profiler.start'); await pg.wait_for_timeout(5000); r = await cdp.send('Profiler.stop')
             if drive: await pg.keyboard.up('KeyW')
             print('==', name); summarize(r['profile'])
-            json.dump(r['profile'], open('perfil_%s.cpuprofile' % name.split()[0].lower(), 'w'))
+            json.dump(r['profile'], open('perfil_%s%s.cpuprofile' % (name.split()[0].lower(), ('_' + os.environ['SALIDA']) if os.environ.get('SALIDA') else ''), 'w'))
         await b.close()
 if __name__ == '__main__':
     root = sys.argv[1]
     h = functools.partial(Quiet, directory=root)
     with http.server.ThreadingHTTPServer(('127.0.0.1',0), h) as srv:
         threading.Thread(target=srv.serve_forever, daemon=True).start()
-        try: asyncio.run(run(f'http://127.0.0.1:{srv.server_port}/?q=alta&gpu=webgpu'))
+        try: asyncio.run(run(f'http://127.0.0.1:{srv.server_port}/?q=alta&gpu=webgpu' + os.environ.get('EXTRA', '')))
         finally: srv.shutdown()

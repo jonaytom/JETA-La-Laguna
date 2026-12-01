@@ -1199,9 +1199,11 @@ async function boot() {
           renderer.compile(scene, camera);
           renderer.compile(bgScene, bgCamera);
         }
+        const warm = warmAllModels(); // v1.4.63: one vehicle of every model, its shadow, compiled and uploaded with the city
         precompileShadows(); // v1.4.44: the shadow shaders too (05w_optimiza.js)
         await precompileCity(); // v1.4.61: and every kind of the city the first camera does not see
         await uploadCityGeometry(); // v1.4.62: and all its geometry goes up to the graphics card (05w_optimiza.js)
+        for (const c of warm) c.remove();
         warmFirstCar();
         preloadDone();
       }

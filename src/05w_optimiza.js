@@ -1030,6 +1030,26 @@ async function precompileCity() {
   console.log('ciudad precompilada', seen.size, 'tipos', window.__precompCity.ms, 'ms');
 }
 
+// v1.4.63 (sonda_pipelines_modelos.py: a traffic «daily» still brought 2 pipelines of its own lettering when it first came
+// out, and building some models the first time took 40–94 ms, the notenes700 and zyp750 motorbikes): every model of VMODELS
+// (cars, their far versions, motorbikes) is built once while loading, near the player, so precompileCity compiles its
+// materials (and the ones they swap to) and uploadCityGeometry uploads it; then they go back to the pool (Car.remove).
+// ?sinmodelos=1 to measure without it
+function warmAllModels() {
+  const out = [];
+  if (/[?&]sinmodelos=1/.test(location.search)) return out;
+  const P = PLAYER;
+  for (const id of Object.keys(VMODELS)) {
+    try {
+      const c = new Car(null, null, P.x + Math.sin(P.h) * 8, P.z + Math.cos(P.h) * 8, P.h + 1.2, VMODELS[id]);
+      out.push(c);
+    } catch (e) {
+      console.warn('calentar modelo', id, e);
+    }
+  }
+  return out;
+}
+
 // v1.4.62 (tirón del primer coche; perfil_primer_coche.py: with no new pipeline left, its first frame still took ~110 ms
 // making ~1.100 buffers, ~9 MB of the city's geometry seen for the first time from the car's higher camera; the same
 // happens the first time the camera looks anywhere new): WebGPU makes a mesh's buffers the first time it is drawn. Now
