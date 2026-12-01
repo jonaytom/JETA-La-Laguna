@@ -195,7 +195,7 @@ function buildMilagrosa() {
     if (!st && !inStair(q[2], q[3])) {
       COL.addSeg(p[0], p[1], q[0], q[1], topAt(p[0], p[1]) - 6, topAt(p[0], p[1]) + 1.1, 'plaza Milagrosa');
       // the railing: vertical bars every 12 cm and two rails
-      const L1 = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const L1 = hyp(q[0] - p[0], q[1] - p[1]);
       for (let t = 0; t < L1; t += 0.12) {
         const b = new THREE.BoxGeometry(0.025, 0.85, 0.025);
         b.translate(p[0] + ((q[0] - p[0]) * t) / L1, topAt(p[0], p[1]) + 0.45, p[1] + ((q[1] - p[1]) * t) / L1);
@@ -208,7 +208,7 @@ function buildMilagrosa() {
         railG.push(b);
       }
     }
-    acc += last ? Math.hypot(p[0] - last[0], p[1] - last[1]) : 0;
+    acc += last ? hyp(p[0] - last[0], p[1] - last[1]) : 0;
     last = p;
     if (acc >= 4.5 || st !== inStair(q[2], q[3])) {
       acc = 0;
@@ -275,7 +275,7 @@ function buildMilagrosa() {
   // gives its top: 01_core.js), so the street trees made in Blender (TREES, kind 3), the old-town lanterns (LAMPS, with
   // their light) and the classic park benches (parkBenchGeos) stand on it by themselves
   const ang0 = Math.atan2(F.ux, F.uz),
-    nearV = (x, z, r) => Math.hypot(x - vx, z - vz) < r,
+    nearV = (x, z, r) => hyp(x - vx, z - vz) < r,
     [c0x, c0z] = P(0, 0);
   SUNK.push({
     cx: c0x,

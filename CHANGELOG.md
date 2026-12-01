@@ -3,6 +3,17 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.64 — 2026-12-01 — Alpha 1.4.64: menos tirones sueltos (menos basura de memoria por fotograma)
+
+- **Los fotogramas lentos bajan a menos de la mitad a pie** (benchmark, 4 pasadas alternas con la 1.4.63): a pie, 3,6 → 1,45 % de fotogramas lentos y 65,2 → 67,9 FPS; en coche, 3,85 → 2,5 % y 66,1 → 68,6 FPS. La CPU por fotograma baja ~0,5 ms.
+  - **Qué eran.** El benchmark apunta ahora cada fotograma de más de 25 ms con lo que tardó cada parte (`sonda_lentos_bench.py`). Casi todos duraban ~33 ms, dos intervalos de pantalla, con la CPU normal: no había ninguna parte que se disparase, sino fotogramas de ~16 ms empujados al intervalo siguiente por la recogida de basura. El juego dejaba ~0,9 MB de basura en memoria por fotograma (~54 MB/s, `sonda_basura_bench.py`). Ahora deja ~0,5 MB (−44 %).
+  - **Regla 1: `hyp(x, y)` en vez de `Math.hypot`** (792 sitios). V8 no convierte `Math.hypot` en una instrucción y cada llamada dejaba un número en memoria. Mientras se construye la ciudad, `hyp` sigue usando `Math.hypot`, porque `Math.sqrt` puede diferir en el último decimal y eso cambiaba el mapa; al acabar la carga pasa a `Math.sqrt`. Las huellas del mundo salen idénticas.
+  - **Regla 2: cada coche y cada persona tienen una sola «forma».** Todas sus propiedades se crean en el constructor y en el mismo orden. Antes los coches tenían 9 formas internas distintas y la gente 5; a partir de 4, V8 lee sus números por el camino lento y deja uno nuevo en memoria en cada lectura, miles por fotograma en los bucles de parejas (coche con coche, persona con coche).
+  - **Regla 3: en los bucles de cada fotograma, nada de objetos ni arrays temporales**, primero la comparación barata y sin llamadas a funciones auxiliares con números calculados. Revisados `updateTrafficPart1`, la comprobación de atropellos, `carSurfAt`, `ROADSEG.nearest`, `roadAtBarrier`, `actorCull` y `Car.sync`.
+- **Coches que se quitaban dos veces** (`prueba_persecuciones.py`: «Cannot set properties of null» en `rideMoto`). La segunda vez, su malla entraba de nuevo en la reserva, o se desmontaba el piloto que la reserva aún guardaba, y otra moto salía luego con un piloto que no iba montado en ella. Regla: quitar un coche pasa una sola vez, y una moto sacada de la reserva solo se queda el piloto si sigue montado en ella (si no, se le crea uno).
+- El benchmark guarda ahora el tiempo medio de cada parte (`partes_ms`) y la lista de fotogramas lentos con su desglose y el cambio de memoria. `benchmark.py --web <carpeta>` lo pasa sobre otra versión para alternarlas.
+- Auditor: la geometría en RAM cuenta cada array una sola vez. La ropa de la gente comparte arrays y se sumaban varias veces: la cifra bajará ~21 MB sin que cambie nada en el juego.
+
 ## 1.4.63 — 2026-12-01 — Alpha 1.4.63: sin tirones cuando sale un modelo de coche o moto por primera vez
 
 - **Ningún vehículo da tirón la primera vez que sale.** Una sonda nueva (`sonda_pipelines_modelos.py`) saca un vehículo de cada uno de los 151 modelos de `VMODELS` delante del jugador. Salían dos fallos:

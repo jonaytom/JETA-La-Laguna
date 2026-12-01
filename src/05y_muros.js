@@ -25,12 +25,12 @@ function handMade() {
     pip,
     // (x, z) the centre of a building, c its outline
     hit(x, z, c) {
-      if (circles.some(([px, pz, r]) => Math.hypot(px - x, pz - z) < r)) return true;
+      if (circles.some(([px, pz, r]) => hyp(px - x, pz - z) < r)) return true;
       if (polys.some((P) => pip(x, z, P))) return true;
-      return plots.some(([px, pz, inP]) => Math.hypot(px - x, pz - z) < 60 && (inP(x, z) || (c && pip(px, pz, c))));
+      return plots.some(([px, pz, inP]) => hyp(px - x, pz - z) < 60 && (inP(x, z) || (c && pip(px, pz, c))));
     },
     dressed(x, z) {
-      return circles.some(([px, pz, r]) => Math.hypot(px - x, pz - z) < r);
+      return circles.some(([px, pz, r]) => hyp(px - x, pz - z) < r);
     }
   };
 }
@@ -110,7 +110,7 @@ function inicioTapias() {
     const flush = () => {
       if (run.length >= 3) {
         let L = 0;
-        for (let i = 1; i < run.length; i++) L += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
+        for (let i = 1; i < run.length; i++) L += hyp(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
         if (L >= 2) out.push(['tapia', 0, '', run.flat()]);
       }
       run = [];
@@ -118,7 +118,7 @@ function inicioTapias() {
     for (let i = 0; i < m; i++) {
       const a = P[i],
         b = P[(i + 1) % m],
-        L = Math.hypot(b[0] - a[0], b[1] - a[1]),
+        L = hyp(b[0] - a[0], b[1] - a[1]),
         n = Math.max(1, Math.round(L));
       for (let t = 0; t < n; t++) {
         const x = a[0] + ((b[0] - a[0]) * t) / n,
@@ -170,7 +170,7 @@ function recintosMuros() {
     const c = a[2],
       n = c.length / 2;
     let per = 0;
-    for (let i = 0; i < n; i++) per += Math.hypot(c[(2 * i + 2) % c.length] - c[2 * i], c[(2 * i + 3) % c.length] - c[2 * i + 1]);
+    for (let i = 0; i < n; i++) per += hyp(c[(2 * i + 2) % c.length] - c[2 * i], c[(2 * i + 3) % c.length] - c[2 * i + 1]);
     if (per < 40 || per > 1600) continue;
     // the points of the edge every metre, inset 0.6 m (the wall stands inside the ground, off the pavement)
     let cx = 0,
@@ -182,12 +182,12 @@ function recintosMuros() {
         az = c[2 * i + 1],
         bx = c[(2 * i + 2) % c.length],
         bz = c[(2 * i + 3) % c.length],
-        L = Math.hypot(bx - ax, bz - az),
+        L = hyp(bx - ax, bz - az),
         m = Math.max(1, Math.round(L));
       for (let k = 0; k < m; k++) {
         let x = ax + ((bx - ax) * k) / m,
           z = az + ((bz - az) * k) / m;
-        const d = Math.hypot(cx - x, cz - z) || 1;
+        const d = hyp(cx - x, cz - z) || 1;
         x += ((cx - x) / d) * 0.6;
         z += ((cz - z) / d) * 0.6;
         P.push([x, z]);
@@ -252,7 +252,7 @@ function cascoSolares() {
       const flush = () => {
         if (run.length >= 3) {
           let L = 0;
-          for (let i = 1; i < run.length; i++) L += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
+          for (let i = 1; i < run.length; i++) L += hyp(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
           // (between buildings: the run touches a building at both ends)
           const a = run[0],
             b = run[run.length - 1];
@@ -261,7 +261,7 @@ function cascoSolares() {
         run = [];
       };
       for (let i = 0; i + 3 < c.length; i += 2) {
-        const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+        const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
         if (L < 0.5) continue;
         const ux = (c[i + 2] - c[i]) / L,
           uz = (c[i + 3] - c[i + 1]) / L,
@@ -365,7 +365,7 @@ function wallIntoBuildings(c) {
       z = o[ix + 1],
       dx = x - o[jx],
       dz = z - o[jx + 1],
-      L = Math.hypot(dx, dz);
+      L = hyp(dx, dz);
     if (L < 0.05) return;
     for (let t = 0.25; t <= 2.5; t += 0.25)
       if (wallBuildingAt(x + (dx / L) * t, z + (dz / L) * t)) {
@@ -407,7 +407,7 @@ function buildWalls() {
       const nrm = (a, b) => {
         const dx = c[2 * b] - c[2 * a],
           dz = c[2 * b + 1] - c[2 * a + 1],
-          L = Math.hypot(dx, dz) || 1;
+          L = hyp(dx, dz) || 1;
         return [-dz / L, dx / L];
       };
       const n1 = v > 0 ? nrm(v - 1, v) : null,
@@ -419,7 +419,7 @@ function buildWalls() {
       }
       let mx = n1[0] + n2[0],
         mz = n1[1] + n2[1];
-      const ml = Math.hypot(mx, mz);
+      const ml = hyp(mx, mz);
       if (ml < 0.2) {
         off.push([(n1[0] * T) / 2, (n1[1] * T) / 2]);
         continue;
@@ -436,7 +436,7 @@ function buildWalls() {
       ]) {
         const dx = c[2 * e] - c[2 * f],
           dz = c[2 * e + 1] - c[2 * f + 1],
-          L = Math.hypot(dx, dz) || 1;
+          L = hyp(dx, dz) || 1;
         c[2 * e] += ((dx / L) * T) / 2;
         c[2 * e + 1] += ((dz / L) * T) / 2;
       }
@@ -445,7 +445,7 @@ function buildWalls() {
         az = c[i + 1],
         bx = c[i + 2],
         bz = c[i + 3],
-        L = Math.hypot(bx - ax, bz - az);
+        L = hyp(bx - ax, bz - az);
       if (L < 0.05) continue;
       const oa = off[i / 2],
         ob = off[i / 2 + 1],
@@ -550,7 +550,7 @@ function buildWallsPart3(list) {
         bz = r[k + 1],
         ex = r[k + 2],
         ez = r[k + 3];
-      const L = Math.hypot(ex - ax, ez - az) || 1;
+      const L = hyp(ex - ax, ez - az) || 1;
       if (Math.abs((bx - ax) * (ez - az) - (bz - az) * (ex - ax)) / L > 0.12) o.push(bx, bz);
     }
     o.push(r[r.length - 2], r[r.length - 1]);
@@ -570,7 +570,7 @@ function buildWallsPart3(list) {
         az = c0[i + 1],
         bx = c0[i + 2],
         bz = c0[i + 3],
-        L = Math.hypot(bx - ax, bz - az),
+        L = hyp(bx - ax, bz - az),
         n = Math.max(1, Math.ceil(L / 0.4));
       for (let t = i ? 1 : 0; t <= n; t++) {
         const x = ax + ((bx - ax) * t) / n,

@@ -20,7 +20,17 @@ const ENG_PROFILES = {
   suv: { cyl: 4, idle: 780, red: 4600, gears: [4.2, 2.5, 1.6, 1.2, 1.0, 0.8], fin: 3.7, wheel: 0.36, kind: 'diesel', turbo: 0.8, bright: 0.6 },
   van: { cyl: 4, idle: 760, red: 4300, gears: [4.3, 2.5, 1.6, 1.15, 0.92, 0.75], fin: 3.9, wheel: 0.34, kind: 'diesel', turbo: 0.7, bright: 0.55 },
   sport: { cyl: 8, idle: 950, red: 7800, gears: [3.2, 2.2, 1.6, 1.25, 1.0, 0.82, 0.68], fin: 3.4, wheel: 0.34, kind: 'v8', turbo: 0, bright: 0.9 },
-  truck: { cyl: 6, idle: 600, red: 2600, gears: [5.0, 3.4, 2.4, 1.75, 1.3, 1.0, 0.82, 0.7], fin: 4.6, wheel: 0.5, kind: 'bigdiesel', turbo: 1, bright: 0.4 },
+  truck: {
+    cyl: 6,
+    idle: 600,
+    red: 2600,
+    gears: [5.0, 3.4, 2.4, 1.75, 1.3, 1.0, 0.82, 0.7],
+    fin: 4.6,
+    wheel: 0.5,
+    kind: 'bigdiesel',
+    turbo: 1,
+    bright: 0.4
+  },
   moto: { cyl: 2, idle: 1200, red: 10500, gears: [2.8, 2.0, 1.6, 1.35, 1.18, 1.05], fin: 3.0, wheel: 0.31, kind: 'moto', turbo: 0, bright: 1.2 },
   ev: { cyl: 0, idle: 0, red: 16000, gears: [9.0], fin: 1, wheel: 0.34, kind: 'ev', turbo: 0, bright: 0.5 }
 };
@@ -31,7 +41,18 @@ ENG_PROFILES.bus = ENG_PROFILES.truck;
 // of gears, picked from its id (always the same for a model) among what its kind has: small cars 5 or 6, saloons and SUVs
 // 6 (some 7), vans 5 or 6, sports cars 6 or 7, lorries and buses 8, motorbikes 6; the ratios spread from the kind's first
 // to its last gear, evenly (geometric)
-const ENG_GEARS = { compact: [5, 5, 6], sedan: [6, 6, 7], taxi: [5, 6], police: [6], suv: [6, 6, 7], van: [5, 6], sport: [6, 7, 7], truck: [8], bus: [6, 8], moto: [6] };
+const ENG_GEARS = {
+  compact: [5, 5, 6],
+  sedan: [6, 6, 7],
+  taxi: [5, 6],
+  police: [6],
+  suv: [6, 6, 7],
+  van: [5, 6],
+  sport: [6, 7, 7],
+  truck: [8],
+  bus: [6, 8],
+  moto: [6]
+};
 const _engByModel = new Map();
 function engProfileOf(car) {
   const m = car.model || {},
@@ -243,7 +264,8 @@ const ENGINE = (() => {
     N.pg.gain.setTargetAtTime(S.popT > 0 && Math.random() < 0.35 ? 0.5 * S.popT : 0, t, 0.01);
     // overall level: louder under load; big engines louder; a shift dips it
     // (×0.825: Jonay, «que no sea muy exagerado, que deje oír bien la música» → 0.75; luego «sube un 10 %»)
-    const lvl = 0.825 * (k === 'bigdiesel' ? 0.075 : k === 'v8' ? 0.07 : k === 'moto' ? 0.065 : 0.055) * (0.55 + 0.45 * L) * (S.shiftT > 0.12 ? 0.75 : 1);
+    const lvl =
+      0.825 * (k === 'bigdiesel' ? 0.075 : k === 'v8' ? 0.07 : k === 'moto' ? 0.065 : 0.055) * (0.55 + 0.45 * L) * (S.shiftT > 0.12 ? 0.75 : 1);
     N.out.gain.setTargetAtTime(lvl, t, 0.06);
   }
   return {
@@ -318,17 +340,18 @@ const NEAR_ENGINES = (() => {
     L.length = 0;
     for (const c of CARS) {
       if (c === me || c.dead || c.health <= 0) continue;
-      const d = Math.hypot(c.x - lx, c.z - lz);
+      const d = hyp(c.x - lx, c.z - lz);
       if (d < MAXD) L.push([d, c]);
     }
     L.sort((a, b) => a[0] - b[0]);
     const want = L.slice(0, NV).map((e) => e[1]);
     // keep a voice on its car while it stays among the nearest
     for (const v of V) if (v.car && !want.includes(v.car)) v.car = null;
-    for (const c of want) if (!V.some((v) => v.car === c)) {
-      const free = V.find((v) => !v.car);
-      if (free) free.car = c;
-    }
+    for (const c of want)
+      if (!V.some((v) => v.car === c)) {
+        const free = V.find((v) => !v.car);
+        if (free) free.car = c;
+      }
     // the listener's right, for the panning
     camera.getWorldDirection(_dir);
     const rx = -_dir.z,
@@ -343,8 +366,8 @@ const NEAR_ENGINES = (() => {
       const P = c.engP,
         dx = c.x - lx,
         dz = c.z - lz,
-        d = Math.max(1, Math.hypot(dx, dz)),
-        sp = Math.hypot(c.vx || 0, c.vz || 0);
+        d = Math.max(1, hyp(dx, dz)),
+        sp = hyp(c.vx || 0, c.vz || 0);
       // Doppler: the part of the car's speed towards the listener
       const toward = -((c.vx || 0) * dx + (c.vz || 0) * dz) / d;
       const dop = clamp(C / (C - toward), 0.8, 1.25);

@@ -347,7 +347,7 @@ function buildTrafficSignsPart3(inc, nearRB, imp, out, onBigger, place, paint) {
       const s = E.len - back;
       if (rb) {
         const far = dir > 0 ? [E.pts[0], E.pts[1]] : [E.pts[E.pts.length - 2], E.pts[E.pts.length - 1]];
-        if (Math.hypot(far[0] - rb[0], far[1] - rb[1]) < rb[2] + 3) continue; // ring itself
+        if (hyp(far[0] - rb[0], far[1] - rb[1]) < rb[2] + 3) continue; // ring itself
         if (place('ceda', E, dir, s)) place('rotonda', E, dir, s - 5);
         {
           const H = laneHalf(E, dir); // v1.3.5: between the parking bands
@@ -415,7 +415,7 @@ function buildTrafficSignsPart1() {
     }
   });
   const RB = DATA.RB || [];
-  const nearRB = (x, z) => RB.find((r) => Math.hypot(x - r[0], z - r[1]) < r[2] + 4);
+  const nearRB = (x, z) => RB.find((r) => hyp(x - r[0], z - r[1]) < r[2] + 4);
   const out = { x: 0, z: 0, dx: 0, dz: 0 };
   const onBigger = (x, z, imp0) => {
     const rn = ROADSEG.nearest(x, z, (r) => r[0] <= 12 && !(r[3] & 4) && imp(RTN[r[0]]) > imp0);

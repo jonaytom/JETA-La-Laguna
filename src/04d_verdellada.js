@@ -9,7 +9,7 @@
 // (01_core.js calls in here before 04_world.js has defined polyLen)
 function verdLen(c) {
   let L = 0;
-  for (let i = 2; i < c.length; i += 2) L += Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
+  for (let i = 2; i < c.length; i += 2) L += hyp(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
   return L;
 }
 // the box of the zone: x0, x1, z0, z1 (X, Y of the game); a function, not a const (01_core.js runs before this file)
@@ -97,7 +97,7 @@ function verdelladaCut() {
       az = c[i + 1],
       bx = c[i + 2],
       bz = c[i + 3],
-      sl = Math.hypot(bx - ax, bz - az);
+      sl = hyp(bx - ax, bz - az);
     DATA.R.forEach((r, rj) => {
       if (s0 >= 0 || !(r[3] & 2) || r[0] > 12) return;
       const d = r[4];

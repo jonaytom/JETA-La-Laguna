@@ -59,13 +59,13 @@ const AMBIENCE = (() => {
   function spatial(x, z, ref = 30) {
     const cx = camera.position.x,
       cz = camera.position.z;
-    const d = Math.hypot(x - cx, z - cz);
+    const d = hyp(x - cx, z - cz);
     _v.set(x - cx, 0, z - cz).normalize();
     const right = new THREE.Vector3();
     camera.getWorldDirection(right);
     const rx = -right.z,
       rz = right.x;
-    const rl = Math.hypot(rx, rz) || 1;
+    const rl = hyp(rx, rz) || 1;
     const pan = clamp((_v.x * rx + _v.z * rz) / rl, -1, 1) * 0.85;
     return { d, pan, gain: 1 / (1 + (d / ref) ** 2) };
   }
@@ -266,7 +266,7 @@ const AMBIENCE = (() => {
         let tr = null;
         for (let k = 0; k < 12; k++) {
           const c = TREES[(Math.random() * TREES.length) | 0];
-          if (c && Math.hypot(c[0] - PLAYER.x, c[1] - PLAYER.z) < 45) {
+          if (c && hyp(c[0] - PLAYER.x, c[1] - PLAYER.z) < 45) {
             tr = c;
             break;
           }
@@ -278,7 +278,7 @@ const AMBIENCE = (() => {
       const near = [];
       for (const c of CARS) {
         if (c === PLAYER.car || c.health <= 0) continue;
-        const d = Math.hypot(c.x - camera.position.x, c.z - camera.position.z);
+        const d = hyp(c.x - camera.position.x, c.z - camera.position.z);
         if (d < 70) near.push([d, c]);
       }
       near.sort((a, b) => a[0] - b[0]);
@@ -308,9 +308,9 @@ const AMBIENCE = (() => {
         let best = null,
           bn = 1;
         for (const p of PEDS) {
-          if (p.down > 0 || Math.hypot(p.x - PLAYER.x, p.z - PLAYER.z) > 22) continue;
+          if (p.down > 0 || hyp(p.x - PLAYER.x, p.z - PLAYER.z) > 22) continue;
           let n = 1;
-          for (const q of PEDS) if (q !== p && Math.hypot(q.x - p.x, q.z - p.z) < 3.5) n++;
+          for (const q of PEDS) if (q !== p && hyp(q.x - p.x, q.z - p.z) < 3.5) n++;
           if (n > bn) {
             bn = n;
             best = p;

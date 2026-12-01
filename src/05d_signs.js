@@ -58,13 +58,13 @@ function buildSigns() {
         z2 = COL.segs[o + 3];
       const dx = x2 - x1,
         dz = z2 - z1,
-        L = Math.hypot(dx, dz);
+        L = hyp(dx, dz);
       if (L < 2.4) continue;
       let t = ((sh.x - x1) * dx + (sh.z - z1) * dz) / (L * L);
       t = clamp(t, 0, 1);
       const px = x1 + dx * t,
         pz = z1 + dz * t;
-      const d = Math.hypot(sh.x - px, sh.z - pz);
+      const d = hyp(sh.x - px, sh.z - pz);
       if (d >= bd) continue;
       const nx = dz / L,
         nz = -dx / L;
@@ -82,11 +82,11 @@ function buildSigns() {
       const t = clamp(best.t, half, 1 - half);
       let px = best.x1 + best.dx * t,
         pz = best.z1 + best.dz * t;
-      if (SIGN.placed.some((p) => Math.hypot(p[0] - px, p[1] - pz) < w * 0.9)) {
+      if (SIGN.placed.some((p) => hyp(p[0] - px, p[1] - pz) < w * 0.9)) {
         const t2 = clamp(t + (w + 0.4) / best.L, half, 1 - half);
         px = best.x1 + best.dx * t2;
         pz = best.z1 + best.dz * t2;
-        if (SIGN.placed.some((p) => Math.hypot(p[0] - px, p[1] - pz) < w * 0.8)) continue;
+        if (SIGN.placed.some((p) => hyp(p[0] - px, p[1] - pz) < w * 0.8)) continue;
       }
       P = [px + best.nx * 0.14, pz + best.nz * 0.14];
       N = [best.nx, best.nz];

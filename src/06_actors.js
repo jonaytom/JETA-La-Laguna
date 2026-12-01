@@ -535,7 +535,7 @@ function makeCarMeshPart1(T, type, paint, body) {
   const pil = (i) => {
     const a = roofPts[i],
       b = roofPts[i === 0 ? 1 : 2];
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const len = hyp(b[0] - a[0], b[1] - a[1]);
     const m = new THREE.Mesh(new THREE.BoxGeometry(T.W * 0.855, 0.08, len), paint);
     m.position.set(0, (a[1] + b[1]) / 2, (a[0] + b[0]) / 2);
     m.rotation.x = -Math.atan2(b[1] - a[1], b[0] - a[0]);

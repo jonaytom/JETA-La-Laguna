@@ -194,7 +194,7 @@ function pitchRects() {
     const h = Math.abs(Math.sin(cx * 12.9898 + cz * 78.233) * 43758.5453) % 1; // stable «random» per court
     const kind = area > 4800 ? 'f11' : area > 1600 ? 'f7' : area > 560 ? (h < 0.55 ? 'multi' : 'fs') : 'bb';
     let r = 0;
-    for (const p of pts) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz));
+    for (const p of pts) r = Math.max(r, hyp(p[0] - cx, p[1] - cz));
     PITCH_RECTS.push({ cx, cz, F, kind, len, wid, r, pts, area });
   }
   // v0.66: two courts drawn on top of each other (OSM maps the court and the multi-sport area too, e.g. Colegio Máyex):
@@ -343,7 +343,7 @@ function pitchTerrace(P) {
       for (let a = amid; (a - (s0 + dir * Math.min(room, L + 0.5))) * dir < 0 && !blocked; a += dir * 0.5) {
         const [x, z] = LW(a, cm),
           q = COL.resolve(x, z, 0.35);
-        if (Math.hypot(q.x - x, q.z - z) > 0.05 || (typeof inAnyBuilding === 'function' && inAnyBuilding(x, z))) blocked = true;
+        if (hyp(q.x - x, q.z - z) > 0.05 || (typeof inAnyBuilding === 'function' && inAnyBuilding(x, z))) blocked = true;
       }
       if (blocked) continue;
       const rise = Math.max(0.2, outside(s0 + dir * L), outside(s0 + dir * Math.min(room, L + 1)), outside(s0 + dir * Math.min(room, L + 2)));
@@ -412,7 +412,7 @@ function pitchTerrace(P) {
     v0,
     v1,
     y: h,
-    r: Math.hypot(u1 - u0, v1 - v0) / 2,
+    r: hyp(u1 - u0, v1 - v0) / 2,
     level,
     noRoom,
     ramps: ramps.length ? ramps.map(({ au, g, out, c0, c1, s0, dir, L, y1 }) => ({ au, g, out, c0, c1, s0, dir, L, y1 })) : null
@@ -428,7 +428,7 @@ function pitchTerrace(P) {
       [u0, v1, u0, v0, -1, 0]
     ];
   for (const [ua, va, ub, vb, nu, nv] of sides) {
-    const L = Math.hypot(ub - ua, vb - va),
+    const L = hyp(ub - ua, vb - va),
       n = Math.max(1, Math.ceil(L / 2));
     for (let i = 0; i < n; i++) {
       const [ax, az] = W(ua + ((ub - ua) * i) / n, va + ((vb - va) * i) / n),
@@ -723,7 +723,7 @@ function buildSportsEachPart3(area, F, fenceMat, cx, cz, sportsAreas, gatesIn) {
   for (let i = 0; i < 4; i++) {
     const [ua, va] = cor[i],
       [ub, vb] = cor[(i + 1) % 4];
-    const Ls = Math.hypot(ub - ua, vb - va) || 1;
+    const Ls = hyp(ub - ua, vb - va) || 1;
     const g = Math.min(0.4, gateW / 2 / Ls);
     const segs0 = gates.includes(i)
       ? [
@@ -753,7 +753,7 @@ function buildSportsEachPart3(area, F, fenceMat, cx, cz, sportsAreas, gatesIn) {
     for (const [t0, t1] of segs) {
       const pa = F.W(ua + (ub - ua) * t0, va + (vb - va) * t0),
         pb = F.W(ua + (ub - ua) * t1, va + (vb - va) * t1);
-      const L = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]);
+      const L = hyp(pb[0] - pa[0], pb[1] - pa[1]);
       if (L < 0.5) continue;
       const mx = (pa[0] + pb[0]) / 2,
         mz = (pa[1] + pb[1]) / 2,
@@ -922,7 +922,7 @@ function buildSportsHalls() {
   const seen = [];
   let n = 0;
   for (const b of cands) {
-    if (n >= 5 || seen.some((s) => Math.hypot(s[0] - b.cx, s[1] - b.cz) < 60)) continue;
+    if (n >= 5 || seen.some((s) => hyp(s[0] - b.cx, s[1] - b.cz) < 60)) continue;
     seen.push([b.cx, b.cz]);
     const nm =
       b.name ||
@@ -936,7 +936,7 @@ function buildSportsHalls() {
     for (let i = 0; i < m; i++) {
       const p = ptsB[i],
         q = ptsB[(i + 1) % m];
-      const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const L = hyp(q[0] - p[0], q[1] - p[1]);
       if (L < 6) continue;
       const nx = (q[1] - p[1]) / L,
         nz = -(q[0] - p[0]) / L;
@@ -950,7 +950,7 @@ function buildSportsHalls() {
     const doors = [];
     for (const c of cs) {
       if (doors.length >= 2) break;
-      if (doors.some((d) => Math.hypot(d.x - c.x, d.z - c.z) < 12)) continue;
+      if (doors.some((d) => hyp(d.x - c.x, d.z - c.z) < 12)) continue;
       doors.push(c);
     }
     if (!doors.length) continue;

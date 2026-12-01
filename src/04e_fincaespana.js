@@ -76,18 +76,18 @@ function fincaEspana() {
   if (fe.length === 2) ax.push((fe[0][0] + fe[1][0]) / 2, (fe[0][1] + fe[1][1]) / 2);
   // arc length along the axis and projection of a point onto it: [s, signed distance]
   const cum = [0];
-  for (let i = 2; i < ax.length; i += 2) cum.push(cum[cum.length - 1] + Math.hypot(ax[i] - ax[i - 2], ax[i + 1] - ax[i - 1]));
+  for (let i = 2; i < ax.length; i += 2) cum.push(cum[cum.length - 1] + hyp(ax[i] - ax[i - 2], ax[i + 1] - ax[i - 1]));
   const L = cum[cum.length - 1];
   const proj = (x, z) => {
     let best = null;
     for (let i = 0; i + 3 < ax.length; i += 2) {
       const ex = ax[i + 2] - ax[i],
         ez = ax[i + 3] - ax[i + 1],
-        l = Math.hypot(ex, ez) || 1,
+        l = hyp(ex, ez) || 1,
         t = Math.max(0, Math.min(1, ((x - ax[i]) * ex + (z - ax[i + 1]) * ez) / (l * l))),
         px = ax[i] + ex * t,
         pz = ax[i + 1] + ez * t,
-        d = Math.hypot(x - px, z - pz);
+        d = hyp(x - px, z - pz);
       if (!best || d < best.d) best = { d, s: cum[i / 2] + t * l, px, pz, nx: -ez / l, nz: ex / l, sd: (x - px) * (-ez / l) + (z - pz) * (ex / l) };
     }
     return best;
@@ -104,7 +104,7 @@ function fincaEspana() {
     if (tun !== undefined) {
       const c = R[tun][4],
         m = [(c[0] + c[c.length - 2]) / 2, (c[1] + c[c.length - 1]) / 2];
-      const near = P.filter((p) => Math.hypot(p[0] - m[0], p[1] - m[1]) < 40);
+      const near = P.filter((p) => hyp(p[0] - m[0], p[1] - m[1]) < 40);
       if (near.length) rc = [near.reduce((a, p) => a + p[0], 0) / near.length, near.reduce((a, p) => a + p[1], 0) / near.length];
     }
   }
@@ -121,7 +121,7 @@ function fincaEspana() {
     const c = R[ri][4],
       o = [];
     for (let i = 0; i + 3 < c.length; i += 2) {
-      const n = Math.floor(Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]) / 8);
+      const n = Math.floor(hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]) / 8);
       o.push(c[i], c[i + 1]);
       if (n < 2) continue;
       const mid = [];
@@ -169,7 +169,7 @@ function fincaEspana() {
         nd = p.sd + (sg * OFF - p.sd) * w;
       const nx = p.px + p.nx * nd,
         nz = p.pz + p.nz * nd;
-      if (Math.hypot(nx - c[i], nz - c[i + 1]) < 0.05) continue;
+      if (hyp(nx - c[i], nz - c[i + 1]) < 0.05) continue;
       shift.set(key(c[i], c[i + 1]), [Math.round(nx * 100) / 100, Math.round(nz * 100) / 100]);
     }
   }

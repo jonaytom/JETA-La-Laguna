@@ -61,7 +61,7 @@ function achSetMode(m) {
     ACH.orbit = {
       cx,
       cz,
-      r: Math.max(40, Math.hypot(ACH.x - cx, ACH.z - cz)),
+      r: Math.max(40, hyp(ACH.x - cx, ACH.z - cz)),
       a: Math.atan2(ACH.x - cx, ACH.z - cz),
       h: Math.max(25, ACH.y - heightAt(cx, cz))
     };

@@ -57,7 +57,7 @@ function wetChasePed(p, dt) {
   p.wetChase -= dt;
   const dx = PLAYER.x - p.x,
     dz = PLAYER.z - p.z,
-    d = Math.hypot(dx, dz);
+    d = hyp(dx, dz);
   if (PLAYER.car || PLAYER.dead || PLAYER.interior || d > 40 || p.down > 0 || p.wetChase <= 0) {
     p.wetChase = 0;
     if (d > 3) SUB.show('<b>Peatón:</b> ¡Ya te pillaré, chorizo!', 1.8);
@@ -80,7 +80,7 @@ function wetChasePed(p, dt) {
   p.H.root.position.set(p.x, heightAt(p.x, p.z) + 0.17, p.z);
   p.H.root.rotation.y = p.h;
   if (
-    Math.hypot(PLAYER.x - p.x, PLAYER.z - p.z) < 1.25 &&
+    hyp(PLAYER.x - p.x, PLAYER.z - p.z) < 1.25 &&
     GAME.state === 'play' &&
     PLAYER.down <= 0 &&
     sameLevel(PLAYER.y, heightAt(p.x, p.z)) &&
@@ -307,7 +307,7 @@ const AGUA = (() => {
   }
   function puddle(x, z) {
     // a new puddle, or the one already there grows
-    let p = PUD.find((q) => q.t > 0 && Math.hypot(q.x - x, q.z - z) < q.r + 0.25);
+    let p = PUD.find((q) => q.t > 0 && hyp(q.x - x, q.z - z) < q.r + 0.25);
     if (!p) {
       p = PUD.reduce((a, b) => (a.t < b.t ? a : b));
       p.x = x;
@@ -322,7 +322,7 @@ const AGUA = (() => {
     p.m.position.set(p.x, y, p.z);
     p.m.scale.setScalar(p.r);
     p.m.visible = true;
-    for (const f of FIRES) if (!f.out && Math.hypot(f.x - p.x, f.z - p.z) < f.r + p.r * 0.6) douseFire(f, 0.03);
+    for (const f of FIRES) if (!f.out && hyp(f.x - p.x, f.z - p.z) < f.r + p.r * 0.6) douseFire(f, 0.03);
   }
   function douseFire(f, k) {
     f.hp -= k;
@@ -380,11 +380,7 @@ const AGUA = (() => {
         y = o.y + camD.y * t,
         z = o.z + camD.z * t;
       const hitT = RIFLE.targets.some(
-        (q) =>
-          !q.done &&
-          Math.hypot(q.x - x, q.z - z) < (q.r || 0.45) &&
-          y > (q.y0 ?? heightAt(q.x, q.z)) &&
-          y < (q.y0 ?? heightAt(q.x, q.z)) + (q.h || 1.8)
+        (q) => !q.done && hyp(q.x - x, q.z - z) < (q.r || 0.45) && y > (q.y0 ?? heightAt(q.x, q.z)) && y < (q.y0 ?? heightAt(q.x, q.z)) + (q.h || 1.8)
       );
       if (hitT || y <= heightAt(x, z) + 0.05 || (t > 2 && COL.raycast(lx, lz, x, z) < 1)) return aimT.set(x, y, z);
       lx = x;
@@ -406,7 +402,7 @@ const AGUA = (() => {
       const T = aimPoint(),
         hx = T.x - tmpV.x,
         hz = T.z - tmpV.z,
-        dx = Math.hypot(hx, hz),
+        dx = hyp(hx, hz),
         dy = T.y - tmpV.y,
         g = 9.8,
         v2 = sp * sp,
@@ -437,18 +433,18 @@ const AGUA = (() => {
     for (const t of RIFLE.targets) {
       if (t.done) continue;
       const g = t.y0 !== undefined ? t.y0 : heightAt(t.x, t.z);
-      const dh = Math.hypot(d[0] - t.x, d[2] - t.z);
+      const dh = hyp(d[0] - t.x, d[2] - t.z);
       if (dh > (t.r || 0.45) || d[1] < g - 0.1 || d[1] > g + (t.h || 1.8)) continue;
       const head = t.head !== undefined && Math.abs(d[1] - (g + t.head)) < 0.32 && dh < 0.32;
       RIFLE.lastHit = t;
-      if (t.onHit) t.onHit(t, head, Math.hypot(PLAYER.x - t.x, PLAYER.z - t.z));
+      if (t.onHit) t.onHit(t, head, hyp(PLAYER.x - t.x, PLAYER.z - t.z));
       if (RIFLE.onDouse) RIFLE.onDouse(t, head);
       return true;
     }
     for (const p of PEDS) {
       if (Math.abs(p.x - d[0]) > 0.6 || Math.abs(p.z - d[2]) > 0.6) continue;
       const g = heightAt(p.x, p.z);
-      if (d[1] < g || d[1] > g + 1.8 || Math.hypot(p.x - d[0], p.z - d[2]) > 0.45) continue;
+      if (d[1] < g || d[1] > g + 1.8 || hyp(p.x - d[0], p.z - d[2]) > 0.45) continue;
       wetPed(p);
       return true;
     }
@@ -467,7 +463,7 @@ const AGUA = (() => {
           const s = f.size * (k === 1 ? 1.15 : 0.8) * Math.max(0.25, f.hp);
           m.scale.set(s * (1 + 0.12 * Math.sin(f.t * 13 + k * 2)), s * (1 + 0.25 * Math.sin(f.t * 9 + k)), s);
         });
-        if (!PLAYER.car && Math.hypot(PLAYER.x - f.x, PLAYER.z - f.z) < f.r * 0.8 && PLAYER.y < f.y + 1) {
+        if (!PLAYER.car && hyp(PLAYER.x - f.x, PLAYER.z - f.z) < f.r * 0.8 && PLAYER.y < f.y + 1) {
           PLAYER.health -= dt * 12;
           if (Math.random() < dt * 2) HUD.toast('¡Quema!', '#ff6a00', 0.8);
         }
@@ -500,7 +496,7 @@ const AGUA = (() => {
       if (!end && wet)
         for (const f of FIRES) {
           if (f.out || Math.abs(f.x - d[0]) > f.r || Math.abs(f.z - d[2]) > f.r) continue;
-          if (Math.hypot(f.x - d[0], f.z - d[2]) < f.r && d[1] < f.y + f.h + 0.6) {
+          if (hyp(f.x - d[0], f.z - d[2]) < f.r && d[1] < f.y + f.h + 0.6) {
             douseFire(f, 0.045);
             puddle(d[0], d[2]);
             end = true;
@@ -703,12 +699,12 @@ const AGUA = (() => {
   const open_ = () => !!(MISSIONS.gang && MISSIONS.gang.jugueterias);
   function nearShop() {
     if (PLAYER.car || PLAYER.interior || !open_()) return null;
-    for (const s of shops) if (Math.hypot(PLAYER.x - s.x, PLAYER.z - s.z) < 3.2) return s;
+    for (const s of shops) if (hyp(PLAYER.x - s.x, PLAYER.z - s.z) < 3.2) return s;
     return null;
   }
   function nearFountain() {
     if (PLAYER.car || PLAYER.interior || !RIFLE.has) return null;
-    for (const f of PK2.fountains) if (Math.hypot(PLAYER.x - f[0], PLAYER.z - f[1]) < (f[2] || 4.6)) return f;
+    for (const f of PK2.fountains) if (hyp(PLAYER.x - f[0], PLAYER.z - f[1]) < (f[2] || 4.6)) return f;
     return null;
   }
   // v1.4.22 (Jonay, 12-oct: «bolitas baratas; la escopeta de agua cara: hacen falta varias misiones para poder
@@ -853,7 +849,7 @@ const AGUA = (() => {
     let b = null,
       bd = 1e9;
     for (const s of shops) {
-      const d = Math.hypot(s.x - PLAYER.x, s.z - PLAYER.z);
+      const d = hyp(s.x - PLAYER.x, s.z - PLAYER.z);
       if (d < bd) {
         bd = d;
         b = s;

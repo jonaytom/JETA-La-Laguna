@@ -28,7 +28,7 @@ function buildAirport() {
     // centre line dashes (30 m every 50 m), side stripes, threshold piano keys and runway numbers
     let acc = 0;
     const L = [];
-    for (let i = 0; i + 3 < c.length; i += 2) L.push(Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]));
+    for (let i = 0; i + 3 < c.length; i += 2) L.push(hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]));
     const tot = L.reduce((s, v) => s + v, 0);
     const at = (s) => {
       let i = 0;
@@ -107,7 +107,7 @@ function buildAirport() {
       let bd2 = 1e9;
       for (let s2 = 0; s2 < AIRPORT.runway.tot; s2 += 20) {
         const q2 = AIRPORT.runway.at(s2);
-        const dd = Math.hypot(q2[0] - cx, q2[1] - cz);
+        const dd = hyp(q2[0] - cx, q2[1] - cz);
         if (dd < bd2) {
           bd2 = dd;
           rp = [q2[0], q2[1]];
@@ -119,13 +119,13 @@ function buildAirport() {
     for (let i = 0; i < P.length; i++) {
       const p = P[i],
         q = P[(i + 1) % P.length];
-      const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const L = hyp(q[0] - p[0], q[1] - p[1]);
       if (L < 20) continue;
       const ox = (q[1] - p[1]) / L,
         oz = -(q[0] - p[0]) / L;
       const mx = (p[0] + q[0]) / 2,
         mz = (p[1] + q[1]) / 2;
-      const dr = Math.hypot(mx + ox * 30 - rp[0], mz + oz * 30 - rp[1]) - Math.hypot(mx - rp[0], mz - rp[1]);
+      const dr = hyp(mx + ox * 30 - rp[0], mz + oz * 30 - rp[1]) - hyp(mx - rp[0], mz - rp[1]);
       const sc = dr * 2 + L * 0.2;
       if (sc > bd) {
         bd = sc;
@@ -135,7 +135,7 @@ function buildAirport() {
     for (let i = 0; i < P.length; i++) {
       const p = P[i],
         q = P[(i + 1) % P.length];
-      const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const L = hyp(q[0] - p[0], q[1] - p[1]);
       if (L < 0.3) continue;
       const ox = (q[1] - p[1]) / L,
         oz = -(q[0] - p[0]) / L;
@@ -274,7 +274,7 @@ function buildAirportPart3(AW, B, root, toPts, stoneL, white, glass, steel) {
       }
       cx /= P.length;
       cz /= P.length;
-      if (BUILD.some((b) => Math.hypot(b.cx - cx, b.cz - cz) < 12)) continue;
+      if (BUILD.some((b) => hyp(b.cx - cx, b.cz - cz) < 12)) continue;
       let g0 = 1e9;
       for (const p of P) g0 = Math.min(g0, heightAt(p[0], p[1]));
       for (let i = 0; i < P.length; i++) {
@@ -306,7 +306,7 @@ function buildAirportPart2(AW, B, runwayM, yellow) {
         z1 = c[i + 1],
         x2 = c[i + 2],
         z2 = c[i + 3];
-      const L = Math.hypot(x2 - x1, z2 - z1);
+      const L = hyp(x2 - x1, z2 - z1);
       if (L < 0.5) continue;
       const n = Math.max(1, Math.ceil(L / every));
       const nx = ((-(z2 - z1) / L) * w) / 2,
@@ -425,7 +425,7 @@ function airportExtras() {
           az = c[i + 1],
           bx = c[i + 2],
           bz = c[i + 3],
-          L = Math.hypot(bx - ax, bz - az);
+          L = hyp(bx - ax, bz - az);
         if (L < 0.5) continue;
         const k = Math.max(1, Math.ceil(L / 6));
         for (let j = 0; j < k; j++) {
@@ -489,10 +489,10 @@ function airportExtrasPart4(T, root, B, steel) {
       for (let i = 0; i + 3 < c.length && P.length < 3; i += 2) {
         const x = c[i],
           z = c[i + 1],
-          d = Math.hypot(x - T.cx, z - T.cz);
+          d = hyp(x - T.cx, z - T.cz);
         if (d < 90 || d > 280 || z > T.cz + 40) continue;
-        if (P.some((p) => Math.hypot(p[0] - x, p[1] - z) < 70)) continue;
-        const L = Math.hypot(c[i + 2] - x, c[i + 3] - z) || 1;
+        if (P.some((p) => hyp(p[0] - x, p[1] - z) < 70)) continue;
+        const L = hyp(c[i + 2] - x, c[i + 3] - z) || 1;
         P.push([x + ((c[i + 3] - z) / L) * (rd[2] / 2 + 1.2), z - ((c[i + 2] - x) / L) * (rd[2] / 2 + 1.2), Math.atan2(c[i + 2] - x, c[i + 3] - z)]);
       }
     });
@@ -560,7 +560,7 @@ function airportExtrasPart2(T, B, glass, white) {
       bd = 1e9;
     for (let s = 0; s < AIRPORT.runway.tot; s += 20) {
       const q = AIRPORT.runway.at(s);
-      const d = Math.hypot(q[0] - T.cx, q[1] - T.cz);
+      const d = hyp(q[0] - T.cx, q[1] - T.cz);
       if (d < bd) {
         bd = d;
         rp = q;
@@ -638,7 +638,7 @@ function updateAirport(dt) {
   const R = AIRPORT.runway;
   if (!R) return;
   const mid = R.at(R.tot / 2);
-  if (Math.hypot(PLAYER.x - mid[0], PLAYER.z - mid[1]) > 2600) {
+  if (hyp(PLAYER.x - mid[0], PLAYER.z - mid[1]) > 2600) {
     if (FLIGHT.p) {
       FLIGHT.p.visible = false;
     }

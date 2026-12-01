@@ -105,7 +105,7 @@ function roadNear(x, z) {
       const a = (k / 8) * Math.PI * 2,
         q = ROADSEG.nearest(x + Math.cos(a) * R, z + Math.sin(a) * R, (r) => r[0] <= 14);
       if (q) {
-        const d = Math.hypot(q.x - x, q.z - z);
+        const d = hyp(q.x - x, q.z - z);
         if (!best || d < best.d) best = { ...q, d };
       }
     }
@@ -119,7 +119,7 @@ function streetDoor(x, z) {
   const w = DATA.R[rd.ri][2] || 6;
   const dx = x - rd.x,
     dz = z - rd.z,
-    L = Math.hypot(dx, dz) || 1;
+    L = hyp(dx, dz) || 1;
   let p = [rd.x + (dx / L) * (w / 2 + 1.3), rd.z + (dz / L) * (w / 2 + 1.3)];
   if (inAnyBuilding(p[0], p[1]) || COL.nearSeg(p[0], p[1], 0.5)) p = safeSpot(p[0], p[1], 0.6);
   return { x: p[0], z: p[1], street: roadName(rd), nx: -dx / L, nz: -dz / L };
@@ -160,7 +160,7 @@ function gateIcon(x, z, y = 3.2) {
 /** is a pitch shut in: a building between it and the nearest street (rd)? */
 function pitchShut(P, rd) {
   if (!rd) return true;
-  const L = Math.hypot(P.cx - rd.x, P.cz - rd.z);
+  const L = hyp(P.cx - rd.x, P.cz - rd.z);
   for (let t = 0.15; t < 0.85; t += 0.7 / Math.max(3, L)) if (inAnyBuilding(rd.x + (P.cx - rd.x) * t, rd.z + (P.cz - rd.z) * t)) return true;
   return false;
 }
@@ -179,8 +179,8 @@ function canchasInit() {
   if (mb) {
     const d = streetDoor(mb.cx, mb.cz);
     if (d) {
-      let c = COURTS.filter((q) => Math.hypot(q.cx - mb.cx, q.cz - mb.cz) < 80).sort(
-        (a, b) => Math.hypot(a.cx - mb.cx, a.cz - mb.cz) - Math.hypot(b.cx - mb.cx, b.cz - mb.cz)
+      let c = COURTS.filter((q) => hyp(q.cx - mb.cx, q.cz - mb.cz) < 80).sort(
+        (a, b) => hyp(a.cx - mb.cx, a.cz - mb.cz) - hyp(b.cx - mb.cx, b.cz - mb.cz)
       )[0];
       if (!c) {
         c = { id: 'c' + COURTS.length, cx: mb.cx, cz: mb.cz, level: 1, dist: 0 };
@@ -216,7 +216,7 @@ function canchasInitPart1() {
     // shut in? (a building between the court and the nearest street)
     const rd = roadNear(P.cx, P.cz);
     const shut = pitchShut(P, rd);
-    const school = BUILD.find((b) => b.name && SCHOOL_RE.test(b.name) && Math.hypot(b.cx - P.cx, b.cz - P.cz) < 70);
+    const school = BUILD.find((b) => b.name && SCHOOL_RE.test(b.name) && hyp(b.cx - P.cx, b.cz - P.cz) < 70);
     const level = pitchLevel(P, 7.1, 3.3);
     const c = {
       id: 'c' + COURTS.length,
@@ -228,10 +228,10 @@ function canchasInitPart1() {
       kind: P.kind,
       level,
       street: roadName(rd),
-      dist: Math.hypot(P.cx - o[0], P.cz - o[1])
+      dist: hyp(P.cx - o[0], P.cz - o[1])
     };
     if (shut || school) {
-      const base = school && Math.hypot(school.cx - P.cx, school.cz - P.cz) < 70 ? school : { cx: P.cx, cz: P.cz };
+      const base = school && hyp(school.cx - P.cx, school.cz - P.cz) < 70 ? school : { cx: P.cx, cz: P.cz };
       const d = streetDoor(base.cx, base.cz);
       if (!d) continue;
       Object.assign(c, {
@@ -326,7 +326,7 @@ function riosTejeraInitPart1() {
       }
       A = Math.abs(A) / 2;
       if (A < 1200 || A <= best) continue;
-      if (!pts.some((p) => Math.hypot(p[0] - q.cx, p[1] - q.cz) < 70)) continue;
+      if (!pts.some((p) => hyp(p[0] - q.cx, p[1] - q.cz) < 70)) continue;
       best = A;
       b = q;
     }
@@ -339,7 +339,7 @@ function courtGateNear() {
   if (PLAYER.car || PLAYER.interior) return null;
   for (const c of COURTS) {
     if (c.gate === 'door') {
-      if (Math.hypot(PLAYER.x - c.x, PLAYER.z - c.z) < 2.6) return c;
+      if (hyp(PLAYER.x - c.x, PLAYER.z - c.z) < 2.6) return c;
       continue;
     }
     const F = c.F;
@@ -535,8 +535,8 @@ function chainCourts(pub, spacings, n = 4, end = null) {
       let best = null,
         bd = 1e18;
       for (const c of pub) {
-        if (chosen.includes(c) || !chosen.every((q) => Math.hypot(q.cx - c.cx, q.cz - c.cz) >= sp)) continue;
-        const d = last ? Math.hypot(last.cx - c.cx, last.cz - c.cz) : c.dist;
+        if (chosen.includes(c) || !chosen.every((q) => hyp(q.cx - c.cx, q.cz - c.cz) >= sp)) continue;
+        const d = last ? hyp(last.cx - c.cx, last.cz - c.cz) : c.dist;
         if (d < bd) {
           bd = d;
           best = c;

@@ -9,7 +9,7 @@ function deckAt(x, z, py, roadOnly = false, slack = 0) {
     if (roadOnly && !d.road) continue;
     if (d.bb && (x < d.bb[0] || x > d.bb[1] || z < d.bb[2] || z > d.bb[3])) continue;
     if (d.type === 'ring') {
-      const r = Math.hypot(x - d.cx, z - d.cz);
+      const r = hyp(x - d.cx, z - d.cz);
       if (Math.abs(r - d.R) < d.w / 2 && py > d.y - 2.2) best = Math.max(best, d.y);
     } else if (d.type === 'path') {
       const p = d.pts;
@@ -27,10 +27,10 @@ function deckAt(x, z, py, roadOnly = false, slack = 0) {
         t = clamp(t, 0, 1);
         const px = a[0] + dx * t,
           pz = a[1] + dz * t;
-        if (Math.hypot(x - px, z - pz) > d.w / 2) continue;
+        if (hyp(x - px, z - pz) > d.w / 2) continue;
         const y = lerp(a[2], b[2], t);
         if (d.bridge) {
-          const dd = Math.hypot(x - px, z - pz);
+          const dd = hyp(x - px, z - pz);
           if (dd < nd - 0.01) {
             nd = dd;
             ny = y;
@@ -91,7 +91,7 @@ function deckSide(x, z, py) {
       const t = clamp(tr, 0, 1);
       const px = a[0] + dx * t,
         pz = a[1] + dz * t,
-        dd = Math.hypot(x - px, z - pz);
+        dd = hyp(x - px, z - pz);
       if (dd > d.w / 2 + 2.5) continue;
       const y = lerp(a[2], b[2], t);
       if (py > y + 1.5 || py < y - 5) continue;
@@ -192,7 +192,7 @@ function buildPasarelaPico(R, hw, y, white, floorM, concrete) {
   let bi = 0,
     bd = 1e9;
   for (let i = 0; i < T.length; i += 2) {
-    const d = Math.hypot(T[i] - ax, T[i + 1] - az);
+    const d = hyp(T[i] - ax, T[i + 1] - az);
     if (d < bd) {
       bd = d;
       bi = i;
@@ -203,8 +203,8 @@ function buildPasarelaPico(R, hw, y, white, floorM, concrete) {
   // the direction along the tram that goes down the straight of the avenue (south, towards X −274, Y 585)
   const south = [-274, 585],
     step =
-      Math.hypot(T[Math.min(T.length - 2, bi + 2)] - south[0], T[Math.min(T.length - 1, bi + 3)] - south[1]) <
-      Math.hypot(T[Math.max(0, bi - 2)] - south[0], T[Math.max(1, bi - 1)] - south[1])
+      hyp(T[Math.min(T.length - 2, bi + 2)] - south[0], T[Math.min(T.length - 1, bi + 3)] - south[1]) <
+      hyp(T[Math.max(0, bi - 2)] - south[0], T[Math.max(1, bi - 1)] - south[1])
         ? 2
         : -2;
   const tp = [];
@@ -216,7 +216,7 @@ function buildPasarelaPico(R, hw, y, white, floorM, concrete) {
   for (let i = 0; i + 1 < tp.length; i++) {
     const [x0, z0] = tp[i],
       [x1, z1] = tp[i + 1],
-      L = Math.hypot(x1 - x0, z1 - z0) || 1;
+      L = hyp(x1 - x0, z1 - z0) || 1;
     for (let u = 0; u < L; u += 4) res.push([x0 + ((x1 - x0) * u) / L, z0 + ((z1 - z0) * u) / L, (x1 - x0) / L, (z1 - z0) / L, acc + u]);
     acc += L;
   }
@@ -266,7 +266,7 @@ function buildPasarelaPart6(SE_ANG, R, hw, SE_STAIR, y, white, floorM, concrete)
     const [ex, ez] = SE_STAIR;
     const g = heightAt(ex, ez) + 0.15;
     const len = (y - g) * 1.7,
-      D = Math.hypot(ex - sx, ez - sz);
+      D = hyp(ex - sx, ez - sz);
     const ux = (ex - sx) / D,
       uz = (ez - sz) / D;
     const tx = ex - ux * len,
@@ -386,7 +386,7 @@ function buildPasarelaPart4(R, tramNear, y, concrete) {
   let L = 0;
   const cum = [0];
   for (let i = 1; i < rampPts.length; i++) {
-    L += Math.hypot(rampPts[i][0] - rampPts[i - 1][0], rampPts[i][1] - rampPts[i - 1][1]);
+    L += hyp(rampPts[i][0] - rampPts[i - 1][0], rampPts[i][1] - rampPts[i - 1][1]);
     cum.push(L);
   }
   return { rampPts, L, cum };
@@ -415,7 +415,7 @@ function buildPasarelaPart3(pos, white, fl, floorM, led, ledM) {
         L2 = dx * dx + dz * dz || 1;
       let t = ((x - T[i]) * dx + (z - T[i + 1]) * dz) / L2;
       t = clamp(t, 0, 1);
-      if (Math.hypot(x - T[i] - dx * t, z - T[i + 1] - dz * t) < 5) return true;
+      if (hyp(x - T[i] - dx * t, z - T[i + 1] - dz * t) < 5) return true;
     }
     return false;
   };
@@ -501,7 +501,7 @@ function buildRampMesh(pts, w, wallMat, floorMat, colMat) {
       b = pts[i + 1];
     const dx = b[0] - a[0],
       dz = b[1] - a[1],
-      L = Math.hypot(dx, dz) || 1;
+      L = hyp(dx, dz) || 1;
     const nx = (-dz / L) * hw,
       nz = (dx / L) * hw;
     const q = (arr, p1, p2, p3, p4) => arr.push(...p1, ...p2, ...p3, ...p1, ...p3, ...p4);
@@ -547,7 +547,7 @@ function buildStairs(st, w, wallMat, stepMat) {
   const [a, b] = st;
   const dx = b[0] - a[0],
     dz = b[1] - a[1],
-    L = Math.hypot(dx, dz);
+    L = hyp(dx, dz);
   const n = Math.ceil((a[2] - b[2]) / 0.18);
   const g = new THREE.Group();
   for (let i = 0; i < n; i++) {

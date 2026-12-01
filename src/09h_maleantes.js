@@ -69,7 +69,7 @@ const MALEANTES = (() => {
     let best = null;
     for (const p of PEDS) {
       if (p.down > 0 || p.fight > 0 || p.canarion || p.fought || !p.H || (p.H.look && p.H.look.female)) continue;
-      const d = Math.hypot(p.x - PLAYER.x, p.z - PLAYER.z);
+      const d = hyp(p.x - PLAYER.x, p.z - PLAYER.z);
       if (d < 45 || d > 120) continue;
       if (!best || Math.random() < 0.3) best = p;
     }

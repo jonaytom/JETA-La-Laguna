@@ -215,7 +215,7 @@ function buildStreetPropsPart1(free, lists) {
         z1 = c[i + 1],
         x2 = c[i + 2],
         z2 = c[i + 3],
-        L = Math.hypot(x2 - x1, z2 - z1);
+        L = hyp(x2 - x1, z2 - z1);
       if (L < 1) continue;
       const ux = (x2 - x1) / L,
         uz = (z2 - z1) / L,
@@ -245,7 +245,7 @@ function buildStreetPropsPart1(free, lists) {
       const j = end === 0 ? 2 : end - 2;
       const dx = c[j] - x,
         dz = c[j + 1] - z,
-        L = Math.hypot(dx, dz) || 1;
+        L = hyp(dx, dz) || 1;
       const ux = dx / L,
         uz = dz / L;
       const bx = x + ux * 4,

@@ -562,12 +562,11 @@ function nearestDoor() {
   if (P.car) return null;
   if (P.interior) {
     const d = P.interior;
-    return Math.hypot(P.x - d.exit.x, P.z - d.exit.z) < 3 ? { exit: true, it: d } : null;
+    return hyp(P.x - d.exit.x, P.z - d.exit.z) < 3 ? { exit: true, it: d } : null;
   }
   for (const it of INTERIORS) {
     if (it.locked && it.locked()) continue;
-    /* v0.83: a home that isn't yours (yet) */ for (const d of it.doors)
-      if (Math.hypot(P.x - d.x, P.z - d.z) < 3.4) return { exit: false, it, door: d };
+    /* v0.83: a home that isn't yours (yet) */ for (const d of it.doors) if (hyp(P.x - d.x, P.z - d.z) < 3.4) return { exit: false, it, door: d };
   }
   return null;
 }

@@ -57,10 +57,10 @@ function ringsMissing() {
     if ([...cnt.values()].some((v) => v !== 2)) continue;
     const cx = P.reduce((a, p) => a + p[0], 0) / P.length,
       cz = P.reduce((a, p) => a + p[1], 0) / P.length,
-      rs = P.map((p) => Math.hypot(p[0] - cx, p[1] - cz)),
+      rs = P.map((p) => hyp(p[0] - cx, p[1] - cz)),
       Rc = rs.reduce((a, b) => a + b, 0) / rs.length;
     if (Rc < 6 || Rc > 30 || Math.max(...rs) - Math.min(...rs) > Rc * 0.95) continue; // (not round: a loop of some other shape)
-    if (DATA.RB.some((rb) => Math.hypot(rb[0] - cx, rb[1] - cz) < Math.max(10, rb[2] * 0.6))) continue;
+    if (DATA.RB.some((rb) => hyp(rb[0] - cx, rb[1] - cz) < Math.max(10, rb[2] * 0.6))) continue;
     const rb = [Math.round(cx * 10) / 10, Math.round(cz * 10) / 10, Math.round(Rc * 10) / 10, Math.round((w / l.length / 1.3) * 10) / 10];
     DATA.RB.push(rb);
     added.push(rb);
@@ -76,7 +76,7 @@ function ringWidth(rb) {
     if (!(r[3] & 32) || r[0] > 12) continue;
     const c = r[4],
       m = (c.length >> 2) << 1;
-    if (Math.abs(Math.hypot(c[m] - rb[0], c[m + 1] - rb[1]) - rb[2]) < 7) {
+    if (Math.abs(hyp(c[m] - rb[0], c[m + 1] - rb[1]) - rb[2]) < 7) {
       s += r[2];
       n++;
     }
@@ -89,7 +89,7 @@ function isRbRing(rd) {
   if (!(rd[3] & 32)) return false;
   const c = rd[4],
     m = (c.length >> 2) << 1;
-  return (DATA.RB || []).some((r) => Math.abs(Math.hypot(c[m] - r[0], c[m + 1] - r[1]) - r[2]) < ringWidth(r) / 2 + 3);
+  return (DATA.RB || []).some((r) => Math.abs(hyp(c[m] - r[0], c[m + 1] - r[1]) - r[2]) < ringWidth(r) / 2 + 3);
 }
 
 // ---------- the hatched areas: between the way in and the way out of an arm, and where a carriageway splits or merges
@@ -97,7 +97,7 @@ function isRbRing(rd) {
 function cebAt(c, u) {
   let k = 0;
   for (; k + 3 < c.length; k += 2) {
-    const l = Math.hypot(c[k + 2] - c[k], c[k + 3] - c[k + 1]);
+    const l = hyp(c[k + 2] - c[k], c[k + 3] - c[k + 1]);
     if (u <= l || k + 4 >= c.length) {
       const t = l ? Math.min(u, l) / l : 0,
         dx = (c[k + 2] - c[k]) / (l || 1),
@@ -130,8 +130,8 @@ function cebArea(P, wp, Q, wq, u0, maxU, maxGap = 7, raised = false) {
       sb = Math.sign((a[0] - b[0]) * nb[0] + (a[1] - b[1]) * nb[1]) || 1;
     const ea = [a[0] + na[0] * sa * (wp / 2), a[1] + na[1] * sa * (wp / 2)],
       eb = [b[0] + nb[0] * sb * (wq / 2), b[1] + nb[1] * sb * (wq / 2)],
-      gap = Math.hypot(eb[0] - ea[0], eb[1] - ea[1]),
-      axes = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      gap = hyp(eb[0] - ea[0], eb[1] - ea[1]),
+      axes = hyp(b[0] - a[0], b[1] - a[1]);
     if (axes < (wp + wq) / 2 + 0.4) {
       if (E.length) break; // (they meet again)
       continue; // (still overlapping: not parted yet)
@@ -160,8 +160,8 @@ function cebArea(P, wp, Q, wq, u0, maxU, maxGap = 7, raised = false) {
       mz = (a0[1] + b0[1] + a1[1] + b1[1]) / 4,
       tx = (a1[0] + b1[0] - a0[0] - b0[0]) / 2,
       tz = (a1[1] + b1[1] - a0[1] - b0[1]) / 2,
-      tl = Math.hypot(tx, tz) || 1;
-    markClear(mx, mz, tx / tl, tz / tl, tl, Math.max(Math.hypot(b0[0] - a0[0], b0[1] - a0[1]), Math.hypot(b1[0] - a1[0], b1[1] - a1[1])), false);
+      tl = hyp(tx, tz) || 1;
+    markClear(mx, mz, tx / tl, tz / tl, tl, Math.max(hyp(b0[0] - a0[0], b0[1] - a0[1]), hyp(b1[0] - a1[0], b1[1] - a1[1])), false);
   }
   for (let i = 0; i + 1 < E.length; i++) {
     const [a0, b0] = E[i],
@@ -176,7 +176,7 @@ function cebArea(P, wp, Q, wq, u0, maxU, maxGap = 7, raised = false) {
   const line = (p, q, wid) => {
     const dx = q[0] - p[0],
       dz = q[1] - p[1],
-      l = Math.hypot(dx, dz);
+      l = hyp(dx, dz);
     if (l < 0.2) return;
     CORR_MARKS.push([3, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, dx / l, dz / l, l, wid]);
   };
@@ -279,7 +279,7 @@ function cebreados() {
     const ke = K(c[c.length - 2], c[c.length - 1]);
     (ends.get(ke) || ends.set(ke, []).get(ke)).push(r);
   }
-  const nearRb = (x, z) => (DATA.RB || []).some((rb) => Math.hypot(rb[0] - x, rb[1] - z) < rb[2] + ringWidth(rb) / 2 + 6);
+  const nearRb = (x, z) => (DATA.RB || []).some((rb) => hyp(rb[0] - x, rb[1] - z) < rb[2] + ringWidth(rb) / 2 + 6);
   for (const [map, rev] of [
     [starts, false],
     [ends, true]
@@ -318,7 +318,7 @@ function rbLoop(rb) {
     if (!(r[3] & 32) || r[0] > 12 || r[4].length < 4) return;
     const c = r[4],
       m = (c.length >> 2) << 1,
-      d = Math.hypot(c[m] - rb[0], c[m + 1] - rb[1]);
+      d = hyp(c[m] - rb[0], c[m + 1] - rb[1]);
     if (d < rb[2] * 1.45 + 6 && d > rb[2] * 0.5 - 4) pcs.push(r);
   });
   if (pcs.length < 2) return null;
@@ -349,12 +349,12 @@ function rbLoop(rb) {
 function rbOval(rb) {
   const P = rbLoop(rb);
   if (!P) return false;
-  const rs = P.map((p) => Math.hypot(p[0] - rb.lc[0], p[1] - rb.lc[1]));
+  const rs = P.map((p) => hyp(p[0] - rb.lc[0], p[1] - rb.lc[1]));
   return Math.max(...rs) / Math.max(1, Math.min(...rs)) > 1.25;
 }
 /** distance from x, z to the middle of the ring (the loop for an oval, the circle otherwise) */
 function rbDist(rb, x, z) {
-  if (!rbOval(rb)) return Math.abs(Math.hypot(x - rb[0], z - rb[1]) - rb[2]);
+  if (!rbOval(rb)) return Math.abs(hyp(x - rb[0], z - rb[1]) - rb[2]);
   const P = rb.loop;
   let m = 1e9;
   for (let i = 0; i < P.length; i++) {
@@ -364,7 +364,7 @@ function rbDist(rb, x, z) {
       ez = b[1] - a[1],
       L2 = ex * ex + ez * ez || 1,
       t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (z - a[1]) * ez) / L2));
-    m = Math.min(m, Math.hypot(x - a[0] - ex * t, z - a[1] - ez * t));
+    m = Math.min(m, hyp(x - a[0] - ex * t, z - a[1] - ez * t));
   }
   return m;
 }
@@ -379,7 +379,7 @@ function rbOffset(rb, off) {
       b = P[(i + 1) % n];
     let nx = -(b[1] - a[1]),
       nz = b[0] - a[0];
-    const l = Math.hypot(nx, nz) || 1;
+    const l = hyp(nx, nz) || 1;
     nx /= l;
     nz /= l;
     if ((P[i][0] - cx) * nx + (P[i][1] - cz) * nz < 0) {
@@ -413,7 +413,7 @@ function raisedIsland(Q, top = 'grass', h = 0.18) {
       g1 = yr(q[0], q[1]),
       ex = q[0] - p[0],
       ez = q[1] - p[1],
-      l = Math.hypot(ex, ez) || 1;
+      l = hyp(ex, ez) || 1;
     let nx = ez / l,
       nz = -ex / l;
     if ((p[0] - cx) * nx + (p[1] - cz) * nz < 0) {
@@ -462,12 +462,12 @@ function roundaboutIslandLoop(rb) {
 /** the lines of an oval ring along its loop: solid by the island, solid outside (open at the arms), dashed in between */
 function rbLoopMarks(rb, arms, line) {
   const W = ringWidth(rb),
-    open = (x, z) => arms.some((A) => Math.hypot(A.P[0][0] - x, A.P[0][1] - z) < A.w / 2 + 2.5);
+    open = (x, z) => arms.some((A) => hyp(A.P[0][0] - x, A.P[0][1] - z) < A.w / 2 + 2.5);
   const run = (Q, wid, dash, isOuter) => {
     for (let i = 0; i < Q.length; i++) {
       const a = Q[i],
         b = Q[(i + 1) % Q.length],
-        l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        l = hyp(b[0] - a[0], b[1] - a[1]);
       if (l < 0.1) continue;
       const dx = (b[0] - a[0]) / l,
         dz = (b[1] - a[1]) / l;
@@ -501,7 +501,7 @@ function rbArrows(rb, arms) {
     for (let k = 0; k + 1 < P.length && !pt; k++) {
       const [ax, az] = P[k],
         [bx, bz] = P[k + 1],
-        L = Math.hypot(bx - ax, bz - az) || 1;
+        L = hyp(bx - ax, bz - az) || 1;
       for (let u = 0; u <= L; u += 0.5) {
         const x = ax + ((bx - ax) * u) / L,
           z = az + ((bz - az) * u) / L;

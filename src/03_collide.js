@@ -93,7 +93,7 @@ const COL = (() => {
               if (d < 1e-4) {
                 ex = dz;
                 ez = -dx;
-                d = Math.hypot(ex, ez);
+                d = hyp(ex, ez);
               }
               const nx = ex / d,
                 nz = ez / d,
@@ -135,7 +135,7 @@ const COL = (() => {
         }
       if (!moved) break;
     }
-    const L = Math.hypot(res.nx, res.nz);
+    const L = hyp(res.nx, res.nz);
     if (L > 0) {
       res.nx /= L;
       res.nz /= L;

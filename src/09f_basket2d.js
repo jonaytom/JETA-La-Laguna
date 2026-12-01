@@ -202,15 +202,13 @@ const BASKET2D = (() => {
   }
   // ---------- court geometry helpers
   const hoopOf = (team) => HOOP[team === 0 ? 1 : 0]; // team 0 attacks the right hoop
-  const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  const dist = (a, b) => hyp(a.x - b.x, a.z - b.z);
   const matesAll = (p) => st.p.filter((q) => q !== p && q.team === p.team);
   const mates = (p) => {
     const L = matesAll(p);
     if (L.length < 2) return L[0];
     const h = hoopOf(p.team);
-    return L.slice().sort(
-      (a, b) => openness(b) - Math.hypot(h.x - b.x, h.z - b.z) * 0.15 - (openness(a) - Math.hypot(h.x - a.x, h.z - a.z) * 0.15)
-    )[0];
+    return L.slice().sort((a, b) => openness(b) - hyp(h.x - b.x, h.z - b.z) * 0.15 - (openness(a) - hyp(h.x - a.x, h.z - a.z) * 0.15))[0];
   }; // the best one to pass to: the most open, nearer the hoop
   const rivals = (p) => st.p.filter((q) => q.team !== p.team);
   function openness(p) {
@@ -240,7 +238,7 @@ const BASKET2D = (() => {
   function startShot(p) {
     if (p.air || p.down > 0 || st.ball.holder !== p) return;
     const h = hoopOf(p.team),
-      d = Math.hypot(h.x - p.x, h.z - p.z);
+      d = hyp(h.x - p.x, h.z - p.z);
     if (p.human && held('vT') && d >= 2.4 && d <= 7.8 && p.turbo > 0.1) {
       startCombo(p, d);
       return;
@@ -460,7 +458,7 @@ const BASKET2D = (() => {
       return;
     }
     const h = hoopOf(p.team),
-      d = Math.hypot(h.x - p.x, h.z - p.z);
+      d = hyp(h.x - p.x, h.z - p.z);
     let k = shotChance(p, d);
     if (p.human) {
       const tm = timing(p);
@@ -602,7 +600,7 @@ const BASKET2D = (() => {
       sg = left ? 1 : -1;
     const A = st.p.filter((q) => q.team === t),
       D = st.p.filter((q) => q.team !== t);
-    const by = A.slice().sort((a, c) => Math.hypot(a.x - bx, a.z - 5.2) - Math.hypot(c.x - bx, c.z - 5.2))[0];
+    const by = A.slice().sort((a, c) => hyp(a.x - bx, a.z - 5.2) - hyp(c.x - bx, c.z - 5.2))[0];
     const spots = [
         [bx + sg * 3.4, 9.6],
         [bx + sg * 6.8, 3.8],
@@ -624,7 +622,7 @@ const BASKET2D = (() => {
     if (!q.inbT || q.air || q.down > 0) return;
     const dx = q.inbT[0] - q.x,
       dz = q.inbT[1] - q.z,
-      d = Math.hypot(dx, dz);
+      d = hyp(dx, dz);
     if (d > 0.15) {
       const v = Math.min(5.2, d * 4);
       q.vx = (dx / d) * v;
@@ -652,7 +650,7 @@ const BASKET2D = (() => {
         q.z = q.inbT[1];
         q.down = 0;
       }
-      /* stuck (knocked down): there anyway */ if (st.pt <= 0 && Math.hypot(q.x - q.inbT[0], q.z - q.inbT[1]) < 0.3) {
+      /* stuck (knocked down): there anyway */ if (st.pt <= 0 && hyp(q.x - q.inbT[0], q.z - q.inbT[1]) < 0.3) {
         give(q);
         st.phase = 'inbound';
         I.t = 0;
@@ -678,10 +676,10 @@ const BASKET2D = (() => {
   // v0.89 (Jonay): help defence: when the one with the ball drives to the basket, the nearest other defender leaves his man
   // and steps into the way, between him and the rim (v0.90, audit: its own function)
   function helpSpot(p, m, hd, dh) {
-    if (!hd || hd === m || Math.hypot(dh.x - hd.x, dh.z - hd.z) >= 5.2) return null;
+    if (!hd || hd === m || hyp(dh.x - hd.x, dh.z - hd.z) >= 5.2) return null;
     const helpers = st.p.filter((q) => q.team === p.team && q.mark !== hd && q.down <= 0 && !q.human).sort((a, c) => dist(a, hd) - dist(c, hd));
     if (helpers[0] !== p) return null;
-    const L = Math.hypot(dh.x - hd.x, dh.z - hd.z) || 1;
+    const L = hyp(dh.x - hd.x, dh.z - hd.z) || 1;
     return [hd.x + ((dh.x - hd.x) / L) * 1.1, hd.z + ((dh.z - hd.z) / L) * 1.1];
   }
   // ---------- AI
@@ -700,17 +698,17 @@ const BASKET2D = (() => {
       // go for the rebound: the two nearest players
       const near = st.p
         .filter((q) => q.down <= 0)
-        .sort((a, c) => Math.hypot(a.x - b.x, a.z - b.z) - Math.hypot(c.x - b.x, c.z - b.z))
+        .sort((a, c) => hyp(a.x - b.x, a.z - b.z) - hyp(c.x - b.x, c.z - b.z))
         .slice(0, 2);
       if (near.includes(p) && !passive) {
         tx = b.x;
         tz = b.z;
         run = true;
-        if (b.y > 2 && b.y < 3.4 && Math.hypot(p.x - b.x, p.z - b.z) < 1 && Math.random() < 0.08) jump(p, 4.8);
+        if (b.y > 2 && b.y < 3.4 && hyp(p.x - b.x, p.z - b.z) < 1 && Math.random() < 0.08) jump(p, 4.8);
       }
     } else if (b.holder === p) {
       p.possT = (p.possT || 0) + dt;
-      const d = Math.hypot(h.x - p.x, h.z - p.z);
+      const d = hyp(h.x - p.x, h.z - p.z);
       if (p.think <= 0) {
         p.think = 0.2;
         p.zOff = clamp((p.zOff ?? rnd(-3, 3)) + rnd(-1.5, 1.5), -4, 4);
@@ -761,7 +759,7 @@ const BASKET2D = (() => {
       const m = p.mark || rivals(p)[p.idx % rivals(p).length];
       const hd = b.holder;
       const k = hd === m ? 1.0 : 2.2;
-      const L = Math.hypot(dh.x - m.x, dh.z - m.z) || 1;
+      const L = hyp(dh.x - m.x, dh.z - m.z) || 1;
       tx = m.x + ((dh.x - m.x) / L) * k;
       tz = m.z + ((dh.z - m.z) / L) * k;
       run = dist(p, m) > 4;
@@ -783,9 +781,7 @@ const BASKET2D = (() => {
   // v0.89 (Jonay): defending, right click = take the player nearest the ball; if it is already you, the steal (too far:
   // a quick lunge at him). v0.90, audit: its own function
   function defendClick(p, b) {
-    const near = st.p
-      .filter((q) => q.team === p.team && q.down <= 0)
-      .sort((a, c) => Math.hypot(a.x - b.x, a.z - b.z) - Math.hypot(c.x - b.x, c.z - b.z))[0];
+    const near = st.p.filter((q) => q.team === p.team && q.down <= 0).sort((a, c) => hyp(a.x - b.x, a.z - b.z) - hyp(c.x - b.x, c.z - b.z))[0];
     if (near && near !== p && st.time0 >= (st.swapAt || 0)) {
       youAre(near);
       IN.consume('vP');
@@ -808,7 +804,7 @@ const BASKET2D = (() => {
     stepPlayerPart3(p, ctl, dt);
     p.x = clamp(p.x + p.vx * dt, 0.3, CL - 0.3);
     p.z = clamp(p.z + p.vz * dt, 0.2, CW - 0.2);
-    if (p.air || Math.hypot(p.vx, p.vz) > 0.4) p.walkT += dt * Math.hypot(p.vx, p.vz) * 1.4;
+    if (p.air || hyp(p.vx, p.vz) > 0.4) p.walkT += dt * hyp(p.vx, p.vz) * 1.4;
   }
   /** (v1.1.7, code quality) part of stepPlayer: air / dunk */
   function stepPlayerPart3(p, ctl, dt) {
@@ -820,7 +816,7 @@ const BASKET2D = (() => {
       if (p.act === 'dunk') {
         const h = hoopOf(p.team);
         p.dir = Math.sign(h.x - p.x) || p.dir;
-        if (st.ball.holder === p && (p.vy < 0.6 || p.sure) && Math.hypot(h.x - p.x, h.z - p.z) < 0.9) {
+        if (st.ball.holder === p && (p.vy < 0.6 || p.sure) && hyp(h.x - p.x, h.z - p.z) < 0.9) {
           // slam it
           const blk = !p.sure && rivals(p).find((q) => q.air && q.y > 0.6 && dist(q, p) < 1.0 && Math.random() < (q.human ? 0.5 : 0.35 * q.lv));
           const fallo = p.miss || (!p.sure && !p.human && Math.random() > 0.45 + 0.55 * p.lv);
@@ -918,14 +914,14 @@ const BASKET2D = (() => {
         const a = aiThink(p, dt);
         const dx = a.tx - p.x,
           dz = a.tz - p.z,
-          L = Math.hypot(dx, dz);
+          L = hyp(dx, dz);
         if (L > 0.25) {
           mx = dx / L;
           mz = dz / L;
         }
         run = a.run && p.turbo > 0;
       }
-      const L = Math.hypot(mx, mz);
+      const L = hyp(mx, mz);
       if (L > 1) {
         mx /= L;
         mz /= L;
@@ -956,10 +952,10 @@ const BASKET2D = (() => {
       const to = b.pass.to;
       const tx = to.x,
         tz = to.z,
-        L = Math.hypot(tx - b.x, tz - b.z);
+        L = hyp(tx - b.x, tz - b.z);
       const v = 15 * dt;
       for (const q of rivals(b.pass.from))
-        if (!b.inter && q.down <= 0 && Math.hypot(q.x - b.x, q.z - b.z) < 0.55) {
+        if (!b.inter && q.down <= 0 && hyp(q.x - b.x, q.z - b.z) < 0.55) {
           b.inter = true;
           if (Math.random() < (st.tut ? 0 : 0.35)) {
             give(q);
@@ -993,7 +989,7 @@ const BASKET2D = (() => {
           if (
             q.team !== b.shot.team &&
             q.air &&
-            Math.hypot(q.x - b.x, q.z - b.z) < 0.8 &&
+            hyp(q.x - b.x, q.z - b.z) < 0.8 &&
             Math.abs(q.y + 2.3 - b.y) < 0.6 &&
             Math.random() < 0.4 * q.lv + (q.human ? 0.35 : 0)
           ) {
@@ -1040,7 +1036,7 @@ const BASKET2D = (() => {
     }
     stepBallPart1(b, dt);
     for (const q of st.p)
-      if (q.down <= 0 && st.time0 >= (q.noGrabT || 0) && Math.hypot(q.x - b.x, q.z - b.z) < 0.7 && b.y < q.y + 2.6) {
+      if (q.down <= 0 && st.time0 >= (q.noGrabT || 0) && hyp(q.x - b.x, q.z - b.z) < 0.7 && b.y < q.y + 2.6) {
         give(q);
         if (st.ev && q.human) st.ev.rebound = true;
         return;
@@ -1159,7 +1155,7 @@ const BASKET2D = (() => {
     st.crT = (st.crT || 4) - dt;
     let e = 0.15;
     if (h) {
-      const d = Math.hypot(hoopOf(h.team).x - h.x, hoopOf(h.team).z - h.z);
+      const d = hyp(hoopOf(h.team).x - h.x, hoopOf(h.team).z - h.z);
       if (d < 7) e += 0.35;
     }
     if (b.mode === 'air') e += 0.4;
@@ -1645,7 +1641,7 @@ const BASKET2D = (() => {
     else if (p.act === 'dunk') k = 'dunk';
     else if (p.air) k = p.shootHold || b.holder === p ? 'shoot' : 'jump';
     else if (p.act === 'push') k = 'jab1';
-    else if (Math.hypot(p.vx, p.vz) > 0.5) k = (b.holder === p ? 'drib' : 'walk') + (Math.floor(p.walkT * 2.2) % 4);
+    else if (hyp(p.vx, p.vz) > 0.5) k = (b.holder === p ? 'drib' : 'walk') + (Math.floor(p.walkT * 2.2) % 4);
     else if (b.holder && b.holder.team !== p.team && b.holder === p.mark) k = 'defend';
     if (st.phase === 'end' && !st.tut) k = st.score[p.team] > st.score[1 - p.team] ? 'win' : k;
     const cmb = p.combo && p.act === 'dunk' && DK[p.combo] ? p.combo : null,

@@ -20,7 +20,7 @@ function roadClipGrid() {
     for (let i = 0; i + 3 < c.length; i += 2) {
       const ax = c[i],
         az = c[i + 1],
-        L = Math.hypot(c[i + 2] - ax, c[i + 3] - az);
+        L = hyp(c[i + 2] - ax, c[i + 3] - az);
       if (L < 0.05) continue;
       const id =
         raw.push({
@@ -56,7 +56,7 @@ function roadClipGridPart1() {
   // each road as straight runs (pieces that turn less than 12°), so a long building beside a road drawn with many short
   // pieces is cut by one long line instead of being skipped by every short piece
   const add = (ax, az, bx, bz, k, k0) => {
-    const L = Math.hypot(bx - ax, bz - az);
+    const L = hyp(bx - ax, bz - az);
     if (L < 0.3) return;
     const sg = { ax, az, ux: (bx - ax) / L, uz: (bz - az) / L, L, k, k0 };
     const id = segs.push(sg) - 1;
@@ -83,13 +83,13 @@ function roadClipGridPart1() {
       for (let jj = i + 2; jj < n; jj++) {
         const cx = c[2 * jj] - c[2 * i],
           cz = c[2 * jj + 1] - c[2 * i + 1],
-          CL = Math.hypot(cx, cz) || 1;
+          CL = hyp(cx, cz) || 1;
         let ok = true,
           dv = 0;
         for (let q = i; q < jj && ok; q++) {
           const sx = c[2 * q + 2] - c[2 * q],
             sz = c[2 * q + 3] - c[2 * q + 1],
-            SL = Math.hypot(sx, sz) || 1;
+            SL = hyp(sx, sz) || 1;
           if ((sx * cx + sz * cz) / (SL * CL) < 0.978) ok = false;
           const px = c[2 * q + 2] - c[2 * i],
             pz = c[2 * q + 3] - c[2 * i + 1];
@@ -114,7 +114,7 @@ function onClipRoad(G, x, z, skip) {
     if (id === skip) continue;
     const s = G.segs[id];
     const t = Math.max(0, Math.min(s.L, (x - s.ax) * s.ux + (z - s.az) * s.uz));
-    if (Math.hypot(x - s.ax - s.ux * t, z - s.az - s.uz * t) < s.k - 0.3) return true;
+    if (hyp(x - s.ax - s.ux * t, z - s.az - s.uz * t) < s.k - 0.3) return true;
   }
   return false;
 }
@@ -205,7 +205,7 @@ function narrowToGap() {
     for (let i = 0; i + 3 < c.length; i += 2) {
       const ax = c[i],
         az = c[i + 1],
-        L = Math.hypot(c[i + 2] - ax, c[i + 3] - az);
+        L = hyp(c[i + 2] - ax, c[i + 3] - az);
       if (L < 0.5) continue;
       const ux = (c[i + 2] - ax) / L,
         uz = (c[i + 3] - az) / L;
@@ -270,7 +270,7 @@ function narrowToGapPart3(narrowed) {
               ez = sg[4] - sg[2],
               L2 = ex * ex + ez * ez || 1,
               tt = Math.max(0, Math.min(1, ((x - sg[1]) * ex + (z - sg[2]) * ez) / L2)),
-              dd = Math.hypot(x - sg[1] - ex * tt, z - sg[2] - ez * tt);
+              dd = hyp(x - sg[1] - ex * tt, z - sg[2] - ez * tt);
             if (dd < bd) {
               bd = dd;
               best = sg[0];
@@ -317,7 +317,7 @@ function syncGraphWidths() {
             ez = sg[4] - sg[2],
             L2 = ex * ex + ez * ez || 1,
             tt = Math.max(0, Math.min(1, ((x - sg[1]) * ex + (z - sg[2]) * ez) / L2)),
-            dd = Math.hypot(x - sg[1] - ex * tt, z - sg[2] - ez * tt);
+            dd = hyp(x - sg[1] - ex * tt, z - sg[2] - ez * tt);
           if (dd < bd) {
             bd = dd;
             best = sg[0];
@@ -368,7 +368,7 @@ function narrowToGapPart2(cell, G, stamp, E) {
     if (!(r[3] & 6)) continue;
     const c = r[4];
     for (let i = 0; i + 3 < c.length; i += 2) {
-      const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+      const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
       for (let s = 0; s <= L; s += 20) {
         const t = L ? s / L : 0;
         BT.add(Math.floor((c[i] + (c[i + 2] - c[i]) * t) / 40) * 100003 + Math.floor((c[i + 1] + (c[i + 3] - c[i + 1]) * t) / 40));
@@ -462,7 +462,7 @@ function subtractConvex(P, R, ends) {
   for (let i = 0; i < R.length; i++) {
     per.push(acc);
     const q = R[(i + 1) % R.length];
-    acc += Math.hypot(q[0] - R[i][0], q[1] - R[i][1]);
+    acc += hyp(q[0] - R[i][0], q[1] - R[i][1]);
   }
   const PER = acc;
   // the walk along P with the crossings of R's border put in their place (each with where it falls on R's perimeter)
@@ -484,7 +484,7 @@ function subtractConvex(P, R, ends) {
       if (Math.abs(den) < 1e-12) continue;
       const t = ((c[0] - a[0]) * fz - (c[1] - a[1]) * fx) / den,
         u = ((c[0] - a[0]) * ez - (c[1] - a[1]) * ex) / den;
-      if (t > 1e-9 && t < 1 - 1e-9 && u >= 0 && u <= 1) xs.push({ t, j, pos: per[j] + u * Math.hypot(fx, fz), q: [a[0] + ex * t, a[1] + ez * t] });
+      if (t > 1e-9 && t < 1 - 1e-9 && u >= 0 && u <= 1) xs.push({ t, j, pos: per[j] + u * hyp(fx, fz), q: [a[0] + ex * t, a[1] + ez * t] });
     }
     xs.sort((m, n) => m.t - n.t);
     for (const x of xs) {
@@ -527,8 +527,8 @@ function subtractConvex(P, R, ends) {
     const slide = (pt, to, r) => {
       const dx = to[0] - pt[0],
         dz = to[1] - pt[1],
-        L = Math.hypot(dx, dz),
-        dep = Math.hypot(r[0] - pt[0], r[1] - pt[1]);
+        L = hyp(dx, dz),
+        dep = hyp(r[0] - pt[0], r[1] - pt[1]);
       if (L < 0.05) return pt;
       const m = Math.min(dep, L * 0.8);
       return [pt[0] + (dx / L) * m, pt[1] + (dz / L) * m];
@@ -611,7 +611,7 @@ function kerbClipPart1() {
         const x = p[0] + (q[0] - p[0]) * t,
           z = p[1] + (q[1] - p[1]) * t,
           u = Math.max(0, Math.min(s.L, (x - s.ax) * s.ux + (z - s.az) * s.uz));
-        w = Math.max(w, k - Math.hypot(x - s.ax - s.ux * u, z - s.az - s.uz * u));
+        w = Math.max(w, k - hyp(x - s.ax - s.ux * u, z - s.az - s.uz * u));
       }
     }
     return w;
@@ -651,7 +651,7 @@ function thin(P) {
   let per = 0;
   for (let i = 0; i < P.length; i++) {
     const q = P[(i + 1) % P.length];
-    per += Math.hypot(q[0] - P[i][0], q[1] - P[i][1]);
+    per += hyp(q[0] - P[i][0], q[1] - P[i][1]);
   }
   return (2 * Math.abs(polyArea(P))) / (per || 1) < 1.25;
 }
@@ -675,7 +675,7 @@ function carDeep(Q, G) {
           const s = G.raw[id];
           if (!s.car) continue;
           const u = Math.max(0, Math.min(s.L, (x - s.ax) * s.ux + (z - s.az) * s.uz));
-          w = Math.max(w, s.k0 - 0.3 - Math.hypot(x - s.ax - s.ux * u, z - s.az - s.uz * u));
+          w = Math.max(w, s.k0 - 0.3 - hyp(x - s.ax - s.ux * u, z - s.az - s.uz * u));
         }
     }
   }
@@ -688,7 +688,7 @@ function smallBuildingOnMainRoad(pts) {
   for (let i = 0; i < pts.length; i++) {
     const a = pts[i],
       b = pts[(i + 1) % pts.length],
-      steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
+      steps = Math.max(1, Math.ceil(hyp(b[0] - a[0], b[1] - a[1])));
     for (let j = 0; j < steps; j++) {
       const x = lerp(a[0], b[0], j / steps),
         z = lerp(a[1], b[1], j / steps);
@@ -797,7 +797,7 @@ function roadClipStraight(pts) {
       for (const id of l) {
         const s = G.raw[id];
         const t = Math.max(0, Math.min(s.L, (x - s.ax) * s.ux + (z - s.az) * s.uz));
-        w = Math.max(w, s.k0 - Math.hypot(x - s.ax - s.ux * t, z - s.az - s.uz * t));
+        w = Math.max(w, s.k0 - hyp(x - s.ax - s.ux * t, z - s.az - s.uz * t));
       }
     return w;
   };
@@ -810,7 +810,7 @@ function roadClipStraight(pts) {
       Q.push(p);
       const mx = (p[0] + q[0]) / 2,
         mz = (p[1] + q[1]) / 2;
-      if (Math.hypot(q[0] - p[0], q[1] - p[1]) > 2 && deepAt(mx, mz) > 0.5) {
+      if (hyp(q[0] - p[0], q[1] - p[1]) > 2 && deepAt(mx, mz) > 0.5) {
         Q.push([mx, mz]);
         ins = true;
       }
@@ -830,7 +830,7 @@ function roadClipStraight(pts) {
       const t = Math.max(0, Math.min(s.L, (p[0] - s.ax) * s.ux + (p[1] - s.az) * s.uz));
       const qx = s.ax + s.ux * t,
         qz = s.az + s.uz * t,
-        d = Math.hypot(p[0] - qx, p[1] - qz);
+        d = hyp(p[0] - qx, p[1] - qz);
       const need = s.k0 - d;
       if (need > 0.5 && d > 0.05 && (!best || need > best.need)) best = { need, ox: (p[0] - qx) / d, oz: (p[1] - qz) / d };
     }
@@ -946,7 +946,7 @@ function rbClip(P) {
     const Ro = rb[2] + (typeof ringWidth === 'function' ? ringWidth(rb) : 7) / 2 + 0.6;
     if (rb[0] + Ro < x0 || rb[0] - Ro > x1 || rb[1] + Ro < z0 || rb[1] - Ro > z1) continue;
     const A0 = Math.abs(polyArea(P));
-    if (Math.hypot(cx - rb[0], cz - rb[1]) < Ro) {
+    if (hyp(cx - rb[0], cz - rb[1]) < Ro) {
       // on the island (or mostly on the ring): the building goes
       if (RCLIP) {
         RCLIP.gone = (RCLIP.gone || 0) + 1;
@@ -956,7 +956,7 @@ function rbClip(P) {
       return null;
     }
     let inside = false;
-    for (const p of P) if (Math.hypot(p[0] - rb[0], p[1] - rb[1]) < Ro) inside = true;
+    for (const p of P) if (hyp(p[0] - rb[0], p[1] - rb[1]) < Ro) inside = true;
     if (!inside)
       for (let i = 0; i < P.length && !inside; i++) {
         // an edge that crosses the circle without a corner inside
@@ -966,7 +966,7 @@ function rbClip(P) {
           ez = b[1] - a[1],
           L2 = ex * ex + ez * ez || 1,
           t = Math.max(0, Math.min(1, ((rb[0] - a[0]) * ex + (rb[1] - a[1]) * ez) / L2));
-        if (Math.hypot(a[0] + ex * t - rb[0], a[1] + ez * t - rb[1]) < Ro) inside = true;
+        if (hyp(a[0] + ex * t - rb[0], a[1] + ez * t - rb[1]) < Ro) inside = true;
       }
     if (!inside) continue;
     const N = 32,
@@ -1017,7 +1017,7 @@ function frontLines() {
         az = c[2 * i + 1],
         bx = c[(2 * i + 2) % c.length],
         bz = c[(2 * i + 3) % c.length],
-        L = Math.hypot(bx - ax, bz - az);
+        L = hyp(bx - ax, bz - az);
       if (L < 3) continue;
       const mx = (ax + bx) / 2,
         mz = (az + bz) / 2,
@@ -1144,7 +1144,7 @@ function streetsRule(P) {
     for (let i = 0; i < Q.length; i++) {
       const p = Q[i],
         q = Q[(i + 1) % Q.length],
-        L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        L = hyp(q[0] - p[0], q[1] - p[1]);
       if (L < 2) continue;
       if (Math.abs(((q[0] - p[0]) * s.uz - (q[1] - p[1]) * s.ux) / L) > 0.26) continue;
       const mx = (p[0] + q[0]) / 2,
@@ -1210,7 +1210,7 @@ function serviceUnderBuildings() {
     let tot = 0,
       inn = 0;
     for (let i = 0; i + 3 < c.length; i += 2) {
-      const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+      const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
       for (let s = 1.5; s < L; s += 3) {
         tot++;
         if (inB(c[i] + ((c[i + 2] - c[i]) * s) / L, c[i + 1] + ((c[i + 3] - c[i + 1]) * s) / L)) inn++;

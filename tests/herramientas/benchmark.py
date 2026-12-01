@@ -3,7 +3,8 @@ coche (Avenida de los Menceyes), con la misma semilla, la lógica a pasos fijos 
 (con WebGPU, sin límite de FPS). Cada pasada es una carga nueva del juego; se repite N veces y se da la mediana y la
 dispersión. Los resultados se guardan en reportes/benchmark/<versión>_<motor>[_<etiqueta>].json y se comparan con el
 último guardado de otra versión.
-Uso: python tests/herramientas/benchmark.py [--n 3] [--webgl] [--q alta] [--extra "&sinsombracache=1"] [--etiqueta x]
+Uso: python tests/herramientas/benchmark.py [--n 3] [--webgl] [--q alta] [--extra "&sinsombracache=1"] [--etiqueta x] [--web carpeta]
+(v1.4.64: --web pasa el benchmark sobre otra carpeta web, p. ej. una copia de la versión anterior, para alternarlas)
 """
 import argparse, asyncio, functools, http.server, json, statistics, threading, time
 from pathlib import Path
@@ -35,7 +36,7 @@ async def one(pw, url):
 async def main(a):
     ver = (ROOT / 'VERSION').read_text().strip()
     url_q = f'?q={a.q}&bench=ambos' + ('&gpu=webgl' if a.webgl else '&gpu=webgpu') + a.extra
-    h = functools.partial(Quiet, directory=str(ROOT / 'dist' / 'web'))
+    h = functools.partial(Quiet, directory=a.web or str(ROOT / 'dist' / 'web'))
     runs = []
     with http.server.ThreadingHTTPServer(('127.0.0.1', 0), h) as srv:
         threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -72,4 +73,5 @@ if __name__ == '__main__':
     ap.add_argument('--q', default='alta')
     ap.add_argument('--extra', default='')
     ap.add_argument('--etiqueta', default='')
+    ap.add_argument('--web', default='')
     asyncio.run(main(ap.parse_args()))

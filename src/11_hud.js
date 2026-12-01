@@ -204,7 +204,7 @@ const WALKG = (() => {
     for (let i = 2; i < c.length; i += 2) {
       const cur = node(c[i], c[i + 1]);
       if (cur !== prev) {
-        const w = Math.hypot(X[cur] - X[prev], Z[cur] - Z[prev]) * f;
+        const w = hyp(X[cur] - X[prev], Z[cur] - Z[prev]) * f;
         adj[prev].push(cur, w);
         adj[cur].push(prev, w);
       }
@@ -247,7 +247,7 @@ const WALKG = (() => {
     const g = new Float64Array(X.length).fill(Infinity),
       came = new Int32Array(X.length).fill(-1);
     g[s] = 0;
-    const hp = [[Math.hypot(X[s] - X[t], Z[s] - Z[t]) * 0.75, s]];
+    const hp = [[hyp(X[s] - X[t], Z[s] - Z[t]) * 0.75, s]];
     const push = (e) => {
       hp.push(e);
       let i = hp.length - 1;
@@ -288,7 +288,7 @@ const WALKG = (() => {
         if (ng < g[v]) {
           g[v] = ng;
           came[v] = u;
-          push([ng + Math.hypot(X[v] - X[t], Z[v] - Z[t]) * 0.75, v]);
+          push([ng + hyp(X[v] - X[t], Z[v] - Z[t]) * 0.75, v]);
         }
       }
     }
@@ -325,7 +325,7 @@ function updateGPS(force) {
   const mission = MISSIONS.target();
   GPS.followPoint = GPS.follow ? MISSIONS.diaryDestination(GPS.follow.key, GPS.follow.index) : null;
   if (GPS.follow && !GPS.followPoint) GPS.follow = null;
-  if (!GPS.followPoint && !mission && GPS.target && Math.hypot(GPS.target[0] - PLAYER.x, GPS.target[1] - PLAYER.z) < 25) {
+  if (!GPS.followPoint && !mission && GPS.target && hyp(GPS.target[0] - PLAYER.x, GPS.target[1] - PLAYER.z) < 25) {
     if (!GPS.story) HUD.toast('Has llegado al destino', '#e040fb');
     setWaypoint(null);
   }
@@ -338,7 +338,7 @@ function updateGPS(force) {
   GPS.t = 30;
   const mode = PLAYER.car ? 'car' : 'foot';
   const P = GPS.route;
-  if (!force && P && GPS.mode === mode && GPS.tgt && Math.hypot(GPS.tgt[0] - tgt[0], GPS.tgt[1] - tgt[1]) < 12) {
+  if (!force && P && GPS.mode === mode && GPS.tgt && hyp(GPS.tgt[0] - tgt[0], GPS.tgt[1] - tgt[1]) < 12) {
     let best = null;
     let remaining = 180;
     for (let i = 2; i < P.length && remaining > 0; i += 2) {
@@ -346,12 +346,12 @@ function updateGPS(force) {
         az = P[i - 1],
         dx = P[i] - ax,
         dz = P[i + 1] - az;
-      const length = Math.hypot(dx, dz);
+      const length = hyp(dx, dz);
       if (length < 0.02) continue;
       const f = clamp(((PLAYER.x - ax) * dx + (PLAYER.z - az) * dz) / (length * length), 0, 1);
       const x = ax + f * dx,
         z = az + f * dz;
-      const d = Math.hypot(PLAYER.x - x, PLAYER.z - z);
+      const d = hyp(PLAYER.x - x, PLAYER.z - z);
       if (d < (best?.distance ?? 14)) best = { x, z, i, distance: d };
       remaining -= length;
     }
@@ -624,7 +624,7 @@ const HUD = (() => {
     const edge = (x, z, col, sz, shape) => {
       const dx = x - PLAYER.x,
         dz = z - PLAYER.z;
-      const d = Math.hypot(dx, dz);
+      const d = hyp(dx, dz);
       const maxd = (R * 0.92) / (mmScale / MAP.scale);
       let px = x,
         pz = z;
@@ -649,7 +649,7 @@ const HUD = (() => {
       let nb = null,
         nd = 1e9;
       for (const t of AGUA.shops) {
-        const d = Math.hypot(t.x - PLAYER.x, t.z - PLAYER.z);
+        const d = hyp(t.x - PLAYER.x, t.z - PLAYER.z);
         if (d < nd) {
           nd = d;
           nb = t;
@@ -750,7 +750,7 @@ const HUD = (() => {
       let bd = 1e9;
       for (const p of DATA.P)
         if (p[1] === 'suburb') {
-          const d = Math.hypot(p[2] - PLAYER.x, p[3] - PLAYER.z);
+          const d = hyp(p[2] - PLAYER.x, p[3] - PLAYER.z);
           if (d < bd) {
             bd = d;
             area = STR[p[0]];
@@ -759,8 +759,8 @@ const HUD = (() => {
       if (bd > 700) area = 'San Cristóbal de La Laguna';
     }
     const cc = DATA.P.find((p) => STR[p[0]] === 'Campus Central');
-    if (cc && Math.hypot(cc[2] - PLAYER.x, cc[3] - PLAYER.z) < 350 && !isHistoric(PLAYER.x, PLAYER.z)) area = 'Campus Central · ULL';
-    if (Math.hypot(PLAYER.x - 150, PLAYER.z + 950) < 260) area = 'Parque de La Vega';
+    if (cc && hyp(cc[2] - PLAYER.x, cc[3] - PLAYER.z) < 350 && !isHistoric(PLAYER.x, PLAYER.z)) area = 'Campus Central · ULL';
+    if (hyp(PLAYER.x - 150, PLAYER.z + 950) < 260) area = 'Parque de La Vega';
     return [street, area];
   }
   let tick = 0;
@@ -868,11 +868,7 @@ const HUD = (() => {
         if (dr) pr = dr.exit ? CONTROLS.kbd('use') + ' Salir a la calle' : `${CONTROLS.kbd('use')} Entrar: ${dr.it.name}`;
         {
           const f = FOOD.near();
-          if (
-            f &&
-            (!dr ||
-              (f.counter && dr.exit && Math.hypot(PLAYER.x - f.x, PLAYER.z - f.z) < Math.hypot(PLAYER.x - dr.it.exit.x, PLAYER.z - dr.it.exit.z)))
-          )
+          if (f && (!dr || (f.counter && dr.exit && hyp(PLAYER.x - f.x, PLAYER.z - f.z) < hyp(PLAYER.x - dr.it.exit.x, PLAYER.z - dr.it.exit.z))))
             pr = `${CONTROLS.kbd('use')} ${f.counter ? 'Pedir en la barra' : 'Comprar comida'}: ${f.name}`;
         }
         {
@@ -1202,7 +1198,7 @@ const BIGMAP = (() => {
     cv.setPointerCapture(e.pointerId);
     if (ptrs.size === 2) {
       const [a, b] = [...ptrs.values()];
-      pinch = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      pinch = hyp(a[0] - b[0], a[1] - b[1]);
       drag = null;
       moved = true;
       return;
@@ -1214,7 +1210,7 @@ const BIGMAP = (() => {
     if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if (pinch && ptrs.size === 2) {
       const [a, b] = [...ptrs.values()];
-      const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const d = hyp(a[0] - b[0], a[1] - b[1]);
       if (d > 10) {
         zoomAt(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
         pinch = d;
@@ -1589,7 +1585,7 @@ function setupTouchPart1() {
     const r = joy.getBoundingClientRect();
     let dx = (e.clientX - r.left - r.width / 2) / (r.width / 2),
       dy = (e.clientY - r.top - r.height / 2) / (r.height / 2);
-    const l = Math.hypot(dx, dy);
+    const l = hyp(dx, dy);
     if (l > 1) {
       dx /= l;
       dy /= l;

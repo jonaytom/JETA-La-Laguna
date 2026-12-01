@@ -90,9 +90,9 @@ function inicioSimplify(P, tol) {
       const a = Q[(i - 1 + Q.length) % Q.length],
         b = Q[i],
         c = Q[(i + 1) % Q.length];
-      const L = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
+      const L = hyp(c[0] - a[0], c[1] - a[1]) || 1;
       const dist = Math.abs((c[0] - a[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (c[1] - a[1])) / L;
-      if (dist < tol || Math.hypot(b[0] - a[0], b[1] - a[1]) < 1.2) {
+      if (dist < tol || hyp(b[0] - a[0], b[1] - a[1]) < 1.2) {
         Q.splice(i, 1);
         changed = true;
         i--;
@@ -133,14 +133,14 @@ function splitCoarseBlocksEach(bi, rnd2, R, out) {
   const m = P.length;
   const A = Math.abs(polyArea(P));
   let per = 0;
-  for (let i = 0; i < m; i++) per += Math.hypot(P[(i + 1) % m][0] - P[i][0], P[(i + 1) % m][1] - P[i][1]);
+  for (let i = 0; i < m; i++) per += hyp(P[(i + 1) % m][0] - P[i][0], P[(i + 1) % m][1] - P[i][1]);
   const D = Math.min(11.5, ((2 * A) / per) * 0.95);
   if (D < 5) return;
   let { sg, convexAt, reflexAt, made } = splitCoarseBlocksEachPart1(P, m, P0);
   for (let i = 0; i < m; i++) {
     const p = P[i],
       q = P[(i + 1) % m];
-    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const L = hyp(q[0] - p[0], q[1] - p[1]);
     if (L < 4) continue;
     const ex = (q[0] - p[0]) / L,
       ez = (q[1] - p[1]) / L,
@@ -202,7 +202,7 @@ function splitCoarseBlocksEachPart1(P, m, P0) {
     let k = 0,
       bl = 0;
     for (let i = 0; i < m; i++) {
-      const L = Math.hypot(P[(i + 1) % m][0] - P[i][0], P[(i + 1) % m][1] - P[i][1]);
+      const L = hyp(P[(i + 1) % m][0] - P[i][0], P[(i + 1) % m][1] - P[i][1]);
       if (L > bl) {
         bl = L;
         k = i;
@@ -283,7 +283,7 @@ function splitCoarseBlocksPart1(out, R) {
     let best = null,
       bd = 9;
     for (const pc of INICIO.parcels) {
-      const d = Math.hypot(pc.cx - sp.x, pc.cz - sp.z);
+      const d = hyp(pc.cx - sp.x, pc.cz - sp.z);
       if (d < bd) {
         bd = d;
         best = pc;
@@ -437,12 +437,12 @@ function buildInicioDetails() {
       for (let i = 0; i < n; i++) {
         const p = P[i],
           q = P[(i + 1) % n];
-        const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        const L = hyp(q[0] - p[0], q[1] - p[1]);
         if (L < 4) continue;
         const t = clamp(((px - p[0]) * (q[0] - p[0]) + (pz - p[1]) * (q[1] - p[1])) / (L * L), 2.5 / L, 1 - 2.5 / L);
         const cx0 = p[0] + (q[0] - p[0]) * t,
           cz0 = p[1] + (q[1] - p[1]) * t,
-          d = Math.hypot(px - cx0, pz - cz0);
+          d = hyp(px - cx0, pz - cz0);
         if (!best || d < best.d) best = { d, p, q, L, cx0, cz0 };
       }
       if (!best) return;
@@ -587,7 +587,7 @@ function buildInicioDetails() {
       const rn = ROADSEG.nearest(x, z, (r) => r[0] <= 12 && !(r[3] & 6));
       if (!rn) continue;
       const half = DATA.R[rn.ri][2] / 2,
-        length = Math.hypot(rn.dx, rn.dz) || 1,
+        length = hyp(rn.dx, rn.dz) || 1,
         dx = rn.dx / length,
         dz = rn.dz / length,
         side0 = Math.sign((z - rn.z) * dx - (x - rn.x) * dz) || 1;
@@ -635,14 +635,14 @@ function buildInicioDetails() {
 function buildInicioDetailsPart3(B, tileC, M, plinth, woodB) {
   // dressed row houses
   for (const sp of INICIO.spots) {
-    const b = BUILD.find((x) => Math.hypot(x.cx - sp.pc.cx, x.cz - sp.pc.cz) < 2.5);
+    const b = BUILD.find((x) => hyp(x.cx - sp.pc.cx, x.cz - sp.pc.cz) < 2.5);
     if (!b) continue;
     const P = b.pts,
       n = P.length;
     for (let i = 0; i < n; i++) {
       const p = P[i],
         q = P[(i + 1) % n];
-      const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const L = hyp(q[0] - p[0], q[1] - p[1]);
       if (L < 3) continue;
       let ox = (q[1] - p[1]) / L,
         oz = -(q[0] - p[0]) / L;
@@ -682,7 +682,7 @@ function buildInicioDetailsPart2(yb, B, plinth, underPortal, ochre, rail) {
     for (let i = 0; i < n; i++) {
       const p = P[i],
         q = P[(i + 1) % n];
-      const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const L = hyp(q[0] - p[0], q[1] - p[1]);
       if (L < 6) continue;
       let ox = (q[1] - p[1]) / L,
         oz = -(q[0] - p[0]) / L;
@@ -720,7 +720,7 @@ function buildInicioDetailsPart1(M) {
   const plinth = new THREE.MeshStandardMaterial({ color: 0x7a4a36, roughness: 0.9 });
   const tileC = M.tile;
   // yellow block: brown stone plinth, balconies with dark railings on the street faces, corner bevel band
-  const yb = BUILD.find((b) => Math.hypot(b.cx + 749, b.cz + 430) < 6);
+  const yb = BUILD.find((b) => hyp(b.cx + 749, b.cz + 430) < 6);
   // where the portals go (see below): no balcony over them (Jonay)
   const PORTALS = [
       [-772, -413, 3.6],
@@ -734,17 +734,17 @@ function buildInicioDetailsPart1(M) {
       for (let i = 0; i < P.length; i++) {
         const p = P[i],
           q = P[(i + 1) % P.length];
-        const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        const L = hyp(q[0] - p[0], q[1] - p[1]);
         if (L < 4) continue;
         const t = clamp(((px - p[0]) * (q[0] - p[0]) + (pz - p[1]) * (q[1] - p[1])) / (L * L), 2.5 / L, 1 - 2.5 / L);
         const x = p[0] + (q[0] - p[0]) * t,
           z = p[1] + (q[1] - p[1]) * t,
-          d = Math.hypot(px - x, pz - z);
+          d = hyp(px - x, pz - z);
         if (!best || d < best.d) best = { d, x, z };
       }
       if (best) portalAt.push([best.x, best.z, hw]);
     }
-  const underPortal = (x, z) => portalAt.some(([a, b, hw]) => Math.hypot(x - a, z - b) < hw + 1.4);
+  const underPortal = (x, z) => portalAt.some(([a, b, hw]) => hyp(x - a, z - b) < hw + 1.4);
   return { woodB, ochre, plinth, tileC, yb, underPortal };
 }
 
@@ -767,7 +767,7 @@ function fillEmptyZonesEach(Z, R, out) {
         z1 = c[i + 1],
         x2 = c[i + 2],
         z2 = c[i + 3];
-      const L = Math.hypot(x2 - x1, z2 - z1);
+      const L = hyp(x2 - x1, z2 - z1);
       if (L < 6) continue;
       if (Math.max(x1, x2) < Z.x0 - 20 || Math.min(x1, x2) > Z.x1 + 20 || Math.max(z1, z2) < Z.z0 - 20 || Math.min(z1, z2) > Z.z1 + 20) continue;
       const ex = (x2 - x1) / L,
@@ -808,7 +808,7 @@ function fillEmptyZonesEach(Z, R, out) {
       if (k < 0 || occ[k]) continue;
       const rd = ROADSEG.nearest(x, z);
       if (!rd || rd.d > 70) continue;
-      const L = Math.hypot(rd.dx, rd.dz) || 1;
+      const L = hyp(rd.dx, rd.dz) || 1;
       const ex = rd.dx / L,
         ez = rd.dz / L,
         nx = -ez,

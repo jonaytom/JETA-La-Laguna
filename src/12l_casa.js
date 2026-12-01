@@ -82,7 +82,7 @@ const CASA = (() => {
       if (r[1] < 0 || DATA.S[r[1]] !== name) continue;
       const c = r[4];
       let L = 0;
-      for (let i = 2; i < c.length; i += 2) L += Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
+      for (let i = 2; i < c.length; i += 2) L += hyp(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
       if (L > bl) {
         bl = L;
         best = r;
@@ -93,7 +93,7 @@ const CASA = (() => {
     let want = bl * f,
       acc = 0;
     for (let i = 2; i < c.length; i += 2) {
-      const l = Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
+      const l = hyp(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
       if (acc + l >= want) {
         const t = (want - acc) / l,
           x = c[i - 2] + (c[i] - c[i - 2]) * t,
@@ -122,14 +122,14 @@ const CASA = (() => {
             c = P[(i + 1) % n],
             ex = c[0] - a[0],
             ez = c[1] - a[1],
-            L = Math.hypot(ex, ez);
+            L = hyp(ex, ez);
           if (L < 3.5) continue;
           let t = ((sp.x - a[0]) * ex + (sp.z - a[1]) * ez) / (L * L);
           t = clamp(t, 1.4 / L, 1 - 1.4 / L);
           const qx = a[0] + ex * t,
             qz = a[1] + ez * t;
           if ((qx - sp.x) * nx + (qz - sp.z) * nz < 1) continue;
-          const d = Math.hypot(qx - sp.x, qz - sp.z);
+          const d = hyp(qx - sp.x, qz - sp.z);
           if (d > 24 || d >= bd) continue;
           let ox = -ez / L,
             oz = ex / L;
@@ -379,7 +379,7 @@ const CASA = (() => {
   // ---------- E near the estate agency, inside your home (the TV, the bed)
   function nearInmo() {
     if (!inmoDoor || !data().intro || PLAYER.car || PLAYER.interior) return false;
-    return Math.hypot(PLAYER.x - inmoDoor.x, PLAYER.z - inmoDoor.z) < 3.4;
+    return hyp(PLAYER.x - inmoDoor.x, PLAYER.z - inmoDoor.z) < 3.4;
   }
   function homeHere() {
     const it = PLAYER.interior;
@@ -398,8 +398,8 @@ const CASA = (() => {
   }
   // the TV or the bed: the nearer one (in the little flat they are close)
   function which(H) {
-    const dt = Math.hypot(PLAYER.x - H.tv.x, PLAYER.z - H.tv.z),
-      db = Math.hypot(PLAYER.x - H.bed.x, PLAYER.z - H.bed.z);
+    const dt = hyp(PLAYER.x - H.tv.x, PLAYER.z - H.tv.z),
+      db = hyp(PLAYER.x - H.bed.x, PLAYER.z - H.bed.z);
     if (db < 1.9 && db <= dt) return 'bed';
     if (dt < 2.2) return 'tv';
     if (db < 1.9) return 'bed';

@@ -39,7 +39,7 @@ const PIXKIT = (() => {
   const perp = (a, b) => {
     const dx = b[0] - a[0],
       dy = b[1] - a[1],
-      l = Math.hypot(dx, dy) || 1;
+      l = hyp(dx, dy) || 1;
     return [-dy / l, dx / l];
   };
   /** the shapes the parts are made of, in body units: X / Y turn a point into pixels, u is the pixels per unit */

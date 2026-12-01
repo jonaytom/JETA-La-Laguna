@@ -407,7 +407,7 @@ const AUDIO = (() => {
         skidG.gain.setTargetAtTime(0, t, 0.05);
       }
       let sd = 1e9;
-      for (const c of CARS) if (c.siren) sd = Math.min(sd, Math.hypot(c.x - PLAYER.x, c.z - PLAYER.z));
+      for (const c of CARS) if (c.siren) sd = Math.min(sd, hyp(c.x - PLAYER.x, c.z - PLAYER.z));
       // v1.4.19 (Jonay: «debería ser más suave y sonar más bajo cuanto más lejos esté la policía»): quieter (0.035 at
       // most, before 0.09) and fading with distance like a real sound (half at 25 m, a tenth at ~90 m, silent past 450 m),
       // and muffled when far

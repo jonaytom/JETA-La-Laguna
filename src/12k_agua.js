@@ -25,7 +25,7 @@ function k3Chase(S, K, dt, v, far, failMsg, hp) {
     S.trk = 0.8;
     K.track(c.x, c.z);
   }
-  if (Math.hypot(PLAYER.x - c.x, PLAYER.z - c.z) > far) {
+  if (hyp(PLAYER.x - c.x, PLAYER.z - c.z) > far) {
     s2Fail(failMsg);
     return null;
   }
@@ -97,7 +97,7 @@ function k3Street(x, z, dMin, dMax) {
     const a = Math.random() * 6.283,
       d = rnd(dMin, dMax);
     const s = s2Spot(x + Math.sin(a) * d, z + Math.cos(a) * d);
-    if (worldEdgeDist(s[0], s[1]) > 120 && Math.hypot(s[0] - x, s[1] - z) > dMin * 0.7) return s;
+    if (worldEdgeDist(s[0], s[1]) > 120 && hyp(s[0] - x, s[1] - z) > dMin * 0.7) return s;
   }
   return s2Spot(x + dMin, z);
 }
@@ -105,7 +105,7 @@ function k3Fountain(x, z) {
   let best = null,
     bd = 1e9;
   for (const f of PK2.fountains) {
-    const d = Math.hypot(f[0] - x, f[1] - z);
+    const d = hyp(f[0] - x, f[1] - z);
     if (d < bd) {
       bd = d;
       best = f;
@@ -176,7 +176,7 @@ const M_RIFLE = {
           return;
         }
         this.st.step = 1;
-        const sh = AGUA.shops.slice().sort((a, b) => Math.hypot(a.x - PLAYER.x, a.z - PLAYER.z) - Math.hypot(b.x - PLAYER.x, b.z - PLAYER.z))[0];
+        const sh = AGUA.shops.slice().sort((a, b) => hyp(a.x - PLAYER.x, a.z - PLAYER.z) - hyp(b.x - PLAYER.x, b.z - PLAYER.z))[0];
         if (!sh) {
           giveRifle(true);
           this.toFountain();
@@ -358,7 +358,7 @@ function secretaInit() {
     z = c[1];
   if (rd) {
     const w = DATA.R[rd.ri][2] || 7,
-      L = Math.hypot(rd.dx, rd.dz) || 1;
+      L = hyp(rd.dx, rd.dz) || 1;
     const nx = -rd.dz / L,
       nz = rd.dx / L;
     [x, z] = safeSpot(rd.x + nx * (w / 2 + 2.2), rd.z + nz * (w / 2 + 2.2), 0.6);
@@ -435,7 +435,7 @@ const S_SEGUIR = {
     if (!S || !S.step) return;
     if (S.step === 1) {
       const c = S.car;
-      const d = Math.hypot(PLAYER.x - c.x, PLAYER.z - c.z);
+      const d = hyp(PLAYER.x - c.x, PLAYER.z - c.z);
       S.trk = (S.trk || 0) - dt;
       if (S.trk <= 0) {
         S.trk = 0.8;
@@ -579,7 +579,7 @@ const S_AMANO = {
     const K = K3();
     this.st = { step: 0 };
     const f = COURTS.filter((c) => c.sport === 'fut' && c.gate === 'court' && !c.final && c.kind !== 'fs').sort(
-      (a, b) => Math.hypot(a.cx - PLAYER.x, a.cz - PLAYER.z) - Math.hypot(b.cx - PLAYER.x, b.cz - PLAYER.z)
+      (a, b) => hyp(a.cx - PLAYER.x, a.cz - PLAYER.z) - hyp(b.cx - PLAYER.x, b.cz - PLAYER.z)
     )[0];
     K.talk(
       [
@@ -974,7 +974,7 @@ const S_GOFIO = {
 // EL OBISPO (5–8)
 function churchNear(x, z) {
   const L = (typeof CHURCHES !== 'undefined' ? CHURCHES : []).filter((c) => c.name && !/Catedral/.test(c.name));
-  return L.sort((a, b) => Math.hypot(a.cx - x, a.cz - z) - Math.hypot(b.cx - x, b.cz - z))[0] || null;
+  return L.sort((a, b) => hyp(a.cx - x, a.cz - z) - hyp(b.cx - x, b.cz - z))[0] || null;
 }
 const M_OBISPO_5 = {
   title: 'Fuego en la ermita',
@@ -1044,7 +1044,7 @@ const M_OBISPO_5 = {
           b2('6 fuegos') +
           '! Si te quedas sin agua, a la ' +
           b2('fuente') +
-          (f ? ` (a ${Math.round(Math.hypot(f[0] - S.c[0], f[1] - S.c[1]))} m)` : '')
+          (f ? ` (a ${Math.round(hyp(f[0] - S.c[0], f[1] - S.c[1]))} m)` : '')
       );
     }
   }
@@ -1079,13 +1079,13 @@ const M_OBISPO_6 = {
             const d = streetDoor(c.cx, c.cz);
             return d ? [d.x, d.z] : null;
           })
-          .filter((p) => p && Math.hypot(p[0] - home[0], p[1] - home[1]) < 600 && Math.hypot(p[0] - home[0], p[1] - home[1]) > 60);
+          .filter((p) => p && hyp(p[0] - home[0], p[1] - home[1]) < 600 && hyp(p[0] - home[0], p[1] - home[1]) > 60);
         const pts = [];
         let cur = home;
         while (pts.length < 4 && cand.length) {
-          cand.sort((p, q) => Math.hypot(p[0] - cur[0], p[1] - cur[1]) - Math.hypot(q[0] - cur[0], q[1] - cur[1]));
+          cand.sort((p, q) => hyp(p[0] - cur[0], p[1] - cur[1]) - hyp(q[0] - cur[0], q[1] - cur[1]));
           cur = cand.shift();
-          if (!pts.some((q) => Math.hypot(q[0] - cur[0], q[1] - cur[1]) < 60)) pts.push(cur);
+          if (!pts.some((q) => hyp(q[0] - cur[0], q[1] - cur[1]) < 60)) pts.push(cur);
         }
         if (pts.length < 2) for (let i = 0; i < 3; i++) pts.push([home[0] + Math.cos(i * 2.1) * 160, home[1] + Math.sin(i * 2.1) * 160]);
         pts.push(home);
@@ -1359,7 +1359,7 @@ function k3RaceUpdate(m, dt, win, lose) {
     S = m.st;
   if (!S || !S.go || S.done) return;
   for (const r of S.rv) {
-    const d = Math.hypot(PLAYER.x - r.c.x, PLAYER.z - r.c.z);
+    const d = hyp(PLAYER.x - r.c.x, PLAYER.z - r.c.z);
     const ahead = r.P.s > S.myS;
     if (s2DriveCar(r.c, r.P, dt, r.top, () => (ahead ? (d > 160 ? 0.82 : 0.97) : d > 160 ? 1.12 : 1.02))) {
       S.done = true;
@@ -1449,7 +1449,7 @@ const C_PISTA = {
         pts = [];
       const n = (s, o) => {
         const q = R.at(s),
-          L = Math.hypot(q[2], q[3]) || 1;
+          L = hyp(q[2], q[3]) || 1;
         return [q[0] + (q[3] / L) * o, q[1] - (q[2] / L) * o];
       };
       for (let s = 40; s <= R.tot - 60; s += 25) pts.push(...n(s, 6));

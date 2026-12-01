@@ -64,7 +64,7 @@ function trinidadGeo() {
 function trinidadGeoPart2(A, B) {
   const mk = (c) => {
     const s = [0];
-    for (let i = 1; i < c.pts.length; i++) s.push(s[i - 1] + Math.hypot(c.pts[i][0] - c.pts[i - 1][0], c.pts[i][1] - c.pts[i - 1][1]));
+    for (let i = 1; i < c.pts.length; i++) s.push(s[i - 1] + hyp(c.pts[i][0] - c.pts[i - 1][0], c.pts[i][1] - c.pts[i - 1][1]));
     c.s = s;
     c.len = s[s.length - 1];
     c.at = (q) => {
@@ -88,7 +88,7 @@ function trinidadGeoPart2(A, B) {
         const t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / L2, 0, 1);
         const px = a[0] + dx * t,
           pz = a[1] + dz * t,
-          d = Math.hypot(x - px, z - pz);
+          d = hyp(x - px, z - pz);
         if (d < best.d) best = { d, s: c.s[i] + t * Math.sqrt(L2), px, pz };
       }
       return best;
@@ -123,14 +123,14 @@ function trinidadGeoPart1(rs) {
   const P = (ri, i) => [DATA.R[ri][4][i], DATA.R[ri][4][i + 1]],
     first = (ri) => P(ri, 0),
     last = (ri) => P(ri, DATA.R[ri][4].length - 2);
-  const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.6;
+  const near = (a, b) => hyp(a[0] - b[0], a[1] - b[1]) < 0.6;
   const plaza = typeof PLAZA !== 'undefined' ? [PLAZA.x, PLAZA.z] : [0, 0];
   const chain = (fwd) => {
     // fwd: follow the way direction (starts at the top); else backwards (ends at the top)
     let cur = rs.slice().sort((a, b) => {
       const pa = fwd ? first(a) : last(a),
         pb = fwd ? first(b) : last(b);
-      return Math.hypot(pa[0] - plaza[0], pa[1] - plaza[1]) - Math.hypot(pb[0] - plaza[0], pb[1] - plaza[1]);
+      return hyp(pa[0] - plaza[0], pa[1] - plaza[1]) - hyp(pb[0] - plaza[0], pb[1] - plaza[1]);
     })[0];
     const used = new Set([cur]);
     const pts = [];
@@ -252,7 +252,7 @@ function trinidadFill() {
           bd = 1e9;
         for (const i of near) {
           const bb = boxes[i];
-          const d = Math.hypot((bb[0] + bb[1]) / 2 - poly[0][0], (bb[2] + bb[3]) / 2 - poly[0][1]);
+          const d = hyp((bb[0] + bb[1]) / 2 - poly[0][0], (bb[2] + bb[3]) / 2 - poly[0][1]);
           if (d < bd && DATA.B[i][1] !== 4) {
             bd = d;
             nb0 = DATA.B[i];
@@ -321,7 +321,7 @@ function trinidadFillPart1(T) {
         dz = t[i + 3] - t[i + 1],
         L2 = dx * dx + dz * dz || 1;
       const u = clamp(((x - t[i]) * dx + (z - t[i + 1]) * dz) / L2, 0, 1);
-      if (Math.hypot(x - t[i] - dx * u, z - t[i + 1] - dz * u) < m) return true;
+      if (hyp(x - t[i] - dx * u, z - t[i + 1] - dz * u) < m) return true;
     }
     return false;
   };
@@ -339,7 +339,7 @@ function triRampZone(x, z, R = 4.6) {
     dz = r.z1 - r.z0,
     L2 = dx * dx + dz * dz || 1;
   const t = clamp(((x - r.x0) * dx + (z - r.z0) * dz) / L2, -0.08, 1.05);
-  return Math.hypot(x - r.x0 - dx * t, z - r.z0 - dz * t) < R;
+  return hyp(x - r.x0 - dx * t, z - r.z0 - dz * t) < R;
 }
 // ---------- paint on the asphalt: a canvas texture on a grid that follows the ground
 function triDecal(cx, cz, ux, uz, len, wid, draw, y0 = 0.19, spacing = 2) {
@@ -434,7 +434,7 @@ function trinidadParking() {
       cz = (a.pz + b.pz) / 2;
     const dx = b.px - a.px,
       dz = b.pz - a.pz,
-      L = Math.hypot(dx, dz) || 1;
+      L = hyp(dx, dz) || 1;
     const along = T.A.at(a.s);
     // The grid covers the track bed, which is higher than the adjacent asphalt.
     const grid = triDecal(cx, cz, along.ux, along.uz, 12, Math.max(4, L - T.A.w - 0.6), yellowBox, YOFF.tram + 0.07, 0.65);
@@ -449,11 +449,11 @@ function trinidadParking() {
         triDecal(p.x, p.z, p.ux, p.uz, 3.2, c.w - 0.4, (x, w, h, k) => zebra(x, w, h, k));
       }
     const pzr = DATA.R[b.ri][4];
-    const st = Math.hypot(pzr[0] - b.px, pzr[1] - b.pz) < 2 ? 0 : pzr.length - 2;
+    const st = hyp(pzr[0] - b.px, pzr[1] - b.pz) < 2 ? 0 : pzr.length - 2;
     const nxt = st === 0 ? 2 : pzr.length - 4;
     const ux = pzr[nxt] - pzr[st],
       uz = pzr[nxt + 1] - pzr[st + 1],
-      Lp = Math.hypot(ux, uz) || 1;
+      Lp = hyp(ux, uz) || 1;
     const q = [b.px + (ux / Lp) * (T.B.w / 2 + 3.5), b.pz + (uz / Lp) * (T.B.w / 2 + 3.5)];
     markClear(q[0], q[1], ux / Lp, uz / Lp, 3.2, DATA.R[b.ri][2] - 0.4);
     triDecal(q[0], q[1], ux / Lp, uz / Lp, 3.2, DATA.R[b.ri][2] - 0.4, (x, w, h, k) => zebra(x, w, h, k));
@@ -538,12 +538,12 @@ function trinidadParkingPart2(r, B, T, DEPTH, frame) {
   for (let k = 0; k < N.length; k++) {
     const a = N[Math.max(0, k - 1)],
       b = N[Math.min(N.length - 1, k + 1)],
-      L = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+      L = hyp(b.x - a.x, b.z - a.z) || 1;
     N[k].y = gmin(N[k].x, N[k].z, (b.x - a.x) / L, (b.z - a.z) / L) - DEPTH;
   }
   for (let pass = 0; pass < 2; pass++)
     for (let k = 1; k < N.length; k++) {
-      const d = Math.hypot(N[k].x - N[k - 1].x, N[k].z - N[k - 1].z),
+      const d = hyp(N[k].x - N[k - 1].x, N[k].z - N[k - 1].z),
         lim = d * 0.06;
       N[k].y = clamp(N[k].y, N[k - 1].y - lim, N[k - 1].y + lim);
       N[k - 1].y = Math.min(N[k - 1].y, N[k].y + lim);
@@ -552,7 +552,7 @@ function trinidadParkingPart2(r, B, T, DEPTH, frame) {
   for (let k = 0; k < nSeg; k++) {
     const a = N[k],
       b = N[k + 1];
-    const L0 = Math.hypot(b.x - a.x, b.z - a.z),
+    const L0 = hyp(b.x - a.x, b.z - a.z),
       ux = (b.x - a.x) / L0,
       uz = (b.z - a.z) / L0;
     const e0 = k > 0 ? 1 : 0,
@@ -640,14 +640,14 @@ function trinidadArcades() {
     // the building just behind the pavement there, and its edge facing the avenue
     let best = null;
     for (const b of BUILD) {
-      if (!b.pts || Math.hypot(b.cx - p.x, b.cz - p.z) > 45) continue;
+      if (!b.pts || hyp(b.cx - p.x, b.cz - p.z) > 45) continue;
       for (let i = 0; i < b.pts.length; i++) {
         const a = b.pts[i],
           e = b.pts[(i + 1) % b.pts.length];
         const mx = (a[0] + e[0]) / 2,
           mz = (a[1] + e[1]) / 2;
         const r = c.proj(mx, mz);
-        const L = Math.hypot(e[0] - a[0], e[1] - a[1]);
+        const L = hyp(e[0] - a[0], e[1] - a[1]);
         if (L < 8 || r.d > k + 2.5 || Math.abs(r.s - sp.s) > 30) continue;
         const par = Math.abs(((e[0] - a[0]) * p.ux + (e[1] - a[1]) * p.uz) / L);
         if (par < 0.9) continue;
@@ -700,7 +700,7 @@ function trinidadArcadeEdges(pts, cx, cz) {
   for (let i = 0; i < n; i++) {
     const p = pts[i],
       q = pts[(i + 1) % n],
-      L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      L = hyp(q[0] - p[0], q[1] - p[1]);
     // (v1.4.53, Jonay: «el hueco bajo los edificios no tiene muros dividiéndolo, es como un túnel continuo»: since the
     // Catastro's houses came in (1.4.48) many facades are 3–6 m wide and were left without arcade, closing the corridor:
     // every facade of 2.5 m or more, and depth for the arcade and 0.8 m behind it)
@@ -736,7 +736,7 @@ function trinidadArcadeTop(p, q, y0, fh) {
 }
 /** the collisions of an arcade edge: the shop fronts at the back, the two ends and the pillars */
 function trinidadArcadeCol(p, q) {
-  const L = Math.hypot(q[0] - p[0], q[1] - p[1]),
+  const L = hyp(q[0] - p[0], q[1] - p[1]),
     ux = (q[0] - p[0]) / L,
     uz = (q[1] - p[1]) / L;
   // inward = minus the outward normal (uz, −ux) of a counter-clockwise footprint
@@ -753,7 +753,7 @@ const trinidadArcadePillars = (L) => {
 };
 /** draws an arcade edge: the facade from the arcade's top up, the shop fronts at the back, the ceiling, the ends and the pillars */
 function trinidadArcadeEdge(A, T0, p, q, nb, fh, y0, bot, wallTop, col, tl, out, cx, cz) {
-  const L = Math.hypot(q[0] - p[0], q[1] - p[1]),
+  const L = hyp(q[0] - p[0], q[1] - p[1]),
     ux = (q[0] - p[0]) / L,
     uz = (q[1] - p[1]) / L,
     D = TRI_ARC.D;

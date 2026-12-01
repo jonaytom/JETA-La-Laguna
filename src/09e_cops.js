@@ -117,7 +117,7 @@ function updateCops(dt) {
   for (const c of COPS.slice()) {
     const dx = PLAYER.x - c.x,
       dz = PLAYER.z - c.z,
-      dist = Math.hypot(dx, dz);
+      dist = hyp(dx, dz);
     if (stars <= 0 || PLAYER.dead) {
       c.t += dt;
       if (c.t > 3 || dist > 60) {
@@ -149,7 +149,7 @@ function updateCops(dt) {
     }
     if (!los && c.path) {
       const p = c.path;
-      while (c.wp < p.length / 2 - 1 && Math.hypot(p[c.wp * 2] - c.x, p[c.wp * 2 + 1] - c.z) < 2) c.wp++;
+      while (c.wp < p.length / 2 - 1 && hyp(p[c.wp * 2] - c.x, p[c.wp * 2 + 1] - c.z) < 2) c.wp++;
       tx = p[c.wp * 2];
       tz = p[c.wp * 2 + 1];
     }
@@ -188,7 +188,7 @@ function updateCops(dt) {
     // move (with a side-step when blocked by a wall)
     let mx = tx - c.x,
       mz = tz - c.z;
-    const L = Math.hypot(mx, mz) || 1;
+    const L = hyp(mx, mz) || 1;
     mx /= L;
     mz /= L;
     if (c.sideT > 0) {
@@ -197,7 +197,7 @@ function updateCops(dt) {
       const ox = mx;
       mx = mx * 0.3 + mz * s;
       mz = mz * 0.3 - ox * s;
-      const l2 = Math.hypot(mx, mz) || 1;
+      const l2 = hyp(mx, mz) || 1;
       mx /= l2;
       mz /= l2;
     }
@@ -216,7 +216,7 @@ function updateCops(dt) {
       c.z = q[1];
     }
     if (sp > 0) {
-      const real = Math.hypot(c.x - ox, c.z - oz);
+      const real = hyp(c.x - ox, c.z - oz);
       if (real < sp * dt * 0.35) c.stuck += dt;
       else c.stuck = Math.max(0, c.stuck - dt);
       if (c.stuck > 0.35) {
@@ -231,7 +231,7 @@ function updateCops(dt) {
       if (o !== c) {
         const ex = c.x - o.x,
           ez = c.z - o.z,
-          e = Math.hypot(ex, ez);
+          e = hyp(ex, ez);
         if (e < 0.8 && e > 1e-3) {
           c.x += (ex / e) * (0.8 - e) * 0.5;
           c.z += (ez / e) * (0.8 - e) * 0.5;
@@ -260,7 +260,7 @@ function updateCopsPart1(dt) {
   if (stars > 0 && !PLAYER.car && !PLAYER.interior) {
     for (const car of CARS) {
       if (car.type !== 'police' || car.driver !== 'police' || car.bailed) continue;
-      const d = Math.hypot(car.x - PLAYER.x, car.z - PLAYER.z);
+      const d = hyp(car.x - PLAYER.x, car.z - PLAYER.z);
       const slowNear = d < 55 && d > 6 && car.speed < 2.5;
       car.slowT = slowNear ? (car.slowT || 0) + dt : 0;
       const blocked = d < 35 && car.ai && car.ai.rev > 0;
@@ -277,10 +277,10 @@ function updateCopsPart1(dt) {
 }
 // officers on foot also count for "seen" and for getting busted
 function copsSee() {
-  for (const c of COPS) if (Math.hypot(c.x - PLAYER.x, c.z - PLAYER.z) < 45 && copLineOfSight(c)) return true;
+  for (const c of COPS) if (hyp(c.x - PLAYER.x, c.z - PLAYER.z) < 45 && copLineOfSight(c)) return true;
   return false;
 }
 function copsNear() {
-  for (const c of COPS) if (Math.hypot(c.x - PLAYER.x, c.z - PLAYER.z) < 1.8) return true;
+  for (const c of COPS) if (hyp(c.x - PLAYER.x, c.z - PLAYER.z) < 1.8) return true;
   return false;
 }

@@ -90,7 +90,7 @@ function minRect(pts) {
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i],
       q = pts[(i + 1) % pts.length];
-    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const L = hyp(q[0] - p[0], q[1] - p[1]);
     if (L < 1) continue;
     const ux = (q[0] - p[0]) / L,
       uz = (q[1] - p[1]) / L;
@@ -344,10 +344,10 @@ for (const c of EXTRA_SALUD)
       const p = r[4],
         n = p.length;
       if (n < 4 || r[1] < 0 || STR[r[1]] !== c.trim.name) continue;
-      if (Math.hypot(p[n - 2] - c.trim.end[0], p[n - 1] - c.trim.end[1]) < 2) {
+      if (hyp(p[n - 2] - c.trim.end[0], p[n - 1] - c.trim.end[1]) < 2) {
         p[n - 2] = c.trim.to[0];
         p[n - 1] = c.trim.to[1];
-      } else if (Math.hypot(p[0] - c.trim.end[0], p[1] - c.trim.end[1]) < 2) {
+      } else if (hyp(p[0] - c.trim.end[0], p[1] - c.trim.end[1]) < 2) {
         p[0] = c.trim.to[0];
         p[1] = c.trim.to[1];
       }
@@ -431,7 +431,7 @@ function buildExtraSaludEachPart1(P, lerp2, c, prism, brick, grey, roofM) {
   prism(main, gy + 4.4, gy + 8.2, grey);
   prism(main, gy + 8.2, gy + 8.5, roofM);
   // the front to the avenue (edge sw→se): windows, glass door, sign, railings with a gate, respawn spot
-  const L = Math.hypot(se[0] - sw[0], se[1] - sw[1]),
+  const L = hyp(se[0] - sw[0], se[1] - sw[1]),
     ux = (se[0] - sw[0]) / L,
     uz = (se[1] - sw[1]) / L;
   return { gy, sw, L, ux, uz };

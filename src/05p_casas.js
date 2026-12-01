@@ -323,7 +323,7 @@ function wallsOffReserved(list) {
         z0 = c[i + 1],
         x1 = c[i + 2],
         z1 = c[i + 3];
-      const L = i + 3 < c.length ? Math.hypot(x1 - x0, z1 - z0) : 0,
+      const L = i + 3 < c.length ? hyp(x1 - x0, z1 - z0) : 0,
         n = Math.max(1, Math.ceil(L / 0.5));
       for (let k = 0; k < (i + 3 < c.length ? n : 1); k++) {
         const x = L ? x0 + ((x1 - x0) * k) / n : x0,
@@ -357,7 +357,7 @@ function reservedPlotsClear() {
     for (let k = 0; k < c.length; k += 2) ((cx += c[k]), (cz += c[k + 1]));
     cx /= c.length / 2;
     cz /= c.length / 2;
-    if (P.some(([px, pz, inP]) => Math.hypot(px - cx, pz - cz) < 60 && (inP(cx, cz) || pip(px, pz, c)))) {
+    if (P.some(([px, pz, inP]) => hyp(px - cx, pz - cz) < 60 && (inP(cx, cz) || pip(px, pz, c)))) {
       gone.push([Math.round(cx), Math.round(cz)]);
       DATA.B.splice(i, 1);
     }
@@ -651,7 +651,7 @@ const GARAJE = (() => {
   }
   function near() {
     if (!S || PLAYER.car || PLAYER.interior || PLAYER.dead) return false;
-    return Math.hypot(PLAYER.x - S.button[0], PLAYER.z - S.button[1]) < 1.9;
+    return hyp(PLAYER.x - S.button[0], PLAYER.z - S.button[1]) < 1.9;
   }
   function prompt() {
     return near() ? `${CONTROLS.kbd('use')} ${open ? 'Cerrar el garaje' : 'Pulsar el botón del garaje'}` : '';
@@ -686,15 +686,15 @@ const GARAJE = (() => {
     th += clamp(t - th, -dt * 1.3, dt * 1.3);
     S.hinge.rotation.x = th;
     if (open && th > 1.1) for (let k = 0; k < 4; k++) COL.segs[S.doorSeg * 4 + k] = 1e7;
-    const dp = Math.hypot(PLAYER.x - S.spot[0], PLAYER.z - S.spot[1]);
+    const dp = hyp(PLAYER.x - S.spot[0], PLAYER.z - S.spot[1]);
     if (car && (car.dead || !CARS.includes(car))) car = null;
     // left far away and not being driven: back home (and the door shut)
     if (
       car &&
       car.driver !== 'player' &&
       PLAYER.car !== car &&
-      Math.hypot(car.x - S.spot[0], car.z - S.spot[1]) > 30 &&
-      Math.hypot(PLAYER.x - car.x, PLAYER.z - car.z) > 350 &&
+      hyp(car.x - S.spot[0], car.z - S.spot[1]) > 30 &&
+      hyp(PLAYER.x - car.x, PLAYER.z - car.z) > 350 &&
       dp > 250
     ) {
       car.remove();
@@ -709,8 +709,8 @@ const GARAJE = (() => {
       moto &&
       moto.driver !== 'player' &&
       PLAYER.car !== moto &&
-      Math.hypot(moto.x - S.motoSpot[0], moto.z - S.motoSpot[1]) > 30 &&
-      Math.hypot(PLAYER.x - moto.x, PLAYER.z - moto.z) > 350 &&
+      hyp(moto.x - S.motoSpot[0], moto.z - S.motoSpot[1]) > 30 &&
+      hyp(PLAYER.x - moto.x, PLAYER.z - moto.z) > 350 &&
       dp > 250
     ) {
       moto.remove();

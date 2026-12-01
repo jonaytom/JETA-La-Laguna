@@ -218,13 +218,13 @@ function buildBigStoresEachPart2(s, best, bg, fg) {
 }
 /** (v1.1.7, code quality) part of buildBigStoresEach: pick the facade facing the largest nearby lot (or the longest edge) */
 function buildBigStoresEachPart1(s) {
-  if (s.name === 'Mercadona' && Math.hypot(s.cx + 831, s.cz + 387) < 12) s.mainStreet = /Marqués de Celada/; // real main entrance on Marqués de Celada (n.º 55)
+  if (s.name === 'Mercadona' && hyp(s.cx + 831, s.cz + 387) < 12) s.mainStreet = /Marqués de Celada/; // real main entrance on Marqués de Celada (n.º 55)
   const [bg, fg] = STORE_STYLE[s.name] || ['#333', '#fff'];
   // pick the facade facing the largest nearby lot (or the longest edge)
   let lot = null,
     bd = 260;
   for (const l of LOTS) {
-    const d = Math.hypot(l.cx - s.cx, l.cz - s.cz);
+    const d = hyp(l.cx - s.cx, l.cz - s.cz);
     if (d < bd && l.area > 800) {
       bd = d;
       lot = l;
@@ -236,7 +236,7 @@ function buildBigStoresEachPart1(s) {
   for (let i = 0; i < n; i++) {
     const p = s.pts[i],
       q = s.pts[(i + 1) % n];
-    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const L = hyp(q[0] - p[0], q[1] - p[1]);
     if (L < 12) continue;
     const nx = (q[1] - p[1]) / L,
       nz = -(q[0] - p[0]) / L;
@@ -251,7 +251,7 @@ function buildBigStoresEachPart1(s) {
     if (lot) {
       const dx = lot.cx - mx,
         dz = lot.cz - mz,
-        dl = Math.hypot(dx, dz) || 1;
+        dl = hyp(dx, dz) || 1;
       sc += 80 * ((dx * nx + dz * nz) / dl);
     }
     const rdn = ROADSEG.nearest(mx + nx * 6, mz + nz * 6);
@@ -273,7 +273,7 @@ function buildCommercialInteriors() {
     for (const f of cs) {
       if (doors.length >= 3) break;
       if (f.sc < 0) continue;
-      if (doors.some((d) => Math.abs(d.nx * f.nx + d.nz * f.nz) > 0.9 && Math.hypot(d.x - f.mx, d.z - f.mz) < 30)) continue;
+      if (doors.some((d) => Math.abs(d.nx * f.nx + d.nz * f.nz) > 0.9 && hyp(d.x - f.mx, d.z - f.mz) < 30)) continue;
       doors.push({ x: f.mx + f.nx * 0.4, z: f.mz + f.nz * 0.4, nx: f.nx, nz: f.nz });
     }
     buildHyperInterior(

@@ -59,9 +59,9 @@ const FOOD = (() => {
     const mat = new THREE.SpriteMaterial({ map: (icon = iconTex()), depthTest: true, transparent: true });
     for (const { s } of cands) {
       if (shops.length >= 26) break;
-      if (shops.some((o) => Math.hypot(o.x - s[0], o.z - s[1]) < 220)) continue;
+      if (shops.some((o) => hyp(o.x - s[0], o.z - s[1]) < 220)) continue;
       const sp = safeSpot(s[0], s[1], 0.5);
-      if (Math.hypot(sp[0] - s[0], sp[1] - s[1]) > 14) continue;
+      if (hyp(sp[0] - s[0], sp[1] - s[1]) > 14) continue;
       const name = s[3] || GENN[s[2]];
       const spr = new THREE.Sprite(mat);
       spr.scale.set(1.1, 1.1, 1);
@@ -74,13 +74,13 @@ const FOOD = (() => {
   }
   function nearShop() {
     if (PLAYER.car || PLAYER.interior) return null;
-    for (const s of shops) if (Math.hypot(PLAYER.x - s.x, PLAYER.z - s.z) < 3.2) return s;
+    for (const s of shops) if (hyp(PLAYER.x - s.x, PLAYER.z - s.z) < 3.2) return s;
     return null;
   }
   function nearCounter() {
     const it = PLAYER.interior;
     if (!it || !it.bar || PLAYER.car) return null;
-    return Math.hypot(PLAYER.x - it.bar.x, PLAYER.z - it.bar.z) < 3.4 ? { x: it.bar.x, z: it.bar.z, type: 'C', name: it.name, counter: true } : null;
+    return hyp(PLAYER.x - it.bar.x, PLAYER.z - it.bar.z) < 3.4 ? { x: it.bar.x, z: it.bar.z, type: 'C', name: it.name, counter: true } : null;
   }
   function near() {
     return nearShop() || nearCounter();
@@ -150,7 +150,7 @@ const FOOD = (() => {
     let b = null,
       bd = 1e9;
     for (const s of shops) {
-      const d = Math.hypot(s.x - x, s.z - z);
+      const d = hyp(s.x - x, s.z - z);
       if (d < bd) {
         bd = d;
         b = s;

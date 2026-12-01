@@ -12,7 +12,7 @@ function perazaStand(style, pts, cx, cz) {
     const a = DATA.A.find((q) => q[1] >= 0 && /Estadio Municipal Francisco Peraza/.test(STR[q[1]]));
     PERAZA.area = a ? a[2] : false;
   }
-  if (!PERAZA.area || Math.hypot(cx - PERAZA.cx, cz - PERAZA.cz) > 140) return false;
+  if (!PERAZA.area || hyp(cx - PERAZA.cx, cz - PERAZA.cz) > 140) return false;
   if (!pts.some((p) => pip(p[0], p[1], PERAZA.area)) && !pip(cx, cz, PERAZA.area)) return false;
   PERAZA.stands.push(pts);
   for (let i = 0; i < pts.length; i++) {
@@ -40,7 +40,7 @@ function perazaSeatTex() {
   return PERAZA_SEATS;
 }
 function buildPeraza() {
-  const P = SPORTS.pitches.find((q) => Math.hypot(q.cx - PERAZA.cx, q.cz - PERAZA.cz) < 25);
+  const P = SPORTS.pitches.find((q) => hyp(q.cx - PERAZA.cx, q.cz - PERAZA.cz) < 25);
   if (!P || !PERAZA.stands.length) return;
   let { dPitch, seatM, roofM, postM, big, root } = buildPerazaPart1(P);
   for (const pts of PERAZA.stands) {
@@ -74,7 +74,7 @@ function buildPerazaEach(pts, big, seatM, root, dPitch, roofM, postM) {
     let acc2 = 99;
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
-      acc2 += Math.hypot(pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]);
+      acc2 += hyp(pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]);
       if (t[i] < 0.85 || acc2 < 12) continue;
       acc2 = 0;
       const h = ry - g[i];
@@ -241,7 +241,7 @@ function buildPerazaPart1(P) {
   const dPitch = (x, z) => {
     const u = (x - P.cx) * F.ux + (z - P.cz) * F.uz,
       v = (x - P.cx) * F.vx + (z - P.cz) * F.vz;
-    return Math.hypot(Math.max(0, Math.abs(u - uc) - P.len / 2), Math.max(0, Math.abs(v - vc) - P.wid / 2));
+    return hyp(Math.max(0, Math.abs(u - uc) - P.len / 2), Math.max(0, Math.abs(v - vc) - P.wid / 2));
   };
   const seatM = new THREE.MeshStandardMaterial({ map: perazaSeatTex(), roughness: 0.8 }),
     wallM = M(0xc9c4b8, 0.9),
@@ -342,7 +342,7 @@ function buildRiosHallPart1(pts) {
     const j = (i + 1) % n,
       p = pts[i],
       q = pts[j],
-      L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      L = hyp(q[0] - p[0], q[1] - p[1]);
     const u0 = acc / 4,
       u1 = (acc + L) / 4;
     acc += L;

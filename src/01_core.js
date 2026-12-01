@@ -72,7 +72,7 @@ function worldEdgeDist(x, z) {
     else {
       const dx = Math.max(R.x0 - x, 0, x - R.x1),
         dz = Math.max(R.z0 - z, 0, z - R.z1);
-      d = Math.min(d, Math.hypot(dx, dz));
+      d = Math.min(d, hyp(dx, dz));
     }
   }
   return d;
@@ -186,7 +186,7 @@ function propagateLanes() {
     const o = c.slice(i0, i1 + 2);
     if (i0 > 0) o.unshift(...edge(c[i0], c[i0 + 1], c[i0 - 2], c[i0 - 1]));
     if (i1 < c.length - 2) o.push(...edge(c[i1], c[i1 + 1], c[i1 + 2], c[i1 + 3]));
-    if (o.length < 4 || Math.hypot(o[o.length - 2] - o[0], o[o.length - 1] - o[1]) < 2) return false;
+    if (o.length < 4 || hyp(o[o.length - 2] - o[0], o[o.length - 1] - o[1]) < 2) return false;
     r[4] = o;
     return true;
   });
@@ -200,7 +200,7 @@ function propagateLanes() {
       CS = 20;
     const lenOf = (c) => {
       let L = 0;
-      for (let i = 2; i < c.length; i += 2) L += Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
+      for (let i = 2; i < c.length; i += 2) L += hyp(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
       return L;
     };
     R.forEach((r, ri) => {
@@ -227,7 +227,7 @@ function propagateLanes() {
           dz = bz - az,
           L2 = dx * dx + dz * dz || 1,
           t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
-        if (Math.hypot(x - ax - dx * t, z - az - dz * t) < 1.2) out.add(rj);
+        if (hyp(x - ax - dx * t, z - az - dz * t) < 1.2) out.add(rj);
       }
     };
     const drop = new Set();
@@ -237,7 +237,7 @@ function propagateLanes() {
         cnt = new Map();
       let n = 0;
       for (let i = 0; i + 3 < c.length; i += 2) {
-        const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]),
+        const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]),
           m = Math.max(1, Math.floor(L / 3));
         for (let k = 0; k < m; k++) {
           const seen = new Set();
@@ -357,7 +357,7 @@ for (const rd of DATA.R) {
     const c = r[4];
     for (const b of RB) {
       let ok = true;
-      for (let i = 0; i < c.length && ok; i += 2) if (Math.abs(Math.hypot(c[i] - b[0], c[i + 1] - b[1]) - b[2]) > 3) ok = false;
+      for (let i = 0; i < c.length && ok; i += 2) if (Math.abs(hyp(c[i] - b[0], c[i + 1] - b[1]) - b[2]) > 3) ok = false;
       if (ok) {
         r[3] |= 32 | 1;
         n++;
@@ -402,7 +402,7 @@ DATA.R.forEach((rd, ri) => {
     let k = -1,
       bd = 3;
     for (let i = 2; i + 2 < c.length; i += 2) {
-      const d = Math.hypot(c[i] - x, c[i + 1] - z);
+      const d = hyp(c[i] - x, c[i + 1] - z);
       if (d < bd) ((bd = d), (k = i));
     }
     if (k < 0) continue;
@@ -446,7 +446,7 @@ for (const e of DATA.G.e) {
       az = c[2 * a + 1],
       bx = c[2 * b],
       bz = c[2 * b + 1],
-      L = Math.hypot(bx - ax, bz - az) || 1e-9;
+      L = hyp(bx - ax, bz - az) || 1e-9;
     let w = -1,
       wd = TOL;
     for (let i = a + 1; i < b; i++) {
@@ -481,7 +481,7 @@ for (const e of DATA.G.e) {
         const t = ((c[2 * j] - ax) * (bx - ax) + (c[2 * j + 1] - az) * (bz - az)) / L2,
           qx = Math.round((ax + (bx - ax) * t) * 100) / 100,
           qz = Math.round((az + (bz - az) * t) * 100) / 100;
-        if (Math.hypot(qx - c[2 * j], qz - c[2 * j + 1]) < 0.02) continue;
+        if (hyp(qx - c[2 * j], qz - c[2 * j + 1]) < 0.02) continue;
         moved.set(key(c[2 * j], c[2 * j + 1]), [qx, qz]);
         o[2 * j] = qx;
         o[2 * j + 1] = qz;
@@ -523,7 +523,7 @@ const TWINS = new Set();
         ez = c[i + 3] - az,
         L2 = ex * ex + ez * ez || 1,
         t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / L2)),
-        d = Math.hypot(x - ax - ex * t, z - az - ez * t);
+        d = hyp(x - ax - ex * t, z - az - ez * t);
       if (d < bd) ((bd = d), (dx = ex), (dz = ez));
     }
     return [bd, dx, dz];
@@ -535,7 +535,7 @@ const TWINS = new Set();
       let n = 0,
         hit = 0;
       for (let i = 0; i + 3 < c.length; i += 2) {
-        const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+        const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
         if (L < 0.5) continue;
         const ux = (c[i + 2] - c[i]) / L,
           uz = (c[i + 3] - c[i + 1]) / L;
@@ -546,7 +546,7 @@ const TWINS = new Set();
           for (const rj of l) {
             if (rj === ri) continue;
             const [d, dx, dz] = near(x, z, DATA.R[rj][4]),
-              dl = Math.hypot(dx, dz) || 1;
+              dl = hyp(dx, dz) || 1;
             if (d >= 4 && d <= 40 && (ux * dx + uz * dz) / dl < -0.85) {
               hit++;
               (DATA.R[ri].tw || (DATA.R[ri].tw = [])).push(d);
@@ -641,7 +641,7 @@ const CW_LOCK = new Set(); // the points of the motorway already set apart: the 
         az = c[i + 1],
         bx = c[i + 2],
         bz = c[i + 3],
-        n = Math.floor(Math.hypot(bx - ax, bz - az) / STEP);
+        n = Math.floor(hyp(bx - ax, bz - az) / STEP);
       o.push(ax, az);
       if (n < 2) continue;
       const mid = [];
@@ -696,7 +696,7 @@ const CW_LOCK = new Set(); // the points of the motorway already set apart: the 
         j1 = Math.min(c.length - 2, i + 2);
       let tx = c[j1] - c[j0],
         tz = c[j1 + 1] - c[j0 + 1];
-      const tl = Math.hypot(tx, tz) || 1;
+      const tl = hyp(tx, tz) || 1;
       tx /= tl;
       tz /= tl;
       let best = null;
@@ -718,7 +718,7 @@ const CW_LOCK = new Set(); // the points of the motorway already set apart: the 
         const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / L2)),
           px = ax + ex * t,
           pz = az + ez * t,
-          d = Math.hypot(x - px, z - pz),
+          d = hyp(x - px, z - pz),
           need = (r[2] + r2[2]) / 2 + MED;
         if (d > 1.5 && d < need && (!best || d < best.d)) best = { d, px, pz, need };
       }
@@ -749,6 +749,15 @@ const CW_LOCK = new Set(); // the points of the motorway already set apart: the 
 })();
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+// v1.4.64 (sonda_basura_bench.py: Math.hypot was ~12 % of the memory the game reserves each frame, ~0,9 MB): V8 does
+// not turn Math.hypot into a machine instruction, and each call left a number in memory for the garbage collector;
+// Math.sqrt does not. The rule: hyp(x, y) for every distance with two values (Math.hypot only for three or more).
+// While the city is being built it is still Math.hypot: Math.sqrt can differ in the last decimal and that changed the map
+// (huella_mundo_cmp: +1.907 vertices and one collision segment); once loaded (13_main.js, HYP_FAST) it is Math.sqrt
+var HYP_FAST = false;
+function hyp(x, y) {
+  return HYP_FAST ? Math.sqrt(x * x + y * y) : Math.hypot(x, y);
+}
 const lerp = (a, b, t) => a + (b - a) * t;
 // v1.4.22 (Jonay, 12-oct: «el dinero va en euros, no dólares»): an amount of money as it is written in Spain: «1.250 €»
 const eur = (n) => Math.round(n).toLocaleString('es-ES', { useGrouping: true }) + ' €';
@@ -813,7 +822,7 @@ const SEPAR = []; // [ax, az, bx, bz, kind] midline runs for medians (kind: 2 = 
         q = Math.min(n - 1, v + 1);
       let dx = c[q * 2] - c[p * 2],
         dz = c[q * 2 + 1] - c[p * 2 + 1];
-      const dl = Math.hypot(dx, dz) || 1;
+      const dl = hyp(dx, dz) || 1;
       dx /= dl;
       dz /= dl;
       let best = null;
@@ -832,7 +841,7 @@ const SEPAR = []; // [ax, az, bx, bz, kind] midline runs for medians (kind: 2 = 
         if (t <= 0 || t >= 1) continue;
         const px = g[1] + ex * t,
           pz = g[2] + ez * t,
-          d = Math.hypot(x - px, z - pz);
+          d = hyp(x - px, z - pz);
         if (d < 1.2) continue;
         const dot = (dx * ex + dz * ez) / L;
         if (Math.abs(dot) < 0.94) continue;
@@ -840,7 +849,7 @@ const SEPAR = []; // [ax, az, bx, bz, kind] midline runs for medians (kind: 2 = 
         if (need <= 0.05) continue;
         // merges/splits: the two ways share a node close by → fade the shift out towards it
         let dj = 1e9;
-        for (let i = 0; i < c.length; i += 2) if (nodeSet[rj].has(c[i] + ',' + c[i + 1])) dj = Math.min(dj, Math.hypot(c[i] - x, c[i + 1] - z));
+        for (let i = 0; i < c.length; i += 2) if (nodeSet[rj].has(c[i] + ',' + c[i + 1])) dj = Math.min(dj, hyp(c[i] - x, c[i + 1] - z));
         const f = clamp((dj - 18) / 45, 0, 1);
         if (f <= 0) continue;
         const m = Math.min(3.2, need / 2) * f;
@@ -917,7 +926,7 @@ const SEPAR = []; // [ax, az, bx, bz, kind] midline runs for medians (kind: 2 = 
               for (const kk of [ka, kb, kc, kd]) if (shifts.delete(kk)) undone++;
               for (const rr of [g[0], h[0]]) {
                 const c = R[rr][4];
-                for (let i = 0; i < c.length; i += 2) if (Math.hypot(c[i] - g[1], c[i + 1] - g[2]) < 45) shifts.delete(c[i] + ',' + c[i + 1]);
+                for (let i = 0; i < c.length; i += 2) if (hyp(c[i] - g[1], c[i + 1] - g[2]) < 45) shifts.delete(c[i] + ',' + c[i + 1]);
               }
             }
           }

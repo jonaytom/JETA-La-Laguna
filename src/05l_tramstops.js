@@ -9,7 +9,7 @@ function isTramStopBuilding(nameIdx, pts) {
         dz = T[i + 3] - T[i + 1],
         L2 = dx * dx + dz * dz || 1;
       const t = clamp(((x - T[i]) * dx + (z - T[i + 1]) * dz) / L2, 0, 1);
-      if (Math.hypot(x - T[i] - dx * t, z - T[i + 1] - dz * t) < 8) return true;
+      if (hyp(x - T[i] - dx * t, z - T[i + 1] - dz * t) < 8) return true;
     }
   return false;
 }
@@ -21,12 +21,12 @@ function tramNearest(x, z) {
   for (let i = 0; i < T.length - 2; i += 2) {
     const dx = T[i + 2] - T[i],
       dz = T[i + 3] - T[i + 1],
-      len = Math.hypot(dx, dz);
+      len = hyp(dx, dz);
     if (len < 0.001) continue;
     const t = clamp(((x - T[i]) * dx + (z - T[i + 1]) * dz) / (len * len), 0, 1);
     const px = T[i] + dx * t,
       pz = T[i + 1] + dz * t,
-      d = Math.hypot(x - px, z - pz);
+      d = hyp(x - px, z - pz);
     if (d < distance) {
       distance = d;
       best = { x: px, z: pz, dx: dx / len, dz: dz / len, d, s: s + t * len };
@@ -42,13 +42,17 @@ function tramPlatformFrame(s, side, width, trackLength, inner) {
       p = polyAt(DATA.T, at),
       a = polyAt(DATA.T, Math.max(0, at - 0.65)),
       b = polyAt(DATA.T, Math.min(trackLength, at + 0.65)),
-      len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+      len = hyp(b[0] - a[0], b[1] - a[1]) || 1,
       d = side * (inner + width / 2 + v);
-    return [p[0] - (b[1] - a[1]) * d / len, p[1] + (b[0] - a[0]) * d / len];
+    return [p[0] - ((b[1] - a[1]) * d) / len, p[1] + ((b[0] - a[0]) * d) / len];
   };
 }
 function tramPlatformFit(t, side, trackLength) {
-  for (const [inner, width, maxShift] of [[3.6, 1.84, 20], [3.6, 1.65, 20], [3.35, 1.4, 33]]) {
+  for (const [inner, width, maxShift] of [
+    [3.6, 1.84, 20],
+    [3.6, 1.65, 20],
+    [3.35, 1.4, 33]
+  ]) {
     for (const shift of [0, -4, 4, -8, 8, -13, 13, -20, 20, -26, 26, -33, 33]) {
       if (Math.abs(shift) > maxShift) continue;
       const s = t.s + shift,
@@ -57,9 +61,9 @@ function tramPlatformFit(t, side, trackLength) {
         const limit = half + 2.25;
         if (s - limit < 0 || s + limit > trackLength) continue;
         let clear = true;
-        const steps = Math.ceil(limit * 2 / 0.65);
+        const steps = Math.ceil((limit * 2) / 0.65);
         for (let i = 0; i <= steps && clear; i++) {
-          const u = -limit + 2 * limit * i / steps;
+          const u = -limit + (2 * limit * i) / steps;
           for (const v of [-width / 2, 0, width / 2]) {
             const [x, z] = point(u, v),
               y = heightAt(x, z);
@@ -75,15 +79,15 @@ function tramPlatformFit(t, side, trackLength) {
   }
   return null;
 }
-function buildTramPlatform({point, half, width}, material, warningMaterial) {
+function buildTramPlatform({ point, half, width }, material, warningMaterial) {
   const limit = half + 2.25,
     rows = [],
     geometry = new THREE.BufferGeometry(),
     surface = [],
     warning = [];
-  const steps = Math.ceil(half * 2 / 0.55);
+  const steps = Math.ceil((half * 2) / 0.55);
   for (let k = 0; k < 4; k++) rows.push(lerp(-limit, -half, k / 4));
-  for (let k = 0; k <= steps; k++) rows.push(-half + 2 * half * k / steps);
+  for (let k = 0; k <= steps; k++) rows.push(-half + (2 * half * k) / steps);
   for (let k = 1; k <= 4; k++) rows.push(lerp(half, limit, k / 4));
   const vertex = (u, v, offset) => {
     const [x, z] = point(u, v);
@@ -104,8 +108,13 @@ function buildTramPlatform({point, half, width}, material, warningMaterial) {
     quad(surface, al, vertex(a, -width / 2, -0.08), vertex(b, -width / 2, -0.08), bl);
     quad(surface, ar, br, vertex(b, width / 2, -0.08), vertex(a, width / 2, -0.08));
     if (i >= 4 && i < rows.length - 5)
-      quad(warning, vertex(a, -width / 2 + 0.12, 0.329), vertex(b, -width / 2 + 0.12, 0.329),
-           vertex(b, -width / 2 + 0.46, 0.329), vertex(a, -width / 2 + 0.46, 0.329));
+      quad(
+        warning,
+        vertex(a, -width / 2 + 0.12, 0.329),
+        vertex(b, -width / 2 + 0.12, 0.329),
+        vertex(b, -width / 2 + 0.46, 0.329),
+        vertex(a, -width / 2 + 0.46, 0.329)
+      );
     edges.push(al, ar);
     if (i + 2 === rows.length) edges.push(bl, br);
   }
@@ -195,7 +204,7 @@ function buildTramStops() {
         a = fit.point(-3.5, 0),
         b = fit.point(3.5, 0),
         h = Math.atan2(b[0] - a[0], b[1] - a[1]),
-        pitch = -Math.atan2(heightAt(...b) - heightAt(...a), Math.hypot(b[0] - a[0], b[1] - a[1]));
+        pitch = -Math.atan2(heightAt(...b) - heightAt(...a), hyp(b[0] - a[0], b[1] - a[1]));
       const g = new THREE.Group();
       g.position.set(px, heightAt(px, pz), pz);
       g.rotation.set(pitch, h, 0, 'YXZ');

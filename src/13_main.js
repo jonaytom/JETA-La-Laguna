@@ -660,7 +660,9 @@ let last = performance.now(),
 const PROF = {};
 window.__prof = PROF;
 const pm = (k, t0) => {
-  PROF[k] = (PROF[k] || 0) * 0.9 + (performance.now() - t0) * 0.1;
+  const ms = performance.now() - t0;
+  PROF[k] = (PROF[k] || 0) * 0.9 + ms * 0.1;
+  if (BENCH.cur) BENCH.part(k, ms); // v1.4.64: the parts of each frame, to say what the slow ones are (12z_bench.js)
 };
 // v1.4.50: the FPS meter (Opciones → Contador de FPS): frames a second, the time between frames (average and the worst
 // one of each half second) and the CPU time of the frame (logic + sending the drawing; the GPU's own work is not in it)
@@ -762,13 +764,22 @@ function render() {
   const tt = performance.now();
   updateUnderground();
   updateCityLOD();
+  const th = performance.now();
+  pm('r.lod', tt);
   updateHierba(); // v1.3.1: the grass around the camera (05z_hierba.js)
+  pm('r.hierba', th);
   camera.updateMatrixWorld();
+  const tb = performance.now();
   bundleStep(camera); // v1.4.44: WebGPU's recorded cells (05w_optimiza.js)
+  pm('r.bundle', tb); // (v1.4.64: the parts of the render, for the benchmark's slow frames)
+  const tg = performance.now();
   renderer.clear();
   renderer.render(bgScene, bgCamera);
   renderer.clearDepth();
+  pm('r.cielo', tg);
+  const ts = performance.now();
   renderer.render(scene, camera);
+  pm('r.scene', ts);
   pm('render', tt);
 }
 // v1.0.0: far people, cars and rooms are not drawn (05w_optimiza.js), in every render of the scene (also the photos and the auditor)
@@ -1029,7 +1040,7 @@ function tramCollisions() {
       for (const [cx, cz, cr] of c.circles()) {
         const dx = cx - tx,
           dz = cz - tz,
-          d = Math.hypot(dx, dz);
+          d = hyp(dx, dz);
         if (d < tr + cr && d > 1e-4) {
           const nx = dx / d,
             nz = dz / d,
@@ -1058,7 +1069,7 @@ function buildInteriorsAll() {
       dz = q.P[1] - q.U[1] * 1.8;
     const bld =
       BUILD.find((b) => pip(dx - q.N[0] * 1.5, dz - q.N[1] * 1.5, b.pts.flat())) ||
-      BUILD.reduce((a, b) => (Math.hypot(b.cx - dx, b.cz - dz) < Math.hypot(a.cx - dx, a.cz - dz) ? b : a));
+      BUILD.reduce((a, b) => (hyp(b.cx - dx, b.cz - dz) < hyp(a.cx - dx, a.cz - dz) ? b : a));
     buildCafeInterior({ x: dx + q.N[0] * 0.02, z: dz + q.N[1] * 0.02, nx: q.N[0], nz: q.N[1] }, q.name, bld);
   }
   if (typeof buildCommercialInteriors === 'function') buildCommercialInteriors();
@@ -1238,6 +1249,7 @@ async function boot() {
   $('menubtns').style.display = 'flex';
   GAME.state = 'menu';
   last = performance.now();
+  HYP_FAST = true; // v1.4.64: the city is built; distances from now on with Math.sqrt (01_core.js, hyp)
   loop();
   window.__GAME_READY = true;
   if (!/[?&]noprecarga=1\b/.test(location.search)) setTimeout(preloadMinigameImages, 1500); // ?noprecarga=1: to measure without it

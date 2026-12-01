@@ -100,7 +100,7 @@ function landmarkFor(name) {
   return null;
 }
 function landmarkAt(cx, cz) {
-  for (const L of LANDMARK_AT) if (Math.hypot(cx - L.x, cz - L.z) < L.r) return L.o;
+  for (const L of LANDMARK_AT) if (hyp(cx - L.x, cz - L.z) < L.r) return L.o;
   return fincaEspanaLook(cx, cz) || guajaraLook(cx, cz);
 }
 // Urbanización Guajara (v0.72, docs/referencias/tf13_geneto/): chalets with hipped red tile roofs and white or cream
@@ -119,7 +119,7 @@ function frontEdge(pts) {
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i],
       q = pts[(i + 1) % pts.length];
-    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const L = hyp(q[0] - p[0], q[1] - p[1]);
     if (L < 4) continue;
     const nx = (q[1] - p[1]) / L,
       nz = -(q[0] - p[0]) / L;
@@ -219,7 +219,7 @@ function buildLandmarkDecoEach(B) {
           q = pts[(i + 1) % pts.length];
         const L2 = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 || 1;
         const t = Math.max(0, Math.min(1, ((cx - p[0]) * (q[0] - p[0]) + (cz - p[1]) * (q[1] - p[1])) / L2));
-        rIn = Math.min(rIn, Math.hypot(cx - p[0] - (q[0] - p[0]) * t, cz - p[1] - (q[1] - p[1]) * t));
+        rIn = Math.min(rIn, hyp(cx - p[0] - (q[0] - p[0]) * t, cz - p[1] - (q[1] - p[1]) * t));
       }
       const W0 = Math.max(14, Math.min(rIn * 2 * 0.95, Math.min(b - a, d - c) * 0.6));
       const steps = 6,
@@ -328,7 +328,7 @@ function buildLandmarkDecoEach(B) {
       for (let i = 0; i < pts.length; i++) {
         const p = pts[i],
           q = pts[(i + 1) % pts.length];
-        const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        const l = hyp(q[0] - p[0], q[1] - p[1]);
         if (l < 0.1) continue;
         const nb = Math.max(1, Math.round(l / 3));
         A.quad(
@@ -360,7 +360,7 @@ function pabellonSantiagoMartin(pts, cx, cz, top) {
       q = pts[(i + 1) % pts.length],
       L2 = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 || 1,
       t = Math.max(0, Math.min(1, ((cx - p[0]) * (q[0] - p[0]) + (cz - p[1]) * (q[1] - p[1])) / L2));
-    rIn = Math.min(rIn, Math.hypot(cx - p[0] - (q[0] - p[0]) * t, cz - p[1] - (q[1] - p[1]) * t));
+    rIn = Math.min(rIn, hyp(cx - p[0] - (q[0] - p[0]) * t, cz - p[1] - (q[1] - p[1]) * t));
   }
   const R = Math.max(14, Math.min(30, rIn * 0.92)),
     Hd = 12,

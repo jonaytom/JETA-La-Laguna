@@ -595,7 +595,7 @@ ARCADE.GAMES.naves = (() => {
       } else {
         const dx = p.x - mod.x,
           dy = p.y - mod.y,
-          d = Math.hypot(dx, dy),
+          d = hyp(dx, dy),
           v = 380 * dt;
         if (d < 14) {
           mod.st = mod.x >= p.x ? 'front' : 'back';
@@ -606,9 +606,9 @@ ARCADE.GAMES.naves = (() => {
         }
       }
       if (p.dead) return;
-      for (const b of bul) if (!b.big && Math.hypot(b.x - mod.x, b.y - mod.y) < 11) b.dead = true; // it eats the small bullets
-      for (const e of foes) if (!e.dead && Math.hypot(e.x - mod.x, e.y - mod.y) < e.r + 9) damage(e, 10 * dt);
-      if (boss && !boss.dying) for (const q of boss.parts) if (q.weak && q.open && Math.hypot(q.x - mod.x, q.y - mod.y) < q.r + 9) bossHit(6 * dt);
+      for (const b of bul) if (!b.big && hyp(b.x - mod.x, b.y - mod.y) < 11) b.dead = true; // it eats the small bullets
+      for (const e of foes) if (!e.dead && hyp(e.x - mod.x, e.y - mod.y) < e.r + 9) damage(e, 10 * dt);
+      if (boss && !boss.dying) for (const q of boss.parts) if (q.weak && q.open && hyp(q.x - mod.x, q.y - mod.y) < q.r + 9) bossHit(6 * dt);
     }
     // ---------- enemies
     let ticT = 0;
@@ -667,13 +667,13 @@ ARCADE.GAMES.naves = (() => {
       if (e.k === 'm') {
         e.x += e.vx * dt;
         e.y += Math.sin(e.t * 2) * 10 * dt;
-        if (Math.hypot(p.x - e.x, p.y - e.y) < 60 && e.t > 1) {
+        if (hyp(p.x - e.x, p.y - e.y) < 60 && e.t > 1) {
           e.k2 = (e.k2 || 0) + dt;
           if (e.k2 > 0.8) kill(e);
         }
       }
       if (e.x < -50 || e.x > W + 120 || e.y < -40 || e.y > H + 40) e.gone = true;
-      if (!p.dead && Math.hypot(e.x - p.x, e.y - p.y) < e.r + 5) {
+      if (!p.dead && hyp(e.x - p.x, e.y - p.y) < e.r + 5) {
         if (p.shield > 0 && e.x > p.x) {
           p.shield--;
           damage(e, 3);
@@ -804,7 +804,7 @@ ARCADE.GAMES.naves = (() => {
       b.parts = P2;
       if (!p.dead)
         for (const q of P2)
-          if (Math.hypot(q.x - p.x, q.y - p.y) < q.r + 4) {
+          if (hyp(q.x - p.x, q.y - p.y) < q.r + 4) {
             die();
             break;
           }
@@ -905,7 +905,7 @@ ARCADE.GAMES.naves = (() => {
       }
       for (const e of foes) {
         if (e.dead || (s.hits && s.hits.has(e))) continue;
-        if (Math.hypot(e.x - s.x, e.y - s.y) < e.r + s.r) {
+        if (hyp(e.x - s.x, e.y - s.y) < e.r + s.r) {
           if (s.hits) s.hits.add(e);
           damage(e, s.dmg);
           if (!e.dead && !(s.k === 'beam' && s.lvl === 2)) {
@@ -920,7 +920,7 @@ ARCADE.GAMES.naves = (() => {
       }
       if (s.dead || !boss || boss.dying) return;
       for (const q of boss.parts)
-        if (Math.hypot(q.x - s.x, q.y - s.y) < q.r + s.r) {
+        if (hyp(q.x - s.x, q.y - s.y) < q.r + s.r) {
           if (q.weak && q.open) {
             if (s.hits && s.hits.has(boss)) break;
             if (s.hits) s.hits.add(boss);
@@ -945,7 +945,7 @@ ARCADE.GAMES.naves = (() => {
         b.x += b.vx * dt;
         b.y += b.vy * dt;
         if (b.x < -10 || b.x > W + 10 || b.y < 0 || b.y > H) b.dead = true;
-        if (!p.dead && !b.dead && Math.hypot(b.x - p.x, b.y - p.y) < b.r + 3) {
+        if (!p.dead && !b.dead && hyp(b.x - p.x, b.y - p.y) < b.r + 3) {
           if (p.shield > 0 && b.x > p.x) {
             p.shield--;
             b.dead = true;
@@ -961,7 +961,7 @@ ARCADE.GAMES.naves = (() => {
         it.t += dt;
         it.x -= 40 * dt;
         if (it.x < -20) it.dead = true;
-        if (!p.dead && Math.hypot(it.x - p.x, it.y - p.y) < 16) {
+        if (!p.dead && hyp(it.x - p.x, it.y - p.y) < 16) {
           it.dead = true;
           if (it.k === 'c') {
             p.cur = (p.cur + 1) % 6;

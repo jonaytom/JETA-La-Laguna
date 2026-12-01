@@ -1849,7 +1849,7 @@ ARCADE.GAMES.bencomo = (() => {
           tip = p.pogo ? [x - p.face * 1, y + (nv ? 19 : 9)] : [p.pole[0] - camX, p.pole[1]];
         const dx = hand[0] - tip[0],
           dy = hand[1] - tip[1],
-          L = Math.hypot(dx, dy) || 1,
+          L = hyp(dx, dy) || 1,
           back = p.pogo ? (nv ? 2 : 7) : 6,
           /* v1.1.3 (Jonay): on the pogo he holds it near the top end, more pole below */ end = [
             hand[0] + (dx / L) * back,

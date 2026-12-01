@@ -34,7 +34,7 @@ function pasajeSegs() {
     for (let i = 0; i < c.length - 2; i += 2) {
       const ax = c[i],
         az = c[i + 1],
-        L = Math.hypot(c[i + 2] - ax, c[i + 3] - az);
+        L = hyp(c[i + 2] - ax, c[i + 3] - az);
       if (L < 0.3) continue;
       const ux = (c[i + 2] - ax) / L,
         uz = (c[i + 3] - az) / L,
@@ -80,7 +80,7 @@ function pasajeSegsPart1() {
     // (v1.4.52, Jonay: «el Pasaje Aguere es el doble de ancho, y el Pasaje Teide también»: 7.6 m)
     const hw = PASAJE_TIENDAS[name] ? 3.8 : Math.max(1.3, rd[2] / 2); /* the casco galleries are ~4 m wide (OSM gives 6) */
     for (let i = 0; i < c.length - 2; i += 2) {
-      const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+      const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
       if (L > 0.3) out.push({ ri, ax: c[i], az: c[i + 1], bx: c[i + 2], bz: c[i + 3], L, hw, name, tagged: true });
     }
   });
@@ -157,7 +157,7 @@ function segDist(x, z, s) {
   const dx = s.bx - s.ax,
     dz = s.bz - s.az;
   const t = clamp(((x - s.ax) * dx + (z - s.az) * dz) / (s.L * s.L), 0, 1);
-  return Math.hypot(x - s.ax - dx * t, z - s.az - dz * t);
+  return hyp(x - s.ax - dx * t, z - s.az - dz * t);
 }
 // the passage segments that run through this footprint (null if none, or if the building is too low to walk under)
 function pasajesOf(pts, H) {
@@ -189,7 +189,7 @@ function pasajesOf(pts, H) {
 }
 // parts [t0,t1] of the wall edge p→q that open onto a passage
 function pasajeCuts(p, q, segs) {
-  const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const L = hyp(q[0] - p[0], q[1] - p[1]);
   const n = Math.max(2, Math.ceil(L / 0.1));
   const out = [];
   let a = -1;
@@ -453,7 +453,7 @@ function pasajeCeilAt(x, z, py) {
       L2 = dx * dx + dz * dz || 1;
     const t = ((x - q.ax) * dx + (z - q.az) * dz) / L2;
     if (t < -0.02 || t > 1.02) continue;
-    if (Math.hypot(x - q.ax - dx * t, z - q.az - dz * t) > q.hw + 0.3) continue;
+    if (hyp(x - q.ax - dx * t, z - q.az - dz * t) > q.hw + 0.3) continue;
     const f = lerp(q.ga, q.gb, clamp(t, 0, 1));
     if (py > f - 0.6 && py < f + PASAJES.CLR) return f + PASAJES.CLR;
   }
@@ -614,7 +614,7 @@ function pasajeBlockPart1(cx, cz, nx, nz, bay, fh, top, atlas) {
     T = acc(cx, cz, 'trim');
   const P = (p, o) => [p[0] + nx * o, p[1] + nz * o];
   const face = (p, q, g0, g1, y0, out) => {
-    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const L = hyp(q[0] - p[0], q[1] - p[1]);
     if (L < 0.05) return;
     const nb = Math.max(1, Math.round(L / bay));
     const v0 = (y0 - g0) / fh,
@@ -642,7 +642,7 @@ function pasajeRibbonParts(rd, c) {
   const out = [];
   let cur = null;
   for (let i = 0; i < c.length - 2; i += 2) {
-    const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]),
+    const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]),
       n = Math.max(1, Math.ceil(L / 0.5));
     for (let k = i ? 1 : 0; k <= n; k++) {
       const t = k / n,
@@ -688,7 +688,7 @@ function atrioList() {
   return ATRIOS;
 }
 function inAtrio(x, z, m = 0) {
-  for (const a of atrioList()) if (Math.hypot(x - a.x, z - a.z) < a.r + m) return a;
+  for (const a of atrioList()) if (hyp(x - a.x, z - a.z) < a.r + m) return a;
   return null;
 }
 // geometry of the patio: U points to Herradores (the upper side), psi = angle from U towards +N; the lower gallery
@@ -719,7 +719,7 @@ function atrioFrame(a) {
   const line = [P(-r + 1.2, 0)];
   for (const p of ends.filter((q) => uOf(q) < -r - 0.5).sort((p, q) => uOf(q) - uOf(p))) {
     const l = line[line.length - 1];
-    if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.6) line.push(p);
+    if (hyp(p[0] - l[0], p[1] - l[1]) > 0.6) line.push(p);
   }
   if (line.length < 2) line.push(P(-r - 4, 0));
   const ex = line[line.length - 1],
@@ -729,7 +729,7 @@ function atrioFrame(a) {
   for (let i = 0; i < line.length - 1; i++) {
     const p = line[i],
       q = line[i + 1],
-      L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      L = hyp(q[0] - p[0], q[1] - p[1]);
     if (L > 0.3) segs.push({ ax: p[0], az: p[1], bx: q[0], bz: q[1], L, hw: 1.9, name: 'Pasaje Aguere', low: true });
   }
   return (a.F = {
@@ -939,7 +939,7 @@ function buildAtrio(a, top, cx, cz) {
     COL.addSeg(p[0], p[1], q[0], q[1], yU - 0.6, yU + 2.2);
     {
       const gm = new THREE.MeshStandardMaterial({ map: atrioCanvas('grille', 256, 256), roughness: 0.7 });
-      const L = Math.hypot(q[0] - p[0], q[1] - p[1]); // two shops with grilles under the landing (photos)
+      const L = hyp(q[0] - p[0], q[1] - p[1]); // two shops with grilles under the landing (photos)
       for (const f of [0.27, 0.73]) {
         const pl = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(3, L * 0.4), 2.6), gm);
         pl.position.set(p[0] + (q[0] - p[0]) * f - F.ux * 0.03, yL + 1.33, p[1] + (q[1] - p[1]) * f - F.uz * 0.03);
@@ -1065,7 +1065,7 @@ function buildAtrioPart3(rs, sw, r, W, V, iron) {
       [0.48, 0.53]
     ])
       both(V(p, yp + h0), V(q, yq + h0), V(q, yq + h1), V(p, yp + h1), iron);
-    const L = Math.hypot(q[0] - p[0], q[1] - p[1]),
+    const L = hyp(q[0] - p[0], q[1] - p[1]),
       n = Math.max(1, Math.round(L / 1.0)),
       ex = ((q[0] - p[0]) / L) * 0.025,
       ez = ((q[1] - p[1]) / L) * 0.025;

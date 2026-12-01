@@ -152,7 +152,12 @@ function actorCull(on, cam) {
   // position (its matrixWorld may be old), and when it comes near again its matrices are brought up to date here, before
   // it is drawn. Only with the game camera (not the photos' or the shadows')
   const main = !cam || cam === camera;
-  for (const [o, A] of ACTORS) {
+  // (v1.4.64, sonda_basura_bench.py: walking the Map with [o, A] made a pair per actor and frame; keys() and get() do not.
+  // visK and distK once, not per actor)
+  const VK = visK(),
+    DK = distK();
+  for (const o of ACTORS.keys()) {
+    const A = ACTORS.get(o);
     if (!o.parent) continue;
     // v1.4.48 (prueba_076: the water rifle's drops came out of the map's origin): the player is never frozen; after a
     // teleport without a frame drawn in between, his old matrices (far from the camera) kept him «far» and stale
@@ -184,7 +189,7 @@ function actorCull(on, cam) {
       dz = oz - pz,
       dy = oy - py,
       d2 = dx * dx + dz * dz + dy * dy;
-    const rk = A.r * visK(); // v1.4.44: how far people and cars are drawn (visK)
+    const rk = A.r * VK; // v1.4.44: how far people and cars are drawn (visK)
     if (d2 > rk * rk) {
       o.visible = false;
       ACULL.push(o);
@@ -197,16 +202,17 @@ function actorCull(on, cam) {
     }
     // v1.4.44: people past 35 m with their light body (06a_humans.js, humanLoGeo)
     if (main && A.body && A.bodyHi) {
-      const dk = distK(),
+      const dk = DK,
         lv = window.__nivelCuerpo ?? (d2 <= 35 * 35 * dk * dk ? 0 : d2 > 70 * 70 * dk * dk ? 2 : 1); // (tests: __nivelCuerpo forces 0, 1 or 2)
       const g = lv === 0 ? A.bodyHi : humanLoGeo(A.bodyHi, lv === 2);
       if (A.body.geometry !== g) A.body.geometry = g;
-      for (const garment of A.clothes || []) {
-        const hi = garment.userData.garment;
-        if (garment.userData.seated) continue;
-        const cloth = lv === 0 ? hi : humanLoGeo(hi, lv === 2);
-        if (garment.geometry !== cloth) garment.geometry = cloth;
-      }
+      if (A.clothes)
+        for (const garment of A.clothes) {
+          const hi = garment.userData.garment;
+          if (garment.userData.seated) continue;
+          const cloth = lv === 0 ? hi : humanLoGeo(hi, lv === 2);
+          if (garment.geometry !== cloth) garment.geometry = cloth;
+        }
     }
     // v1.4.44 (sombras más baratas): people cast no shadow past 25 m and cars past 70 m (a few pixels of shadow there;
     // each person is ~12.600 skinned triangles in the shadow pass). Only for the game camera; put back after the render like the rest
@@ -225,7 +231,7 @@ function actorCull(on, cam) {
         }
     }
     // small parts (eyes, brows, watch… of people; lights and plate of cars) only from close by: each one is a draw call
-    const drk = A.dr * distK(); // v1.4.44
+    const drk = A.dr * DK; // v1.4.44
     if (A.dr && d2 > drk * drk) {
       if (!A.det) {
         A.det = [];

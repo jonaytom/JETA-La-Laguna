@@ -355,7 +355,7 @@ function buildObispadoPart1(b) {
   for (let i = 0; i < n; i++) {
     const p = P[i],
       q = P[(i + 1) % n];
-    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const L = hyp(q[0] - p[0], q[1] - p[1]);
     if (L < 6) continue;
     let nx = (q[1] - p[1]) / L,
       nz = -(q[0] - p[0]) / L;
@@ -506,7 +506,7 @@ function obispoGameUpdate(m) {
     S = m.st;
   if (!S || S.step !== 1 || S.c.gate === 'door') return;
   const g = K.data.goal;
-  if (!g || Math.hypot(PLAYER.x - g[0], PLAYER.z - g[1]) > (S.o.sport === 'fut' ? 12 : 7)) return;
+  if (!g || hyp(PLAYER.x - g[0], PLAYER.z - g[1]) > (S.o.sport === 'fut' ? 12 : 7)) return;
   if (PLAYER.car) {
     if (PLAYER.car.speed > 2) return;
     exitCar();

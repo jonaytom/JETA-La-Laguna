@@ -40,7 +40,7 @@ function mainAxis(pts) {
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i],
       q = pts[(i + 1) % pts.length];
-    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const L = hyp(q[0] - p[0], q[1] - p[1]);
     if (L > best) {
       best = L;
       ang = Math.atan2(q[0] - p[0], q[1] - p[1]);
@@ -175,7 +175,7 @@ function scatterTrees() {
         z1 = c[i + 1],
         x2 = c[i + 2],
         z2 = c[i + 3],
-        L = Math.hypot(x2 - x1, z2 - z1);
+        L = hyp(x2 - x1, z2 - z1);
       const nx = -(z2 - z1) / L,
         nz = (x2 - x1) / L;
       for (let s = 6; s < L - 6; s += 14)
@@ -348,7 +348,7 @@ function nearTram(x, z, r) {
       dz = T[i + 3] - az,
       L2 = dx * dx + dz * dz || 1;
     const t = clamp(((x - ax) * dx + (z - az) * dz) / L2, 0, 1);
-    if (Math.hypot(x - ax - dx * t, z - az - dz * t) < r) return true;
+    if (hyp(x - ax - dx * t, z - az - dz * t) < r) return true;
   }
   return false;
 }
@@ -526,7 +526,7 @@ function arbTrunkLo(g) {
     r = 0.15;
   for (let i = 0; i < p.length; i += 3) {
     h = Math.max(h, p[i + 1]);
-    if (p[i + 1] < 0.4) r = Math.max(r, Math.hypot(p[i], p[i + 2]));
+    if (p[i + 1] < 0.4) r = Math.max(r, hyp(p[i], p[i + 2]));
   }
   const c = new THREE.CylinderGeometry(r * 0.6, r, h * 0.75, 5, 1, true);
   c.translate(0, h * 0.375, 0);
@@ -638,7 +638,7 @@ function treeCrownR(k) {
       const p = DATA.ARB[n] && DATA.ARB[n].crown.p;
       if (!p) return 4;
       let r = 0;
-      for (let i = 0; i < p.length; i += 3) r = Math.max(r, Math.hypot(p[i], p[i + 2]));
+      for (let i = 0; i < p.length; i += 3) r = Math.max(r, hyp(p[i], p[i + 2]));
       return r / 100;
     });
   return TREEFIT.R[k];
@@ -912,7 +912,7 @@ function buildLampsPart1() {
         z1 = c[i + 1],
         x2 = c[i + 2],
         z2 = c[i + 3],
-        L = Math.hypot(x2 - x1, z2 - z1);
+        L = hyp(x2 - x1, z2 - z1);
       if (L < 1) continue;
       const nx = -(z2 - z1) / L,
         nz = (x2 - x1) / L;
@@ -987,7 +987,7 @@ function buildTramPoles() {
   let a = 0,
     s0 = 0;
   for (let i = 0; i < T.length - 2; i += 2) {
-    const L = Math.hypot(T[i + 2] - T[i], T[i + 3] - T[i + 1]);
+    const L = hyp(T[i + 2] - T[i], T[i + 3] - T[i + 1]);
     while (a < L) {
       pos.push([
         T[i] + ((T[i + 2] - T[i]) * a) / L,
@@ -1090,7 +1090,7 @@ function buildSkyPart2(nR, nA) {
   // a green strip in the air. It now begins just outside the terrain of the map
   const hx1 = HM.x0 + (HM.nx - 1) * HM.dx,
     hz1 = HM.z0 + (HM.nz - 1) * HM.dx;
-  const R0 = Math.max(1800, Math.hypot(Math.max(-HM.x0, hx1), Math.max(-HM.z0, hz1)) + 150);
+  const R0 = Math.max(1800, hyp(Math.max(-HM.x0, hx1), Math.max(-HM.z0, hz1)) + 150);
   for (let i = 0; i < nR; i++) {
     const r = R0 * Math.pow(60000 / R0, i / (nR - 1));
     for (let j = 0; j < nA; j++) {

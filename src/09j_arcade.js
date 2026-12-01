@@ -1179,7 +1179,7 @@ const RECRE = (() => {
   }
   function near() {
     if (!invited() || PLAYER.car || PLAYER.interior) return null;
-    return Math.hypot(PLAYER.x - DOOR[0], PLAYER.z - DOOR[1]) < 3.4 ? DOOR : null;
+    return hyp(PLAYER.x - DOOR[0], PLAYER.z - DOOR[1]) < 3.4 ? DOOR : null;
   }
   function use() {
     if (!near()) return false;

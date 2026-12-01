@@ -47,7 +47,7 @@ function camposInit() {
     if (P.kind !== 'f11' && P.kind !== 'f7' && P.kind !== 'fs') continue;
     const rd = roadNear(P.cx, P.cz);
     const shut = pitchShut(P, rd);
-    const school = BUILD.find((b) => b.name && SCHOOL_RE.test(b.name) && Math.hypot(b.cx - P.cx, b.cz - P.cz) < 90);
+    const school = BUILD.find((b) => b.name && SCHOOL_RE.test(b.name) && hyp(b.cx - P.cx, b.cz - P.cz) < 90);
     const level = pitchLevel(P, 5.3, 2.9);
     const what = P.kind === 'fs' ? 'la pista de fútbol sala' : 'el campo de fútbol';
     const c = {
@@ -61,7 +61,7 @@ function camposInit() {
       kind: P.kind,
       level,
       street: roadName(rd),
-      dist: Math.hypot(P.cx - o[0], P.cz - o[1])
+      dist: hyp(P.cx - o[0], P.cz - o[1])
     };
     if (shut || school || inAnyBuilding(P.cx, P.cz)) {
       const base = school || { cx: P.cx, cz: P.cz };
@@ -74,9 +74,9 @@ function camposInit() {
   }
   // v0.75: the Estadio Francisco Peraza: its door on the street (05v_peraza.js) only opens for the Copa Laguna final
   if (typeof PERAZA !== 'undefined' && PERAZA.door) {
-    let c = COURTS.find((q) => q.sport === 'fut' && Math.hypot(q.cx - PERAZA.cx, q.cz - PERAZA.cz) < 30);
+    let c = COURTS.find((q) => q.sport === 'fut' && hyp(q.cx - PERAZA.cx, q.cz - PERAZA.cz) < 30);
     if (!c) {
-      c = { id: 'f' + n++, sport: 'fut', cx: PERAZA.cx, cz: PERAZA.cz, kind: 'f11', dist: Math.hypot(PERAZA.cx - o[0], PERAZA.cz - o[1]) };
+      c = { id: 'f' + n++, sport: 'fut', cx: PERAZA.cx, cz: PERAZA.cz, kind: 'f11', dist: hyp(PERAZA.cx - o[0], PERAZA.cz - o[1]) };
       COURTS.push(c);
     }
     if (c.icon && c.icon.parent) c.icon.parent.remove(c.icon);

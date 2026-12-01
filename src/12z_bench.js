@@ -24,7 +24,7 @@ const BENCH = {
       if (r[1] !== si) continue;
       const p = r[4];
       let L = 0;
-      for (let i = 0; i + 3 < p.length; i += 2) L += Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]);
+      for (let i = 0; i + 3 < p.length; i += 2) L += hyp(p[i + 2] - p[i], p[i + 3] - p[i + 1]);
       if (L > bl) {
         bl = L;
         best = p;
@@ -40,7 +40,7 @@ const BENCH = {
     for (let i = 0; i + 1 < P.length; i++) {
       const [ax, az] = P[i],
         [bx, bz] = P[i + 1],
-        L = Math.hypot(bx - ax, bz - az);
+        L = hyp(bx - ax, bz - az);
       if (s <= L || i === P.length - 2) {
         const t = Math.min(1, s / (L || 1));
         return [ax + (bx - ax) * t, az + (bz - az) * t, Math.atan2(bx - ax, bz - az)];
@@ -66,7 +66,7 @@ const BENCH = {
     Object.assign(PLAYER, { x, z, y: heightAt(x, z) + 0.17, h, low: null, dead: false, interior: null });
     CAM.yaw = h;
     if (R.car) enterCar(new Car(null, 0x215e90, x, z, h, VMODELS.reventon));
-    this.cur = { name, R, P, s: 0, frame: -120, prev: 0, ft: [], cpu: [], done };
+    this.cur = { name, R, P, s: 0, frame: -120, prev: 0, ft: [], cpu: [], parts: {}, sum: {}, slow: [], done };
     this.on = true;
   },
   /** before the logic of each frame: where the route is now (the first 2 s, still, so everything loads) */
@@ -86,13 +86,35 @@ const BENCH = {
     }
   },
   /** after each frame: its time (from the previous one) and its CPU */
+  /** v1.4.64: the time of one part of the frame (13_main.js, pm) */
+  part(k, ms) {
+    const C = this.cur;
+    C.parts[k] = (C.parts[k] || 0) + ms;
+  },
   frame(now, work) {
     const C = this.cur;
     if (!C) return;
     if (C.frame >= 0 && C.prev) {
-      C.ft.push(now - C.prev);
+      const ft = now - C.prev;
+      C.ft.push(ft);
       C.cpu.push(work);
+      for (const k in C.parts) C.sum[k] = (C.sum[k] || 0) + C.parts[k];
+      // v1.4.64 (tirones sueltos, p99 ~31 ms): each slow frame with its CPU and what each part of it took. A slow frame with
+      // little CPU of its own is time outside the frame (the graphics card, the browser, collecting garbage)
+      const heap = performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0,
+        dHeap = heap - (C.heap || heap);
+      C.heap = heap;
+      // (dHeap, MB since the frame before: a big drop is the garbage collector, between the two frames)
+      if (ft > 25)
+        C.slow.push({
+          i: C.frame,
+          ms: +ft.toFixed(1),
+          cpu: +work.toFixed(1),
+          dHeap: +dHeap.toFixed(1),
+          ...Object.fromEntries(Object.entries(C.parts).map(([k, v]) => [k, +v.toFixed(1)]))
+        });
     }
+    C.parts = {};
     C.prev = now;
     if (++C.frame >= C.R.secs * 60) this.finish();
   },
@@ -118,7 +140,9 @@ const BENCH = {
       cpu_ms: +(C.cpu.reduce((a, b) => a + b, 0) / C.cpu.length).toFixed(2),
       gpu: USE_GPU ? 'WebGPU' : 'WebGL',
       memoria_mb: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, // (Chrome)
-      px: [renderer.domElement.width, renderer.domElement.height]
+      px: [renderer.domElement.width, renderer.domElement.height],
+      partes_ms: Object.fromEntries(Object.entries(C.sum).map(([k, v]) => [k, +(v / C.ft.length).toFixed(2)])),
+      lentos: C.slow
     };
     this.res[C.name] = r;
     console.log('BENCH', JSON.stringify(r));

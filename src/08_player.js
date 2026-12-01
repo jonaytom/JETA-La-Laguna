@@ -115,14 +115,14 @@ function nearestEnterable() {
     bd = 4.2;
   for (const c of CARS) {
     if (c.dead || c.driver === 'player' || !sameLevel(c.y, PLAYER.y)) continue;
-    const d = Math.hypot(c.x - PLAYER.x, c.z - PLAYER.z) - c.T.W * 0.3;
+    const d = hyp(c.x - PLAYER.x, c.z - PLAYER.z) - c.T.W * 0.3;
     if (d < bd && (c.speed < 6 || c.mode === 'traffic')) {
       bd = d;
       best = c;
     }
   }
   for (const s of parkedNear(PLAYER.x, PLAYER.z, 4.5, PLAYER.y)) {
-    const d = Math.hypot(s.x - PLAYER.x, s.z - PLAYER.z) - 0.6;
+    const d = hyp(s.x - PLAYER.x, s.z - PLAYER.z) - 0.6;
     if (d < bd) {
       bd = d;
       best = s;
@@ -200,7 +200,7 @@ function exitCar() {
       const px = car.x + fz * side * (car.T.W / 2 + 0.7),
         pz = car.z - fx * side * (car.T.W / 2 + 0.7);
       const r = COL.resolve(px, pz, 0.35);
-      if (Math.hypot(r.x - px, r.z - pz) < 0.3 || side === -1) {
+      if (hyp(r.x - px, r.z - pz) < 0.3 || side === -1) {
         PLAYER.x = r.x;
         PLAYER.z = r.z;
         break;
@@ -237,7 +237,7 @@ function updatePlayer(dt) {
     /* v0.66: courts and school doors */ const t = nearestDoor(),
       f = FOOD.near();
     const preferFood =
-      f && (!t || (f.counter && t.exit && Math.hypot(PLAYER.x - f.x, PLAYER.z - f.z) < Math.hypot(PLAYER.x - t.it.exit.x, PLAYER.z - t.it.exit.z)));
+      f && (!t || (f.counter && t.exit && hyp(PLAYER.x - f.x, PLAYER.z - f.z) < hyp(PLAYER.x - t.it.exit.x, PLAYER.z - t.it.exit.z)));
     if (preferFood) {
       FOOD.open(f);
       return;
@@ -338,7 +338,7 @@ function updatePlayer(dt) {
   for (const c of CARS) {
     if (Math.abs(c.x - nx) > 8 || Math.abs(c.z - nz) > 8 || !sameLevel(c.y, PLAYER.y)) continue;
     for (const [cx, cz, cr] of c.circles()) {
-      const d = Math.hypot(nx - cx, nz - cz);
+      const d = hyp(nx - cx, nz - cz);
       if (d < cr + 0.33) {
         if (c.speed > 5.5 && c.driver) {
           knockPlayer(c);
@@ -356,7 +356,7 @@ function updatePlayer(dt) {
       for (const k of [-1.3, 0, 1.3]) {
         const cx = s.x + fxx * k,
           cz = s.z + fzz * k;
-        const d = Math.hypot(nx - cx, nz - cz);
+        const d = hyp(nx - cx, nz - cz);
         if (d < 1.2) {
           const q = (1.2 - d) / (d || 1);
           nx += (nx - cx) * q;
@@ -367,7 +367,7 @@ function updatePlayer(dt) {
   }
   if (TRAM.circ && !pUnder)
     for (const [cx, cz, cr] of TRAM.circ) {
-      const d = Math.hypot(nx - cx, nz - cz);
+      const d = hyp(nx - cx, nz - cz);
       if (d < cr + 0.35) {
         if (TRAM.wait <= 0) knockPlayer({ vx: 0, vz: 0, speed: 10 });
         const q = (cr + 0.35 - d) / (d || 1);
@@ -498,7 +498,7 @@ function updatePlayerPart1(gp, dt) {
     ix = INPUT.touch.x;
     iz = -INPUT.touch.y;
   }
-  const il = Math.hypot(ix, iz);
+  const il = hyp(ix, iz);
   if (il > 1) {
     ix /= il;
     iz /= il;
@@ -512,7 +512,7 @@ function updatePlayerPart1(gp, dt) {
   const sp = walk ? 1.6 : sprint ? 7.4 : 4.3;
   const mx = (fx * iz + rx * ix) * sp,
     mz = (fz * iz + rz * ix) * sp;
-  const m = Math.hypot(mx, mz);
+  const m = hyp(mx, mz);
   PLAYER.speed = lerp(PLAYER.speed, m, clamp(dt * 8, 0, 1));
   if (m > 0.1) {
     const th = Math.atan2(mx, mz);

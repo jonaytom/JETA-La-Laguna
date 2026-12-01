@@ -45,7 +45,7 @@ function corrFitTwins() {
     const j = Math.min(i, c.length - 4),
       dx = c[j + 2] - c[j],
       dz = c[j + 3] - c[j + 1],
-      l = Math.hypot(dx, dz) || 1;
+      l = hyp(dx, dz) || 1;
     return [dx / l, dz / l];
   };
   const seen = new Set();
@@ -57,7 +57,7 @@ function corrFitTwins() {
       // a short connecting piece (the turn at the end of a loop) is not half of a dual road: the halves run side by side
       const len = (c) => {
         let L = 0;
-        for (let k = 2; k < c.length; k += 2) L += Math.hypot(c[k] - c[k - 2], c[k + 1] - c[k - 1]);
+        for (let k = 2; k < c.length; k += 2) L += hyp(c[k] - c[k - 2], c[k + 1] - c[k - 1]);
         return L;
       };
       if (len(ca) < 18 || len(cb) < 18) continue;
@@ -66,7 +66,7 @@ function corrFitTwins() {
         hit = 0;
       const dists = [];
       for (let i = 0; i + 3 < ca.length; i += 2) {
-        const L = Math.hypot(ca[i + 2] - ca[i], ca[i + 3] - ca[i + 1]),
+        const L = hyp(ca[i + 2] - ca[i], ca[i + 3] - ca[i + 1]),
           [tx, tz] = dirAt(ca, i);
         for (let u = 0; u <= L; u += 3) {
           const x = ca[i] + tx * u,
@@ -77,7 +77,7 @@ function corrFitTwins() {
               ez = cb[k + 3] - cb[k + 1],
               L2 = ex * ex + ez * ez || 1,
               t = cl(((x - cb[k]) * ex + (z - cb[k + 1]) * ez) / L2, 0, 1),
-              d = Math.hypot(x - cb[k] - ex * t, z - cb[k + 1] - ez * t);
+              d = hyp(x - cb[k] - ex * t, z - cb[k + 1] - ez * t);
             if (d < 14 && (ex * tx + ez * tz) / Math.sqrt(L2) < -0.75) {
               hit++;
               dists.push(d);
@@ -116,7 +116,7 @@ function corrFitTwins() {
     ).push(r);
   }
   const unit = (x, z) => {
-    const l = Math.hypot(x, z) || 1;
+    const l = hyp(x, z) || 1;
     return [x / l, z / l];
   };
   CORR.chained = 0;
@@ -148,7 +148,7 @@ function corrFitTwins() {
             CORR.chained++;
           }
           const cp = pick[4];
-          for (let k2 = 2; k2 < cp.length; k2 += 2) run += Math.hypot(cp[k2] - cp[k2 - 2], cp[k2 + 1] - cp[k2 - 1]);
+          for (let k2 = 2; k2 < cp.length; k2 += 2) run += hyp(cp[k2] - cp[k2 - 2], cp[k2 + 1] - cp[k2 - 1]);
           r = pick;
         }
       }
@@ -168,7 +168,7 @@ function corrWidenBridges() {
       Z = m && inCorr(m[0], m[1]);
     if (!Z || !Z.open) continue;
     let L = 0;
-    for (let k = 2; k < r[4].length; k += 2) L += Math.hypot(r[4][k] - r[4][k - 2], r[4][k + 1] - r[4][k - 1]);
+    for (let k = 2; k < r[4].length; k += 2) L += hyp(r[4][k] - r[4][k - 2], r[4][k + 1] - r[4][k - 1]);
     if (L > 80) continue;
     r[2] = Math.round((r[2] + 2 * 1.9) * 10) / 10;
     CORR.bridges.add(r);
@@ -236,7 +236,7 @@ function corrMotorwayStraighten() {
     for (const p of pieces) {
       const c = p.r[4];
       for (let i = 0; i + 3 < c.length; i += 2) {
-        const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]) || 1;
+        const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]) || 1;
         for (let u = 0; u < L; u += 4) {
           const x = c[i] + ((c[i + 2] - c[i]) * u) / L,
             z = c[i + 1] + ((c[i + 3] - c[i + 1]) * u) / L;
@@ -286,7 +286,7 @@ function corrMotorwayStraighten() {
       for (let i = i0 - 2; i <= i0 + 2; i++)
         for (let j = j0 - 2; j <= j0 + 2; j++)
           for (const b of G.get(i * 100003 + j) || []) {
-            const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+            const d = hyp(a[0] - b[0], a[1] - b[1]);
             if (d < bd) {
               bd = d;
               best = b;
@@ -321,7 +321,7 @@ function corrMotorwayStraighten() {
       for (let i = 1; i + 1 < axis.length; i++)
         axis[i] = [(axis[i - 1][0] + 2 * axis[i][0] + axis[i + 1][0]) / 4, (axis[i - 1][1] + 2 * axis[i][1] + axis[i + 1][1]) / 4];
     const cum = [0];
-    for (let i = 1; i < axis.length; i++) cum.push(cum[i - 1] + Math.hypot(axis[i][0] - axis[i - 1][0], axis[i][1] - axis[i - 1][1]));
+    for (let i = 1; i < axis.length; i++) cum.push(cum[i - 1] + hyp(axis[i][0] - axis[i - 1][0], axis[i][1] - axis[i - 1][1]));
     const S = cum[cum.length - 1];
     const proj = (x, z) => {
       let best = null;
@@ -332,7 +332,7 @@ function corrMotorwayStraighten() {
           t = Math.max(0, Math.min(1, ((x - axis[i][0]) * ex + (z - axis[i][1]) * ez) / L2)),
           px = axis[i][0] + ex * t,
           pz = axis[i][1] + ez * t,
-          d = Math.hypot(x - px, z - pz);
+          d = hyp(x - px, z - pz);
         if (!best || d < best.d) {
           const L = Math.sqrt(L2);
           best = { d, px, pz, nx: -ez / L, nz: ex / L, s: cum[i] + L * t, side: (x - px) * (-ez / L) + (z - pz) * (ex / L) };
@@ -405,7 +405,7 @@ function corrMotorwayStraighten() {
           p1 = Math.min(n - 1, v + 1),
           dx = c[p1 * 2] - c[p0 * 2],
           dz = c[p1 * 2 + 1] - c[p0 * 2 + 1],
-          dl = Math.hypot(dx, dz) || 1;
+          dl = hyp(dx, dz) || 1;
         if (Math.abs((dx * q.nz - dz * q.nx) / dl) < 0.94) continue; // (the axis direction is (nz, −nx))
         const d0 = Math.abs(q.side);
         if (d0 < off + 1) continue; // (a point on the carriageway itself: where it leaves it)
@@ -526,7 +526,7 @@ function corrSideLanes() {
           q = Math.min(m - 1, v + 1);
         let dx = c[q * 2] - c[p * 2],
           dz = c[q * 2 + 1] - c[p * 2 + 1];
-        const dl = Math.hypot(dx, dz) || 1;
+        const dl = hyp(dx, dz) || 1;
         dx /= dl;
         dz /= dl;
         let best = null;
@@ -540,7 +540,7 @@ function corrSideLanes() {
           if (t <= 0 || t >= 1 || Math.abs((dx * ex + dz * ez) / L) < 0.94) continue;
           const px = g[0] + ex * t,
             pz = g[1] + ez * t,
-            d = Math.hypot(x - px, z - pz);
+            d = hyp(x - px, z - pz);
           if (d < 0.5) continue; // (a shared node: where it joins)
           const need = (r[2] + g[4][2]) / 2 + gap - d;
           if (need <= 0.1 || need > 9) continue;
@@ -555,7 +555,7 @@ function corrSideLanes() {
               (g) => (Math.abs(g[0] - e[0]) < 0.3 && Math.abs(g[1] - e[1]) < 0.3) || (Math.abs(g[2] - e[0]) < 0.3 && Math.abs(g[3] - e[1]) < 0.3)
             )
           )
-            de = Math.min(de, Math.hypot(x - e[0], z - e[1]));
+            de = Math.min(de, hyp(x - e[0], z - e[1]));
         const f = clamp((de - 8) / 40, 0, 1);
         if (f <= 0) continue;
         shifts.set(key(x, z), [best.ux * best.need * f * share, best.uz * best.need * f * share]);
@@ -615,10 +615,10 @@ function corrMergeBridgeTwins() {
       // apart that way and were never joined)
       const c = r[4];
       let L = 0;
-      for (let k = 2; k < c.length; k += 2) L += Math.hypot(c[k] - c[k - 2], c[k + 1] - c[k - 1]);
+      for (let k = 2; k < c.length; k += 2) L += hyp(c[k] - c[k - 2], c[k + 1] - c[k - 1]);
       let acc = 0;
       for (let k = 2; k < c.length; k += 2) {
-        const l = Math.hypot(c[k] - c[k - 2], c[k + 1] - c[k - 1]);
+        const l = hyp(c[k] - c[k - 2], c[k + 1] - c[k - 1]);
         if (acc + l >= L / 2 && l > 0) {
           const t = (L / 2 - acc) / l;
           return [c[k - 2] + (c[k] - c[k - 2]) * t, c[k - 1] + (c[k + 1] - c[k - 1]) * t];
@@ -629,7 +629,7 @@ function corrMergeBridgeTwins() {
     },
     len = (c) => {
       let L = 0;
-      for (let k = 2; k < c.length; k += 2) L += Math.hypot(c[k] - c[k - 2], c[k + 1] - c[k - 1]);
+      for (let k = 2; k < c.length; k += 2) L += hyp(c[k] - c[k - 2], c[k + 1] - c[k - 1]);
       return L;
     };
   CORR.bridges = CORR.bridges || new Set();
@@ -651,7 +651,7 @@ function corrMergeBridgeTwins() {
         dq = [cq[cq.length - 2] - cq[0], cq[cq.length - 1] - cq[1]],
         mq = mid(q),
         cos = (da[0] * dq[0] + da[1] * dq[1]) / (Math.hypot(...da) * Math.hypot(...dq) || 1);
-      if (cos < -0.85 && Math.hypot(ma[0] - mq[0], ma[1] - mq[1]) < 22 && Math.abs(len(ca) - len(cq)) < 0.5 * len(ca) + 10) b = q;
+      if (cos < -0.85 && hyp(ma[0] - mq[0], ma[1] - mq[1]) < 22 && Math.abs(len(ca) - len(cq)) < 0.5 * len(ca) + 10) b = q;
     }
     if (!b) continue;
     used.add(a).add(b);
@@ -692,7 +692,7 @@ function corrMergeBridgeTwins() {
     for (const r of R) {
       if (r[0] < 13 || !(r[3] & 2)) continue;
       const m = mid(r);
-      if (Math.hypot(m[0] - mm[0], m[1] - mm[1]) < 20) {
+      if (hyp(m[0] - mm[0], m[1] - mm[1]) < 20) {
         r[4] = [r[4][0], r[4][1], r[4][0] + 0.01, r[4][1]];
         r[3] = r[3] & ~2;
         fb++;
@@ -725,7 +725,7 @@ function corrBridgeSidewalks(c, w, hf, rd) {
     z4 = [0, 0];
   let s = 0;
   for (let i = 0; i + 3 < c.length; i += 2) {
-    const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]) || 1,
+    const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]) || 1,
       tx = (c[i + 2] - c[i]) / L,
       tz = (c[i + 3] - c[i + 1]) / L,
       nx = -tz,
@@ -826,7 +826,7 @@ function corrMergeHalves() {
         cut = { up: null, down: null };
       let s = 0;
       for (let i = 0; i + 3 < cu.length && !cut.up; i += 2) {
-        const L = Math.hypot(cu[i + 2] - cu[i], cu[i + 3] - cu[i + 1]);
+        const L = hyp(cu[i + 2] - cu[i], cu[i + 3] - cu[i + 1]);
         for (let u = i ? 0 : 2; u < L; u += 2) {
           const x = cu[i] + ((cu[i + 2] - cu[i]) * u) / L,
             z = cu[i + 1] + ((cu[i + 3] - cu[i + 1]) * u) / L;
@@ -837,7 +837,7 @@ function corrMergeHalves() {
               t = Math.max(0, Math.min(1, ((x - B[k]) * ex + (z - B[k + 1]) * ez) / (ex * ex + ez * ez || 1))),
               px = B[k] + ex * t,
               pz = B[k + 1] + ez * t,
-              d = Math.hypot(x - px, z - pz);
+              d = hyp(x - px, z - pz);
             if (!best || d < best.d) best = { d, px, pz, k, t };
           }
           if (!best || best.d > 9) {
@@ -863,7 +863,7 @@ function corrMergeHalves() {
       const mid = [];
       let run = 0;
       for (let i = 1; i < P.length; i++) {
-        run += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+        run += hyp(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
         if (run >= 4 || i === P.length - 1) {
           mid.push([Math.round(P[i][0] * 10) / 10, Math.round(P[i][1] * 10) / 10]);
           run = 0;
@@ -924,7 +924,7 @@ function corrShareDepth() {
         L2 = ex * ex + ez * ez || 1,
         L = Math.sqrt(L2),
         t = clamp(((x - c[k]) * ex + (z - c[k + 1]) * ez) / L2, 0, 1),
-        d = Math.hypot(x - c[k] - ex * t, z - c[k + 1] - ez * t);
+        d = hyp(x - c[k] - ex * t, z - c[k + 1] - ez * t);
       if (d < best) {
         best = d;
         sb = s + L * t;
@@ -951,7 +951,7 @@ function corrShareDepth() {
         tab = [];
       let s = 0;
       for (let i = 0; i + 3 < c.length; i += 2) {
-        const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+        const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
         for (let u = (2 - (s % 2)) % 2; u < L; u += 2) {
           const x = c[i] + ((c[i + 2] - c[i]) * u) / (L || 1),
             z = c[i + 1] + ((c[i + 3] - c[i + 1]) * u) / (L || 1),
@@ -1072,7 +1072,7 @@ function corrRoundaboutMarks() {
       for (let k = 0; k + 1 < P.length && !pt; k++) {
         const [ax, az] = P[k],
           [bx, bz] = P[k + 1],
-          L = Math.hypot(bx - ax, bz - az) || 1;
+          L = hyp(bx - ax, bz - az) || 1;
         for (let u = 0; u <= L; u += 0.5) {
           const x = ax + ((bx - ax) * u) / L,
             z = az + ((bz - az) * u) / L;
@@ -1174,7 +1174,7 @@ function corrTubeSpans(ri, hf) {
     P = [];
   let s = 0;
   for (let i = 0; i + 3 < c.length; i += 2) {
-    const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]) || 1,
+    const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]) || 1,
       n = Math.max(1, Math.ceil(L / 4));
     for (let k = 0; k < n; k++) P.push([c[i] + ((c[i + 2] - c[i]) * k) / n, c[i + 1] + ((c[i + 3] - c[i + 1]) * k) / n, s + (L * k) / n]);
     s += L;
@@ -1217,7 +1217,7 @@ function corrTramoSegs(cache = false) {
       P = [];
     let s = 0;
     for (let i = 0; i + 3 < c.length; i += 2) {
-      const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]),
+      const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]),
         n = Math.max(1, Math.ceil(L / 2));
       for (let k = 0; k < n; k++) {
         const x = c[i] + ((c[i + 2] - c[i]) * k) / n,
@@ -1243,7 +1243,7 @@ function corrTramoSegs(cache = false) {
     for (let i = 0; i + 1 < P.length; i++) {
       const a = P[i],
         b = P[i + 1],
-        L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        L = hyp(b[0] - a[0], b[1] - a[1]);
       if (L < 0.05) continue;
       const da = heightAt(a[0], a[1]) - a[2],
         db = heightAt(b[0], b[1]) - b[2];
@@ -1282,7 +1282,7 @@ function corrCutFootways() {
       const dx = s.bx - s.ax,
         dz = s.bz - s.az,
         t = clamp(((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz || 1e-6), 0, 1);
-      return Math.hypot(x - s.ax - dx * t, z - s.az - dz * t) < s.r + 1.0;
+      return hyp(x - s.ax - dx * t, z - s.az - dz * t) < s.r + 1.0;
     });
   DATA.R.forEach((rd, ri) => {
     if (rd[0] < 13 || rd[3] & 6) return;
@@ -1293,7 +1293,7 @@ function corrCutFootways() {
     // points every metre, marked over / clear; keep the longest clear run
     const P = [];
     for (let i = 0; i + 3 < c.length; i += 2) {
-      const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]),
+      const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]),
         n = Math.max(1, Math.ceil(L));
       for (let k = 0; k < n; k++) {
         const x = c[i] + ((c[i + 2] - c[i]) * k) / n,
@@ -1349,7 +1349,7 @@ function corrPavementSide(segs) {
   // and Y south is (−dz, dx)
   const dx = lo.ax - hi.ax,
     dz = lo.az - hi.az,
-    L = Math.hypot(dx, dz) || 1;
+    L = hyp(dx, dz) || 1;
   return [-dz / L, dx / L];
 }
 /** builds the floor, the walls and the hole of the cuttings of the zones as one piece (called at the end of buildRoads) */
@@ -1366,7 +1366,7 @@ function corrBuildTramos() {
   cebreados(); // v1.3.5: splitter islands and wedges, painted (04f_cebreados.js)
   // the dashed line between the TF-5 and its parallel slip lanes (corrMotorwayStraighten): 4.5 m dashes every 9 m
   for (const [ax, az, bx, bz, nx, nz, lw] of corrState().paraSegs || []) {
-    const L = Math.hypot(bx - ax, bz - az);
+    const L = hyp(bx - ax, bz - az);
     if (L < 1) continue;
     const dx = (bx - ax) / L,
       dz = (bz - az) / L,
@@ -1387,7 +1387,7 @@ function corrBuildTramos() {
           ez = cz + nz * sg * h - tz * h * 0.9,
           dx = ex - cx,
           dz = ez - cz,
-          l = Math.hypot(dx, dz) || 1;
+          l = hyp(dx, dz) || 1;
         CORR_MARKS.push([3, (cx + ex) / 2, (cz + ez) / 2, dx / l, dz / l, l, 0.35]);
       }
     }
@@ -1399,7 +1399,7 @@ function corrBuildTramos() {
           z0 = bz + tz * u + nz * (a + 0.2),
           x1 = bx + tx * (u + 2) + nx * (b + 0.2),
           z1 = bz + tz * (u + 2) + nz * (b + 0.2),
-          l = Math.hypot(x1 - x0, z1 - z0) || 1;
+          l = hyp(x1 - x0, z1 - z0) || 1;
         CORR_MARKS.push([3, (x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / l, (z1 - z0) / l, l, 0.2]);
       }
     }
@@ -1450,7 +1450,7 @@ function corrBuildTramosZone(segs, Z) {
         const dx = s.bx - s.ax,
           dz = s.bz - s.az,
           t = clamp(((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz || 1e-6), 0, 1),
-          da = Math.hypot(x - s.ax - dx * t, z - s.az - dz * t),
+          da = hyp(x - s.ax - dx * t, z - s.az - dz * t),
           d = da - s.r;
         if (d < f) {
           f = d;
@@ -1562,7 +1562,7 @@ function corrBuildTramosZone(segs, Z) {
     // outward normal: the gradient of the field
     let gx = near(mx + 0.3, mz).f - near(mx - 0.3, mz).f,
       gz = near(mx, mz + 0.3).f - near(mx, mz - 0.3).f;
-    const gl = Math.hypot(gx, gz) || 1;
+    const gl = hyp(gx, gz) || 1;
     gx /= gl;
     gz /= gl;
     const y = yAt(n),
@@ -1634,7 +1634,7 @@ function corrBuildTramosZone(segs, Z) {
     // the normal at a joint: the mean of the two pieces' (no wedge-shaped gaps or overlaps at the bends)
     const x = -(a.tz + b.tz),
       z = a.tx + b.tx,
-      l = Math.hypot(x, z) || 1;
+      l = hyp(x, z) || 1;
     return [x / l, z / l];
   };
   for (let si = 0; si < segs.length; si++) {
@@ -1690,7 +1690,7 @@ function corrBuildTramosZone(segs, Z) {
       P = [];
     for (let i = c.length - 2; i >= 0; i -= 2) P.push([c[i], c[i + 1]]); // from the top down to the tunnel
     const L = [0];
-    for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    for (let i = 1; i < P.length; i++) L.push(L[i - 1] + hyp(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     const at = (s0) => {
       const s1 = clamp(s0, 0, L[L.length - 1]);
       let i = 1;
@@ -1698,7 +1698,7 @@ function corrBuildTramosZone(segs, Z) {
       const t = (s1 - L[i - 1]) / (L[i] - L[i - 1] || 1),
         dx = P[i][0] - P[i - 1][0],
         dz = P[i][1] - P[i - 1][1],
-        l = Math.hypot(dx, dz) || 1;
+        l = hyp(dx, dz) || 1;
       return [P[i - 1][0] + dx * t, P[i - 1][1] + dz * t, dx / l, dz / l];
     };
     const lane = T[2] / 4;
@@ -1747,7 +1747,7 @@ function corrBuildTramosZone(segs, Z) {
       if (r2[3] & 4 || DEP.has(X.rj) || r2[0] > 14) continue; // (bridges and raised decks too: the cut must not take the deck away)
       slabAt.push([X.x, X.z, r2[2] / 2 + 4]);
     }
-  const nearSlab = (x, z, r) => slabAt.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + r);
+  const nearSlab = (x, z, r) => slabAt.some((q) => hyp(q[0] - x, q[1] - z) < q[2] + r);
   let cur = null;
   const flushCut = () => {
     if (!cur) return;
@@ -1759,7 +1759,7 @@ function corrBuildTramosZone(segs, Z) {
     // joining, its floor was cut away and the sea showed through: blue patches)
     let ya = cur.ay,
       yb = cur.by;
-    const L = Math.hypot(cur.bx - cur.ax, cur.bz - cur.az) || 1,
+    const L = hyp(cur.bx - cur.ax, cur.bz - cur.az) || 1,
       ux = (cur.bx - cur.ax) / L,
       uz = (cur.bz - cur.az) / L;
     for (let u = -cur.r; u <= L + cur.r; u += 1.5)
@@ -1820,7 +1820,7 @@ function corrBuildTramosZone(segs, Z) {
     prevCov = null;
     if (afterCov) {
       flushCut();
-      cur = { ...s, len: Math.hypot(s.bx - s.ax, s.bz - s.az), trimA: true };
+      cur = { ...s, len: hyp(s.bx - s.ax, s.bz - s.az), trimA: true };
       continue;
     }
     if (
@@ -1833,11 +1833,11 @@ function corrBuildTramosZone(segs, Z) {
       cur.bx = s.bx;
       cur.bz = s.bz;
       cur.by = s.by;
-      cur.len += Math.hypot(s.bx - s.ax, s.bz - s.az);
+      cur.len += hyp(s.bx - s.ax, s.bz - s.az);
       continue;
     }
     flushCut();
-    cur = { ...s, len: Math.hypot(s.bx - s.ax, s.bz - s.az) };
+    cur = { ...s, len: hyp(s.bx - s.ax, s.bz - s.az) };
   }
   flushCut();
   for (const q of cross) TCUTS.push(q);
@@ -1890,7 +1890,7 @@ function corrBuildTramosZone(segs, Z) {
       cb = b[4],
       M = [];
     for (let i = 0; i + 3 < ca.length; i += 2) {
-      const L = Math.hypot(ca[i + 2] - ca[i], ca[i + 3] - ca[i + 1]);
+      const L = hyp(ca[i + 2] - ca[i], ca[i + 3] - ca[i + 1]);
       for (let u = 0; u < L; u += 1.5) {
         const x = ca[i] + ((ca[i + 2] - ca[i]) * u) / (L || 1),
           z = ca[i + 1] + ((ca[i + 3] - ca[i + 1]) * u) / (L || 1);
@@ -1901,7 +1901,7 @@ function corrBuildTramosZone(segs, Z) {
             t = clamp(((x - cb[k]) * ex + (z - cb[k + 1]) * ez) / (ex * ex + ez * ez || 1), 0, 1),
             px = cb[k] + ex * t,
             pz = cb[k + 1] + ez * t,
-            d = Math.hypot(x - px, z - pz);
+            d = hyp(x - px, z - pz);
           if (!best || d < best[2]) best = [px, pz, d, t];
         }
         M.push(best && best[2] < 14 && best[3] > 0 && best[3] < 1 ? [(x + best[0]) / 2, (z + best[1]) / 2] : null);
@@ -1911,7 +1911,7 @@ function corrBuildTramosZone(segs, Z) {
       const p = M[i],
         q = M[i + 1];
       if (!p || !q) continue;
-      const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const L = hyp(q[0] - p[0], q[1] - p[1]);
       if (L < 0.1 || L > 4) continue;
       const nx = (-(q[1] - p[1]) / L) * 0.1,
         nz = ((q[0] - p[0]) / L) * 0.1;

@@ -6,7 +6,7 @@ const GRAPH = (() => {
   const edges = DATA.G.e.map((e, i) => {
     const pts = [nodes[e[0]].x, nodes[e[0]].z, ...e[6], nodes[e[1]].x, nodes[e[1]].z];
     const cum = [0];
-    for (let k = 2; k < pts.length; k += 2) cum.push(cum[cum.length - 1] + Math.hypot(pts[k] - pts[k - 2], pts[k + 1] - pts[k - 1]));
+    for (let k = 2; k < pts.length; k += 2) cum.push(cum[cum.length - 1] + hyp(pts[k] - pts[k - 2], pts[k + 1] - pts[k - 1]));
     const type = RTN[e[2]];
     const w = e[4];
     const speed =
@@ -93,7 +93,7 @@ const GRAPH = (() => {
       z2 = p[k * 2 + 1];
     let dx = (x2 - x1) * dir,
       dz = (z2 - z1) * dir;
-    const L = Math.hypot(dx, dz) || 1;
+    const L = hyp(dx, dz) || 1;
     dx /= L;
     dz /= L;
     out.x = x1 + (x2 - x1) * t - dz * off;
@@ -108,7 +108,7 @@ const GRAPH = (() => {
     const g = new Map([[from, 0]]),
       came = new Map();
     const open = [[0, from]];
-    const H = (i) => Math.hypot(nodes[i].x - nodes[to].x, nodes[i].z - nodes[to].z);
+    const H = (i) => hyp(nodes[i].x - nodes[to].x, nodes[i].z - nodes[to].z);
     let it = 0;
     while (open.length && it++ < 6000) {
       let bi = 0;
@@ -182,7 +182,7 @@ const GRAPH = (() => {
             const t = clamp(((x - ax) * dx + (z - az) * dz) / L2, 0, 1);
             const qx = ax + dx * t,
               qz = az + dz * t,
-              d = Math.hypot(x - qx, z - qz);
+              d = hyp(x - qx, z - qz);
             if (d < bd) {
               bd = d;
               best = { e: ei, k: k / 2, x: qx, z: qz, d, s: E.cum[k / 2 - 1] + (E.cum[k / 2] - E.cum[k / 2 - 1]) * t, dx, dz };
@@ -206,7 +206,7 @@ const GRAPH = (() => {
     return edge.type === 'motorway' ? 0.97 : 1;
   }
   function turnCost(dx, dz, nx, nz) {
-    const magnitude = Math.hypot(dx, dz) * Math.hypot(nx, nz);
+    const magnitude = hyp(dx, dz) * hyp(nx, nz);
     return magnitude ? 6 * (1 - clamp((dx * nx + dz * nz) / magnitude, -1, 1)) : 0;
   }
   // Multi-source A*: test both directions from the car and both approaches to the destination.
@@ -257,7 +257,7 @@ const GRAPH = (() => {
     }
     const queue = [],
       scores = new Map();
-    const estimate = (node) => 0.97 * Math.hypot(nodes[node].x - (te?.x ?? tx), nodes[node].z - (te?.z ?? tz));
+    const estimate = (node) => 0.97 * hyp(nodes[node].x - (te?.x ?? tx), nodes[node].z - (te?.z ?? tz));
     const push = (state) => {
       if (state.at < 0) return;
       const key = state.edge ? 2 * state.edge.i + (state.dir > 0 ? 1 : 0) : -1;
@@ -329,7 +329,7 @@ const GRAPH = (() => {
     points.push(tx, tz);
     for (let k = 0; k < points.length; k += 2) {
       const l = result.length;
-      if (Math.hypot(points[k] - result[l - 2], points[k + 1] - result[l - 1]) > 0.02) result.push(points[k], points[k + 1]);
+      if (hyp(points[k] - result[l - 2], points[k + 1] - result[l - 1]) > 0.02) result.push(points[k], points[k + 1]);
     }
     return result;
   }
@@ -432,6 +432,7 @@ class Car {
     const pk = model ? model.id + (model.phys === 'moto' ? ':m' : '') : null;
     const pooled = pk && CARPOOL[pk] && CARPOOL[pk].length ? CARPOOL[pk].pop() : null;
     this.poolKey = pk;
+    this.rider = null; // (v1.4.64: every car has it, in the same place: see the end of the constructor)
     const m = pooled
       ? pooled.m
       : !model
@@ -444,10 +445,11 @@ class Car {
     if (pooled) {
       if (m.paint && !isLivery(model)) m.paint.color.set(this.color); // v1.4.19: police (3 models), ambulance, taxis, fire engine and tow truck keep their livery
       m.g.visible = true;
-      this.rider = pooled.rider || null;
+      // (v1.4.64: only a rider still seated on this motorbike; any other one is not this mesh's any more)
+      this.rider = pooled.rider && pooled.rider.root.parent === m.g ? pooled.rider : null;
       if (this.rider) this.rider.root.visible = false;
     }
-    if (m.moto && !pooled) {
+    if (m.moto && !this.rider) {
       this.rider = createMotoRider(m, model);
     }
     Object.assign(this, { mesh: m.g, body: m.body, wheels: m.wheels, hl: m.hl, tl: m.tl, bar: m.bar, paint: m.paint });
@@ -475,11 +477,43 @@ class Car {
     this.stuck = 0;
     this.siren = false;
     this.smokeT = 0;
+    // v1.4.64 (sonda_basura_bench.py; tirones sueltos): every field a car gets later (physics, traffic, sync, missions) is
+    // created here, always in the same order. Added later in a different order, the cars had 9 hidden «shapes» in V8 (and
+    // the people 5): past 4, every read of a number like car.x goes the slow generic way and leaves a new number in
+    // memory, thousands a frame in the loops over pairs of cars. Rule: a new field of Car goes here too
+    this.removed = false;
+    this.persist = false;
+    this.mission = null;
+    this.bailed = false;
+    this.crashed = false;
+    this.fromParked = false;
+    this.personality = 0;
+    this.tr = null;
+    this.uid = 0;
+    this.honk = 0;
+    this.honkT = 0;
+    this._fx = 0;
+    this._fz = 0;
+    this._circ = null;
+    this.brkT = 0;
+    this.locked = false;
+    this.hbA = 0;
+    this.slip = 0;
+    this.wasDeck = 0;
+    this.lean = 0;
+    this._gk = 0;
+    this.low = null;
+    this.Gf = null;
+    this._gc = null;
+    this._gcOk = false;
+    this.onDeck = false;
+    this.prevV = null;
+    this.rearRot = null;
     CARS.push(this);
     this.sync();
   }
   get speed() {
-    return Math.hypot(this.vx, this.vz);
+    return hyp(this.vx, this.vz);
   }
   circles() {
     const fx = Math.sin(this.h),
@@ -661,7 +695,7 @@ class Car {
           if (q[0] !== cx || q[1] !== cz) {
             const nx = q[0] - cx,
               nz = q[1] - cz,
-              nl = Math.hypot(nx, nz) || 1;
+              nl = hyp(nx, nz) || 1;
             this.x += nx;
             this.z += nz;
             const vn = (this.vx * nx + this.vz * nz) / nl;
@@ -797,7 +831,7 @@ class Car {
     // nobody drives and is more than 70 m from the camera asks for its ground one frame in three (it moves under a metre in
     // between: a few cm of height at that distance) and reuses the four heights in the others
     const far = this.driver !== 'player' && this.mode !== 'physics' && this.mesh.position.distanceToSquared(camera.position) > 70 * 70;
-    const reuse = far && this._gc && (this._gk = (this._gk + 1) % 3) !== 0;
+    const reuse = far && this._gcOk && (this._gk = (this._gk + 1) % 3) !== 0;
     if (!reuse) this._gk = 0;
     let low = reuse ? this.low : lowAt(this.x, this.z, py);
     if (low && !reuse) {
@@ -831,14 +865,19 @@ class Car {
       fz = Math.cos(this.h),
       L = this.T.L * 0.4,
       W = this.T.W * 0.45;
-    const [hf, hb, hr, hl] = reuse
-      ? this._gc
-      : (this._gc = [
-          G(this.x + fx * L, this.z + fz * L),
-          G(this.x - fx * L, this.z - fz * L),
-          G(this.x - fz * W, this.z + fx * W),
-          G(this.x + fz * W, this.z - fx * W)
-        ]);
+    // (v1.4.64, sonda_basura_bench.py: a new array of 4 heights per car and frame; now the car keeps one)
+    const gc = this._gc || (this._gc = [0, 0, 0, 0]);
+    if (!reuse) {
+      gc[0] = G(this.x + fx * L, this.z + fz * L);
+      gc[1] = G(this.x - fx * L, this.z - fz * L);
+      gc[2] = G(this.x - fz * W, this.z + fx * W);
+      gc[3] = G(this.x + fz * W, this.z - fx * W);
+      this._gcOk = true;
+    }
+    const hf = gc[0],
+      hb = gc[1],
+      hr = gc[2],
+      hl = gc[3];
     this.y = (hf + hb) / 2 + 0.17;
     if (!reuse) this.onDeck = onDk;
     const tp = -Math.atan2(hf - hb, 2 * L),
@@ -893,6 +932,11 @@ class Car {
     }
   }
   remove() {
+    // v1.4.64 (prueba_persecuciones.py: «Cannot set properties of null» in rideMoto, a rider not on his motorbike): a car
+    // removed twice put the same mesh twice in the pool, or unseated and gave back the rider the pool still kept. Rule:
+    // removing a car happens once
+    if (this.removed) return;
+    this.removed = true;
     scene.remove(this.mesh);
     const i = CARS.indexOf(this);
     if (i >= 0) CARS.splice(i, 1);
@@ -979,7 +1023,7 @@ const UNSTUCK_S = { x: 0, z: 0, h: 0 };
 function unstuck(car, dt) {
   const st = car.uns || (car.uns = { t: 0, lx: car.x, lz: car.z, cool: 0 });
   st.cool -= dt;
-  const v = Math.hypot(car.vx || 0, car.vz || 0),
+  const v = hyp(car.vx || 0, car.vz || 0),
     pushing = Math.abs(car.ctl.thr) > 0.3 || car.mode === 'race';
   const under = !car.low && !PLAYER.interior && heightAt(car.x, car.z) - car.y > 2.2; // under the terrain and not in a tunnel or car park (not a deck: under a bridge is fine)
   st.t = (pushing && v < 0.8) || under ? st.t + dt : Math.max(0, st.t - dt * 2);
@@ -1001,7 +1045,7 @@ function unstuck(car, dt) {
   if (car.driver === 'player' && typeof HUD !== 'undefined') HUD.toast('Coche recolocado en la calle', '#f5b72e');
 }
 function spawnTraffic(car, e, dir, s) {
-  car._gc = null; // (v1.4.58: the ground heights kept by sync belong to where it was before)
+  car._gcOk = false; // (v1.4.58: the ground heights kept by sync belong to where it was before)
   car.mode = 'traffic';
   car.driver = 'ai';
   car.tr = { e, dir, s, v: Math.min(car.type === 'moto' ? car.T.maxV : Infinity, GRAPH.edges[e].speed * 0.8), off: laneOff(GRAPH.edges[e], dir) };
@@ -1031,7 +1075,7 @@ function spawnTraffic(car, e, dir, s) {
   if (dk > g + 0.6) {
     const rn = ROADSEG.nearest(car.x, car.z, (r) => r[3] & 2 && r[1] === E.name);
     if (rn && rn.d < DATA.R[rn.ri][2] / 2 + 1.5) {
-      const L = Math.hypot(rn.dx, rn.dz) || 1;
+      const L = hyp(rn.dx, rn.dz) || 1;
       if (Math.abs((rn.dx * tmpS.dx + rn.dz * tmpS.dz) / L) > 0.85) {
         car.y = dk + 0.05;
         car.low = null;
@@ -1074,7 +1118,7 @@ function nextEdge(car) {
 function updateTraffic(car, dt) {
   const tr = car.tr;
   let E = GRAPH.edges[tr.e];
-  const { ahead } = updateTrafficPart1(car, tr);
+  const ahead = updateTrafficPart1(car, tr);
   let target = E.speed * (car.type === 'bus' ? 0.75 : 1) * (car.personality || 1);
   const bike = car.model?.moto;
   if (bike) target = Math.min(target, car.T.maxV);
@@ -1127,47 +1171,59 @@ function updateTraffic(car, dt) {
   car.ctl.brk = target < tr.v - 0.5 ? 1 : 0;
 }
 /** (v1.1.7, code quality) part of updateTraffic: look ahead for obstacles */
+// (v1.4.64, sonda_basura_bench.py: ~11 % of the memory reserved each frame: every car made a function and an object
+// every frame, and for every other car it passed computed numbers to small functions (sameLevel, angDiff, the test):
+// when V8 does not put them inline each one is a number left in memory, ~1.600 pairs a frame. Now the test takes the
+// objects (not numbers), the direction is kept in the car, and the rest is done in place)
+let TB_block = 99;
+function trafficBlockTest(car, o, rad) {
+  const dx = o.x - car.x,
+    dz = o.z - car.z;
+  const along = dx * car._fx + dz * car._fz;
+  if (along < 0 || along > 22) return false;
+  const lat = Math.abs(dx * car._fz - dz * car._fx);
+  if (lat < (rad < 0 ? o.T.W / 2 : rad) + 1.1) {
+    if (along < TB_block) TB_block = along;
+    return true;
+  }
+  return false;
+}
+/** the free distance ahead of a traffic car (other cars, the player, people) */
 function updateTrafficPart1(car, tr) {
   // look ahead for obstacles
   const fx = Math.sin(car.h),
     fz = Math.cos(car.h);
-  let block = 99;
-  const test = (ox, oz, rad) => {
-    const dx = ox - car.x,
-      dz = oz - car.z;
-    const along = dx * fx + dz * fz;
-    if (along < 0 || along > 22) return false;
-    const lat = Math.abs(dx * fz - dz * fx);
-    if (lat < rad + 1.1) {
-      block = Math.min(block, along);
-      return true;
-    }
-    return false;
-  };
+  car._fx = fx;
+  car._fz = fz;
+  TB_block = 99;
   if (!car.uid) car.uid = ++Car.seq;
-  for (const o of CARS)
-    if (o !== car && !o.dead && sameLevel(o.y, car.y)) {
-      const dx = o.x - car.x,
-        dz = o.z - car.z;
-      if (dx * dx + dz * dz >= 600) continue;
-      // crossing traffic: the car with priority (older one, or one stuck for long) goes first so two cars never wait for each other forever
-      if (o.mode === 'traffic' && o.tr) {
-        const cross = Math.abs(angDiff(car.h, o.h)) > 0.6;
-        if (cross && ((car.uid < (o.uid || 1e9) && (o.tr.v < 1 || tr.stuck > 2)) || tr.stuck > 6)) continue;
-        if (Math.abs(angDiff(car.h, o.h)) > 2.6 && Math.abs(dx * fz - dz * fx) > 1.2) continue;
-      } // oncoming in its own lane
-      test(o.x, o.z, o.T.W / 2);
-    }
-  if (!PLAYER.car && sameLevel(PLAYER.y, car.y)) test(PLAYER.x, PLAYER.z, 0.4);
+  for (let k = 0; k < CARS.length; k++) {
+    const o = CARS[k];
+    if (o === car || o.dead) continue;
+    const dx = o.x - car.x,
+      dz = o.z - car.z;
+    if (dx * dx + dz * dz >= 600 || Math.abs(o.y - car.y) >= 2.6) continue; // (sameLevel)
+    // crossing traffic: the car with priority (older one, or one stuck for long) goes first so two cars never wait for each other forever
+    if (o.mode === 'traffic' && o.tr) {
+      let ad = o.h - car.h; // (angDiff)
+      ad -= Math.round(ad / (2 * Math.PI)) * 2 * Math.PI;
+      ad = Math.abs(ad);
+      const cross = ad > 0.6;
+      if (cross && ((car.uid < (o.uid || 1e9) && (o.tr.v < 1 || tr.stuck > 2)) || tr.stuck > 6)) continue;
+      if (ad > 2.6 && Math.abs(dx * fz - dz * fx) > 1.2) continue;
+    } // oncoming in its own lane
+    trafficBlockTest(car, o, -1);
+  }
+  if (!PLAYER.car && Math.abs(PLAYER.y - car.y) < 2.6) trafficBlockTest(car, PLAYER, 0.4);
   if (!underground(car.x, car.z, car.y))
-    for (const p of PEDS)
-      if (!p.down) {
-        const dx = p.x - car.x,
-          dz = p.z - car.z;
-        if (dx * dx + dz * dz < 500) test(p.x, p.z, 0.3);
-      }
-  const ahead = block - car.T.L / 2 - 2.5;
-  return { ahead };
+    for (let k = 0; k < PEDS.length; k++) {
+      const p = PEDS[k];
+      if (p.down) continue;
+      const dx = p.x - car.x,
+        dz = p.z - car.z;
+      if (dx * dx + dz * dz < 500) trafficBlockTest(car, p, 0.3);
+    }
+  return TB_block - car.T.L / 2 - 2.5;
 }
 function trafficSpawnPoint(minD, maxD, avoidView = true) {
   for (let t = 0; t < 30; t++) {
@@ -1179,14 +1235,14 @@ function trafficSpawnPoint(minD, maxD, avoidView = true) {
     if (ni < 0) continue;
     const nd = GRAPH.nodes[ni];
     if (!nd.out.length) continue;
-    const dd = Math.hypot(nd.x - PLAYER.x, nd.z - PLAYER.z);
+    const dd = hyp(nd.x - PLAYER.x, nd.z - PLAYER.z);
     if (dd < minD * 0.8) continue;
     if (avoidView) {
       const vx = nd.x - camera.position.x,
         vz = nd.z - camera.position.z;
       const cd = new THREE.Vector3();
       camera.getWorldDirection(cd);
-      if ((vx * cd.x + vz * cd.z) / (Math.hypot(vx, vz) || 1) > 0.5 && dd < 160) continue;
+      if ((vx * cd.x + vz * cd.z) / (hyp(vx, vz) || 1) > 0.5 && dd < 160) continue;
     }
     const o = pick(nd.out);
     const E = GRAPH.edges[o.e];
@@ -1197,7 +1253,7 @@ function trafficSpawnPoint(minD, maxD, avoidView = true) {
     let near = 0,
       clash = false;
     for (const c of CARS) {
-      const d = Math.hypot(c.x - tmpS.x, c.z - tmpS.z);
+      const d = hyp(c.x - tmpS.x, c.z - tmpS.z);
       if (d < 14) clash = true;
       if (d < 45) near++;
     }
@@ -1214,7 +1270,7 @@ function manageTraffic() {
   if (PLAYER.interior) return;
   const live = CARS.filter((c) => c.mode === 'traffic');
   for (const c of CARS.slice()) {
-    const d = Math.hypot(c.x - PLAYER.x, c.z - PLAYER.z);
+    const d = hyp(c.x - PLAYER.x, c.z - PLAYER.z);
     const stuck = c.mode === 'traffic' && c.tr && c.tr.stuck > 12 && d > 45;
     if (c.driver !== 'player' && c !== PLAYER.lastCar && c.driver !== 'police' && (d > Q.far * 0.36 + 120 || stuck) && !c.mission && !c.persist)
       c.remove();
@@ -1252,7 +1308,7 @@ function parkedOverTracks(slot) {
   const model = VMODELS[slot.type],
     halfL = (model?.L ?? 4.6) / 2,
     halfW = (model?.W ?? 2) / 2;
-  if (!near || near.d >= 3.75 + Math.hypot(halfL, halfW)) return false;
+  if (!near || near.d >= 3.75 + hyp(halfL, halfW)) return false;
   const dx = Math.sin(slot.h),
     dz = Math.cos(slot.h);
   for (const u of [-halfL, 0, halfL])
@@ -1512,12 +1568,12 @@ function buildParkedPart1() {
     const sides = parkSides(rd).sides; // v1.1.1: the same sides as the painted parking lanes (04_world.js, from the OSM when it says)
     if (!sides.length) return;
     let s0 = 0;
-    for (let i = 0; i < c.length - 2; i += 2, s0 += Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1])) {
+    for (let i = 0; i < c.length - 2; i += 2, s0 += hyp(c[i] - c[i - 2], c[i + 1] - c[i - 1])) {
       const x1 = c[i],
         z1 = c[i + 1],
         x2 = c[i + 2],
         z2 = c[i + 3],
-        L = Math.hypot(x2 - x1, z2 - z1);
+        L = hyp(x2 - x1, z2 - z1);
       if (L < 16) continue;
       const dx = (x2 - x1) / L,
         dz = (z2 - z1) / L;
@@ -1578,7 +1634,7 @@ function parkedNear(x, z, r, y = heightAt(x, z)) {
       if (l)
         for (const i of l) {
           const s = PARKED.slots[i];
-          if (s.alive && Math.hypot(s.x - x, s.z - z) < r && sameLevel(y, s.y)) res.push(s);
+          if (s.alive && hyp(s.x - x, s.z - z) < r && sameLevel(y, s.y)) res.push(s);
         }
     }
   return res;
@@ -1649,7 +1705,7 @@ function carCollisionsEach(active, i) {
       for (const [bx, bz, br] of cb) {
         const dx = bx - ax,
           dz = bz - az,
-          d = Math.hypot(dx, dz);
+          d = hyp(dx, dz);
         if (d >= ar + br || d < 1e-4) continue;
         const nx = dx / d,
           nz = dz / d,
@@ -1692,7 +1748,7 @@ function carCollisionsEachPart1(A) {
   if (A.mode === 'physics')
     for (const s of parkedNear(A.x, A.z, 8, A.y)) {
       for (const [x, z, r] of ca) {
-        const d = Math.hypot(s.x - x, s.z - z);
+        const d = hyp(s.x - x, s.z - z);
         if (d < r + 1.2) {
           if (A.speed > 4) {
             const c = activateParked(s);
@@ -1732,7 +1788,7 @@ function updatePoliceAI(car, dt) {
   }
   const tx = PLAYER.car ? PLAYER.car.x : PLAYER.x,
     tz = PLAYER.car ? PLAYER.car.z : PLAYER.z;
-  const dist = Math.hypot(tx - car.x, tz - car.z);
+  const dist = hyp(tx - car.x, tz - car.z);
   car.siren = true;
   car.ai = car.ai || { t: 0, path: null, wp: 0, rev: 0 };
   const ai = car.ai;
@@ -1749,7 +1805,7 @@ function updatePoliceAI(car, dt) {
     gz = tz;
   if (ai.path && dist > 35) {
     const p = ai.path;
-    while (ai.wp < p.length / 2 - 1 && Math.hypot(p[ai.wp * 2] - car.x, p[ai.wp * 2 + 1] - car.z) < 9) ai.wp++;
+    while (ai.wp < p.length / 2 - 1 && hyp(p[ai.wp * 2] - car.x, p[ai.wp * 2 + 1] - car.z) < 9) ai.wp++;
     gx = p[ai.wp * 2];
     gz = p[ai.wp * 2 + 1];
   } else if (PLAYER.car) {
@@ -1789,7 +1845,7 @@ function buildTram() {
   if (T.length < 6) return;
   TRAM.parts = makeTram();
   TRAM.cum = [0];
-  for (let i = 2; i < T.length; i += 2) TRAM.cum.push(TRAM.cum[TRAM.cum.length - 1] + Math.hypot(T[i] - T[i - 2], T[i + 1] - T[i - 1]));
+  for (let i = 2; i < T.length; i += 2) TRAM.cum.push(TRAM.cum[TRAM.cum.length - 1] + hyp(T[i] - T[i - 2], T[i + 1] - T[i - 1]));
   TRAM.len = TRAM.cum[TRAM.cum.length - 1];
   // stops: tram_stop POIs projected
   for (const p of DATA.P)
@@ -1797,7 +1853,7 @@ function buildTram() {
       let best = 0,
         bd = 1e9;
       for (let i = 0; i < T.length; i += 2) {
-        const d = Math.hypot(T[i] - p[2], T[i + 1] - p[3]);
+        const d = hyp(T[i] - p[2], T[i + 1] - p[3]);
         if (d < bd) {
           bd = d;
           best = TRAM.cum[i / 2];
@@ -1829,7 +1885,7 @@ function updateTram(dt) {
     for (const st of TRAM.stops)
       if ((prev - st) * (TRAM.s - st) <= 0) {
         TRAM.wait = 12;
-        AUDIO.bell && AUDIO.bell(Math.hypot(TRAM.parts[0].position.x - PLAYER.x, TRAM.parts[0].position.z - PLAYER.z));
+        AUDIO.bell && AUDIO.bell(hyp(TRAM.parts[0].position.x - PLAYER.x, TRAM.parts[0].position.z - PLAYER.z));
       }
     if (TRAM.s > TRAM.len - 20) {
       TRAM.s = TRAM.len - 20;

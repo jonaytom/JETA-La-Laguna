@@ -61,7 +61,7 @@ const FUTBOL2D = (() => {
   }; // v0.90 (Jonay): the roar of the stands (MINI.crowd)
   // ---------- helpers
   const hx = (n, d = '#888') => (typeof n === 'number' ? '#' + (n >>> 0).toString(16).padStart(6, '0') : typeof n === 'string' ? n : d);
-  const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const D = (a, b) => hyp(a.x - b.x, a.y - b.y);
   const goalY = (team) => (team === 0 ? 0 : PL); // the goal a team ATTACKS (team 0 attacks up)
   const ownY = (team) => (team === 0 ? PL : 0);
   const mates = (p) => st.p.filter((q) => q.team === p.team && q !== p),
@@ -194,7 +194,7 @@ const FUTBOL2D = (() => {
     const lead = 0.45 + pw * 0.4;
     const tx = q.x + q.vx * lead,
       ty = q.y + q.vy * lead;
-    const d = Math.hypot(tx - p.x, ty - p.y),
+    const d = hyp(tx - p.x, ty - p.y),
       a = Math.atan2(ty - p.y, tx - p.x);
     const lob = pw > 0.25 || d > 17;
     if (lob) {
@@ -215,10 +215,10 @@ const FUTBOL2D = (() => {
       if (q.role === 'gk' || q.down > 0) continue;
       const dx = q.x - p.x,
         dy = q.y - p.y,
-        d = Math.hypot(dx, dy) || 1;
+        d = hyp(dx, dy) || 1;
       const c = (dx * Math.cos(ang) + dy * Math.sin(ang)) / d;
       let free = 99;
-      for (const r of rivals(q)) free = Math.min(free, Math.hypot(r.x - q.x, r.y - q.y));
+      for (const r of rivals(q)) free = Math.min(free, hyp(r.x - q.x, r.y - q.y));
       const s = c * 10 - d * 0.12 + Math.min(free, 5) * 0.6;
       if (s > bs) {
         bs = s;
@@ -240,7 +240,7 @@ const FUTBOL2D = (() => {
     if (b.owner === p) {
       // dribble to goal, pass when pressed, shoot in range
       const gy = goalY(p.team),
-        dg = Math.hypot(PW / 2 - p.x, gy - p.y);
+        dg = hyp(PW / 2 - p.x, gy - p.y);
       p.think -= dt;
       tx = PW / 2 + (p.x - PW / 2) * 0.6 + Math.sin(st.time0 * 1.3 + p.idx) * 3;
       ty = gy;
@@ -342,7 +342,7 @@ const FUTBOL2D = (() => {
           let cut = false;
           for (const r of rivals(p)) {
             const t = clamp(((r.x - p.x) * ax + (r.y - p.y) * ay) / L2, 0, 1);
-            if (t > 0.05 && Math.hypot(p.x + ax * t - r.x, p.y + ay * t - r.y) < 1.8) cut = true;
+            if (t > 0.05 && hyp(p.x + ax * t - r.x, p.y + ay * t - r.y) < 1.8) cut = true;
           }
           passTo(p, best, cut ? 0.6 : 0);
         } else kick(p, p.team === 0 ? -Math.PI / 2 : Math.PI / 2, 16, 6);
@@ -350,7 +350,7 @@ const FUTBOL2D = (() => {
       return { tx, ty, sp: 0 };
     }
     const inBox = Math.abs(b.x - PW / 2) < 9 && Math.abs(b.y - oy) < 9;
-    if (!b.owner && inBox && Math.hypot(b.vx, b.vy) < 9 && outfield(p.team).every((q) => D(q, b) > D(p, b) - 0.5)) {
+    if (!b.owner && inBox && hyp(b.vx, b.vy) < 9 && outfield(p.team).every((q) => D(q, b) > D(p, b) - 0.5)) {
       tx = b.x;
       ty = b.y;
       sp = 6;
@@ -398,7 +398,7 @@ const FUTBOL2D = (() => {
       }
       if (D(p, b) < 1.05 + 0.45 * p.lv && b.z < GH + 0.3) {
         b.shot.saved = true;
-        const spd = Math.hypot(b.vx, b.vy);
+        const spd = hyp(b.vx, b.vy);
         const ok = Math.random() < clamp(0.42 + 0.5 * p.lv - (spd - 14) * 0.03, 0.12, 0.92);
         if (ok) {
           if (Math.random() < 0.55) {
@@ -429,9 +429,9 @@ const FUTBOL2D = (() => {
       const reach = 1.45 + 0.45 * p.lv,
         dx = b.x - (p.x + p.diveS * 0.5),
         dy = b.y - p.y;
-      if (Math.hypot(dx, dy) < reach && b.z < GH + 0.5) {
+      if (hyp(dx, dy) < reach && b.z < GH + 0.5) {
         b.shot.saved = true;
-        const spd = Math.hypot(b.vx, b.vy);
+        const spd = hyp(b.vx, b.vy);
         const ok = Math.random() < clamp(0.35 + 0.5 * p.lv - (spd - 14) * 0.03, 0.12, 0.85);
         if (ok) {
           if (Math.random() < 0.4 && spd < 19) {
@@ -492,11 +492,11 @@ const FUTBOL2D = (() => {
       p.vx *= 0.97;
       p.vy *= 0.97;
       const b = st.ball;
-      if (st.sp && b.owner === st.sp.p && b.owner.team !== p.team && Math.hypot(b.owner.x - p.x, b.owner.y - p.y) < 1.1) {
+      if (st.sp && b.owner === st.sp.p && b.owner.team !== p.team && hyp(b.owner.x - p.x, b.owner.y - p.y) < 1.1) {
         foul(p, b.owner);
         return;
       }
-      if (!st.sp && !(b.owner && b.owner.drib > 0) && Math.hypot(b.x - p.x, b.y - p.y) < 0.95 && b.z < 0.8) {
+      if (!st.sp && !(b.owner && b.owner.drib > 0) && hyp(b.x - p.x, b.y - p.y) < 0.95 && b.z < 0.8) {
         const v = b.owner;
         if (v && v.team !== p.team) {
           v.down = 0.8;
@@ -533,7 +533,7 @@ const FUTBOL2D = (() => {
       const k = keeper(p, dt);
       const dx = k.tx - p.x,
         dy = k.ty - p.y,
-        L = Math.hypot(dx, dy);
+        L = hyp(dx, dy);
       if (L > 0.15) {
         mx = dx / L;
         my = dy / L;
@@ -549,7 +549,7 @@ const FUTBOL2D = (() => {
       my = (held('vD') ? 1 : 0) - (held('vU') ? 1 : 0);
       run = held('vT') && p.turbo > 0;
       if (mx || my) {
-        const L = Math.hypot(mx, my);
+        const L = hyp(mx, my);
         mx /= L;
         my /= L;
       }
@@ -557,7 +557,7 @@ const FUTBOL2D = (() => {
       const a = aiPlayer(p, dt);
       const dx = a.tx - p.x,
         dy = a.ty - p.y,
-        L = Math.hypot(dx, dy);
+        L = hyp(dx, dy);
       if (L > 0.4) {
         mx = dx / L;
         my = dy / L;
@@ -573,9 +573,9 @@ const FUTBOL2D = (() => {
       p.turbo = Math.max(0, p.turbo - dt * 0.35);
       if (ctl && st.ev) st.ev.turbo = (st.ev.turbo || 0) + dt;
     } else p.turbo = Math.min(1, p.turbo + dt * 0.15);
-    if (Math.hypot(p.vx, p.vy) > 0.6) {
+    if (hyp(p.vx, p.vy) > 0.6) {
       p.dir = Math.atan2(p.vy, p.vx);
-      p.anim += dt * Math.hypot(p.vx, p.vy) * 1.6;
+      p.anim += dt * hyp(p.vx, p.vy) * 1.6;
     }
     if (ctl && (mx || my) && st.ev) st.ev.walk = (st.ev.walk || 0) + dt;
     if (ctl) humanButtons(p, mx, my);
@@ -705,11 +705,11 @@ const FUTBOL2D = (() => {
         vy = o ? o.vy : b.vy;
       let ax = 0,
         ay = ownY(0) - b.y;
-      if (Math.hypot(vx, vy) > 0.6) {
+      if (hyp(vx, vy) > 0.6) {
         ax = vx;
         ay = vy;
       }
-      const n = Math.hypot(ax, ay) || 1,
+      const n = hyp(ax, ay) || 1,
         ahead = (q) => ((q.x - b.x) * ax + (q.y - b.y) * ay) / n > 0;
       if (!ahead(c[0])) {
         const f = c.find((q) => ahead(q) && D(q, b) <= D(c[0], b) + 1);
@@ -753,8 +753,8 @@ const FUTBOL2D = (() => {
     for (const p of st.p) {
       if (p.down > 0 || p.kickCD > 0 || p.slide > 0) continue;
       const hands = p.role === 'gk' && inOwnBox(p);
-      if (Math.hypot(b.x - p.x, b.y - p.y) < (hands ? 0.9 : 0.7) && b.z < (hands ? 2.2 : 0.9)) {
-        if (b.shot && p.role !== 'gk' && Math.hypot(b.vx, b.vy) > 16 && Math.random() < 0.5) {
+      if (hyp(b.x - p.x, b.y - p.y) < (hands ? 0.9 : 0.7) && b.z < (hands ? 2.2 : 0.9)) {
+        if (b.shot && p.role !== 'gk' && hyp(b.vx, b.vy) > 16 && Math.random() < 0.5) {
           b.vx *= -0.3;
           b.vy *= -0.3;
           st.last = p;
@@ -785,7 +785,7 @@ const FUTBOL2D = (() => {
     } else {
       if (b.curveT > 0) {
         b.curveT -= dt;
-        const sp = Math.hypot(b.vx, b.vy) || 1;
+        const sp = hyp(b.vx, b.vy) || 1;
         b.vx += (-b.vy / sp) * b.curve * dt;
         b.vy += (b.vx / sp) * b.curve * dt;
       }
@@ -813,7 +813,7 @@ const FUTBOL2D = (() => {
       const team = 1 - lastT;
       const x = clamp(b.x, 0.3, PW - 0.3),
         y = clamp(b.y, 1, PL - 1);
-      const p = outfield(team).sort((a, c) => Math.hypot(a.x - x, a.y - y) - Math.hypot(c.x - x, c.y - y))[0];
+      const p = outfield(team).sort((a, c) => hyp(a.x - x, a.y - y) - hyp(c.x - x, c.y - y))[0];
       p.x = x < PW / 2 ? -0.3 : PW + 0.3;
       p.y = y;
       p.dir = x < PW / 2 ? 0 : Math.PI;
@@ -874,7 +874,7 @@ const FUTBOL2D = (() => {
       if (p.team === t.team || p.slide > 0) continue;
       const dx = p.x - t.x,
         dy = p.y - t.y,
-        d = Math.hypot(dx, dy),
+        d = hyp(dx, dy),
         RR = sp.r || SP_R;
       if (d >= RR) continue;
       const ux = d > 0.01 ? dx / d : 0,
@@ -894,7 +894,7 @@ const FUTBOL2D = (() => {
     if (!sp) return;
     sp.t += dt;
     const tk = sp.p;
-    if (sp.kind === 'centro' && st.ball.owner === tk && Math.hypot(tk.x - sp.x, tk.y - sp.y) > 1.6) {
+    if (sp.kind === 'centro' && st.ball.owner === tk && hyp(tk.x - sp.x, tk.y - sp.y) > 1.6) {
       st.sp = null;
       return;
     }
@@ -979,7 +979,7 @@ const FUTBOL2D = (() => {
       me.down <= 0 &&
       me.kickCD <= 0 &&
       !(b.owner.drib > 0) &&
-      Math.hypot(b.x - me.x, b.y - me.y) < 0.6 &&
+      hyp(b.x - me.x, b.y - me.y) < 0.6 &&
       Math.random() < dt * 2.5
     ) {
       b.owner.kickCD = 0.6;
@@ -1051,7 +1051,7 @@ const FUTBOL2D = (() => {
     st.tip = `${t.i + 1}/${TUT.length}  ${tip()}`;
     const me = st.ctl,
       b = st.ball;
-    if ((k === 'shot' || k === 'goal' || k === 'pass') && !b.owner && Math.hypot(b.vx, b.vy) < 1 && st.phase === 'play') {
+    if ((k === 'shot' || k === 'goal' || k === 'pass') && !b.owner && hyp(b.vx, b.vy) < 1 && st.phase === 'play') {
       const p = st.ctl || outfield(0)[0];
       give(p);
     }
@@ -1477,7 +1477,7 @@ const FUTBOL2D = (() => {
   /** (v1.1.7, code quality) part of drawPlayer */
   function drawPlayerPart1(p, K, look, px, py) {
     const ph = Math.sin(p.anim * 2.4),
-      mv = Math.hypot(p.vx, p.vy) > 0.6;
+      mv = hyp(p.vx, p.vy) > 0.6;
     const view = Math.abs(Math.sin(p.dir)) > Math.abs(Math.cos(p.dir)) ? (Math.sin(p.dir) < 0 ? 'up' : 'down') : 'side';
     const sp = manSprite(K, look, view, mv ? Math.round(ph * 3) : 0, mv ? Math.round(ph * 2) : 0, p.role === 'gk' ? 1 : p.idx + 1, p.role === 'gk');
     if (view === 'side' && Math.cos(p.dir) < 0) {

@@ -32,15 +32,15 @@ function flatInset(c, d) {
       az = c[i * 2 + 1] - c[p * 2 + 1],
       bx = c[q * 2] - c[i * 2],
       bz = c[q * 2 + 1] - c[i * 2 + 1];
-    const la = Math.hypot(ax, az) || 1,
-      lb = Math.hypot(bx, bz) || 1;
+    const la = hyp(ax, az) || 1,
+      lb = hyp(bx, bz) || 1;
     const n1x = (-az / la) * sg,
       n1z = (ax / la) * sg,
       n2x = (-bz / lb) * sg,
       n2z = (bx / lb) * sg;
     let mx = n1x + n2x,
       mz = n1z + n2z;
-    const ml = Math.hypot(mx, mz) || 1;
+    const ml = hyp(mx, mz) || 1;
     mx /= ml;
     mz /= ml;
     const k = d / Math.max(0.35, mx * n1x + mz * n1z);
@@ -78,7 +78,7 @@ function buildPlazasParks() {
         mz = (a[1] + b[1]) / 2;
       const dx = mx - cx,
         dz = mz - cz,
-        L = Math.hypot(dx, dz);
+        L = hyp(dx, dz);
       addPath([cx + (dx / L) * 11, cz + (dz / L) * 11, mx - (dx / L) * 1.5, mz - (dz / L) * 1.5], 3.0);
     }
     marbleFountain(cx, cz);
@@ -99,13 +99,13 @@ function buildPlazasParks() {
     const T2 = flatInset(poly, 12) || null;
     if (T2)
       along(T2.concat(T2.slice(0, 2)), 10, (x, z) => {
-        if (Math.hypot(x - cx, z - cz) > 15) tree(x, z, 0, rnd(1.25, 1.5));
+        if (hyp(x - cx, z - cz) > 15) tree(x, z, 0, rnd(1.25, 1.5));
       });
     // benches under the trees along the walks, lanterns at the corners of the walks
     for (const s of paths.slice()) {
       const dx = s[2] - s[0],
         dz = s[3] - s[1],
-        L = Math.hypot(dx, dz);
+        L = hyp(dx, dz);
       if (L < 8) continue;
       const ux = dx / L,
         uz = dz / L;
@@ -150,7 +150,7 @@ function buildPlazasParks() {
     const sides = [];
     for (let i = 0; i < loop.length; i += 2) {
       const j = (i + 2) % loop.length;
-      sides.push([Math.hypot(loop[j] - loop[i], loop[j + 1] - loop[i + 1]), (loop[i] + loop[j]) / 2, (loop[i + 1] + loop[j + 1]) / 2]);
+      sides.push([hyp(loop[j] - loop[i], loop[j + 1] - loop[i + 1]), (loop[i] + loop[j]) / 2, (loop[i + 1] + loop[j + 1]) / 2]);
     }
     sides.sort((p, q) => q[0] - p[0]);
     for (const s of sides.slice(0, ar > 3000 ? 3 : 2)) addPath([cx, cz, s[1], s[2]], 2.4);
@@ -164,8 +164,8 @@ function buildPlazasParks() {
       addPath(ring, 2.4);
       if (
         ar > 7000 &&
-        !PK2.fountains.some((f) => Math.hypot(f[0] - cx, f[1] - cz) < 80) &&
-        !placedSome(cx, cz, 3, (p) => Math.hypot(p[0] - cx, p[1] - cz) < p[2] + 3)
+        !PK2.fountains.some((f) => hyp(f[0] - cx, f[1] - cz) < 80) &&
+        !placedSome(cx, cz, 3, (p) => hyp(p[0] - cx, p[1] - cz) < p[2] + 3)
       ) {
         stoneFountain(cx, cz, 2.6);
         placed.push([cx, cz, 3.2]);
@@ -178,7 +178,7 @@ function buildPlazasParks() {
       benchAt(px, pz, x, z) || benchAt(x + uz * 2.2, z - ux * 2.2, x, z);
     });
     along(loop.concat(loop.slice(0, 2)), 22, (x, z, ux, uz) => lampAt(x + uz * 1.8, z - ux * 1.8), 8);
-    if (ar > 5000 && !playground.some((p) => Math.hypot(p[0] - cx, p[1] - cz) < 120)) {
+    if (ar > 5000 && !playground.some((p) => hyp(p[0] - cx, p[1] - cz) < 120)) {
       for (let t = 0; t < 10; t++) {
         const px = cx + rnd(-25, 25),
           pz = cz + rnd(-25, 25);
@@ -214,7 +214,7 @@ function buildPlazasParksPart8(bench, bin, bed, playground, bust, paths, placedS
     if (t[4] === 1 && placedSome(t[0], t[1], 0, (p) => p[0] === t[0] && p[1] === t[1])) continue;
     if (
       nearPath(t[0], t[1], 1.0) ||
-      placedSome(t[0], t[1], 0.6, (p) => Math.hypot(p[0] - t[0], p[1] - t[1]) < p[2] * 0.8 + 0.6 && !(p[0] === t[0] && p[1] === t[1]))
+      placedSome(t[0], t[1], 0.6, (p) => hyp(p[0] - t[0], p[1] - t[1]) < p[2] * 0.8 + 0.6 && !(p[0] === t[0] && p[1] === t[1]))
     )
       TREES.splice(i, 1);
   }
@@ -245,8 +245,8 @@ function buildPlazasParksPart7(AT, along, free, tree, benchAt, lampAt, placed, b
     const ar = flatArea(c);
     if (ar < 250 || ar > 20000) continue;
     const [cx, cz] = flatCentroid(c);
-    if (CARPARKS.some((p) => Math.hypot(p.x - cx, p.z - cz) < 60)) continue;
-    if (PK2.adelantado && Math.hypot(PK2.adelantado[0] - cx, PK2.adelantado[1] - cz) < 45) continue;
+    if (CARPARKS.some((p) => hyp(p.x - cx, p.z - cz) < 60)) continue;
+    if (PK2.adelantado && hyp(PK2.adelantado[0] - cx, PK2.adelantado[1] - cz) < 45) continue;
     const hist = isHistoric(cx, cz);
     const edge = flatInset(c, 2.6);
     if (!edge) continue;
@@ -262,7 +262,7 @@ function buildPlazasParksPart7(AT, along, free, tree, benchAt, lampAt, placed, b
       hist ? 4.5 : 4
     );
     along(edge.concat(edge.slice(0, 2)), 18, (x, z) => lampAt(x + (cx - x) * 0.06, z + (cz - z) * 0.06), 9);
-    if ((hist ? ar > 600 : ar > 1500) && free(cx, cz, 3) && !PK2.fountains.some((f) => Math.hypot(f[0] - cx, f[1] - cz) < 60)) {
+    if ((hist ? ar > 600 : ar > 1500) && free(cx, cz, 3) && !PK2.fountains.some((f) => hyp(f[0] - cx, f[1] - cz) < 60)) {
       stoneFountain(cx, cz, ar > 1500 ? 3.2 : 2.3);
       placed.push([cx, cz, 4]);
       for (let i = 0; i < 4; i++) {
@@ -313,11 +313,11 @@ function buildPlazasParksPart5(along, tree) {
         b = P[0];
       for (const p of P)
         for (const q of P)
-          if (p[0] < q[0] + 1e9 && Math.hypot(p[0] - q[0], p[1] - q[1]) > Math.hypot(a[0] - b[0], a[1] - b[1])) {
+          if (p[0] < q[0] + 1e9 && hyp(p[0] - q[0], p[1] - q[1]) > hyp(a[0] - b[0], a[1] - b[1])) {
             a = p;
             b = q;
           }
-      const L = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      const L = hyp(b[0] - a[0], b[1] - a[1]),
         ux = (b[0] - a[0]) / L,
         uz = (b[1] - a[1]) / L;
       for (let t = 4; t < L - 4; t += 7) {
@@ -388,7 +388,7 @@ function buildPlazasParksPart3() {
         z1 = pts[i + 1],
         x2 = pts[i + 2],
         z2 = pts[i + 3],
-        L = Math.hypot(x2 - x1, z2 - z1);
+        L = hyp(x2 - x1, z2 - z1);
       if (L < 0.1) continue;
       const ux = (x2 - x1) / L,
         uz = (z2 - z1) / L;
@@ -404,7 +404,7 @@ function buildPlazasParksPart3() {
 /** (v1.1.7, code quality) part of buildPlazasParks */
 function buildPlazasParksPart2(placedSome, paths, gSome, SGR, bench, placed) {
   const free = (x, z, r) =>
-    !placedSome(x, z, r, (p) => Math.hypot(p[0] - x, p[1] - z) < p[2] + r) &&
+    !placedSome(x, z, r, (p) => hyp(p[0] - x, p[1] - z) < p[2] + r) &&
     !COL.nearSeg(x, z, r) &&
     !onCarriagewayEarly(x, z, r * 0.6) &&
     !inPitch(x, z, r) &&
@@ -419,7 +419,7 @@ function buildPlazasParksPart2(placedSome, paths, gSome, SGR, bench, placed) {
         dz = s[3] - s[1],
         L2 = dx * dx + dz * dz || 1;
       const t = clamp(((x - s[0]) * dx + (z - s[1]) * dz) / L2, 0, 1);
-      return Math.hypot(x - s[0] - dx * t, z - s[1] - dz * t) < s[4] / 2 + m;
+      return hyp(x - s[0] - dx * t, z - s[1] - dz * t) < s[4] / 2 + m;
     });
   const benchAt = (x, z, faceX, faceZ) => {
     if (!free(x, z, 0.7)) return false;
@@ -1004,7 +1004,7 @@ function duckPond(x, z, rx, rz) {
       pz = Math.sin(a) * rz,
       qx = Math.cos(a2) * rx,
       qz = Math.sin(a2) * rz;
-    const L = Math.hypot(qx - px, qz - pz);
+    const L = hyp(qx - px, qz - pz);
     const k = new THREE.Mesh(new THREE.BoxGeometry(L + 0.05, 0.5, 0.45), st);
     k.position.set((px + qx) / 2, 0.25, (pz + qz) / 2);
     k.rotation.y = -Math.atan2(qz - pz, qx - px);

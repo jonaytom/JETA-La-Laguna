@@ -83,13 +83,13 @@ function s2FarFromEdge(r, m = 90) {
 // line's next mission, within minD–maxD of where you are; a random one when there is no next mission
 function s2TowardNext(list, minD, maxD) {
   const ok = list.filter((b) => {
-    const d = Math.hypot(b.cx - PLAYER.x, b.cz - PLAYER.z);
+    const d = hyp(b.cx - PLAYER.x, b.cz - PLAYER.z);
     return d > minD && d < maxD && worldEdgeDist(b.cx, b.cz) > 120;
   });
   if (!ok.length) return null;
   const T = K2().nextStart && K2().nextStart();
   if (!T) return ok[Math.floor(Math.random() * ok.length)];
-  ok.sort((a, b) => Math.hypot(a.cx - T[0], a.cz - T[1]) - Math.hypot(b.cx - T[0], b.cz - T[1]));
+  ok.sort((a, b) => hyp(a.cx - T[0], a.cz - T[1]) - hyp(b.cx - T[0], b.cz - T[1]));
   return ok[Math.floor(Math.random() * Math.min(3, ok.length))];
 }
 function s2Route(x, z, minL, maxL, away) {
@@ -109,7 +109,7 @@ function s2Route(x, z, minL, maxL, away) {
     const r = GRAPH.route(from, to);
     if (!r || r.length < 4 || !s2FarFromEdge(r)) continue;
     let L = 0;
-    for (let i = 2; i < r.length; i += 2) L += Math.hypot(r[i] - r[i - 2], r[i + 1] - r[i - 1]);
+    for (let i = 2; i < r.length; i += 2) L += hyp(r[i] - r[i - 2], r[i + 1] - r[i - 1]);
     if (L >= minL && L <= maxL) return r;
     if (!best || Math.abs(L - minL) < best[0]) best = [Math.abs(L - minL), r];
   }
@@ -118,7 +118,7 @@ function s2Route(x, z, minL, maxL, away) {
 // something that moves along a polyline (a fleeing car, a bus, a runner): s = distance done, v = speed
 function s2Path(pts) {
   const cum = [0];
-  for (let i = 2; i < pts.length; i += 2) cum.push(cum[cum.length - 1] + Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]));
+  for (let i = 2; i < pts.length; i += 2) cum.push(cum[cum.length - 1] + hyp(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]));
   const tot = cum[cum.length - 1];
   const at = (s) => {
     s = clamp(s, 0, tot);
@@ -147,7 +147,7 @@ const DRIVE_PROF = {
 function drivePlan(pts, pf) {
   // 1) clean polyline (no repeated points)
   const P = [pts[0], pts[1]];
-  for (let i = 2; i < pts.length; i += 2) if (Math.hypot(pts[i] - P[P.length - 2], pts[i + 1] - P[P.length - 1]) > 0.5) P.push(pts[i], pts[i + 1]);
+  for (let i = 2; i < pts.length; i += 2) if (hyp(pts[i] - P[P.length - 2], pts[i + 1] - P[P.length - 1]) > 0.5) P.push(pts[i], pts[i + 1]);
   // Collinear map samples are not junctions. Keeping them as corners used to cap
   // the radius at 45% of a tiny segment even when the approach was a long straight.
   const clean = [];
@@ -161,8 +161,7 @@ function drivePlan(pts, pf) {
       const bx = x - clean[n - 2],
         bz = z - clean[n - 1];
       const cross = Math.abs(ax * bz - az * bx);
-      if (ax * bx + az * bz > 0 && cross < 0.008 * Math.hypot(ax, az) * Math.hypot(bx, bz) && cross < 0.08 * Math.hypot(ax + bx, az + bz))
-        clean.length -= 2;
+      if (ax * bx + az * bz > 0 && cross < 0.008 * hyp(ax, az) * hyp(bx, bz) && cross < 0.08 * hyp(ax + bx, az + bz)) clean.length -= 2;
     }
     clean.push(x, z);
   }
@@ -177,8 +176,8 @@ function drivePlan(pts, pf) {
       az = z - clean[i * 2 - 1],
       bx = clean[i * 2 + 2] - x,
       bz = clean[i * 2 + 3] - z;
-    const la = Math.hypot(ax, az),
-      lb = Math.hypot(bx, bz);
+    const la = hyp(ax, az),
+      lb = hyp(bx, bz);
     const th = Math.abs(angDiff(Math.atan2(ax, az), Math.atan2(bx, bz)));
     if (th < 0.04) {
       out.push(x, z);
@@ -342,13 +341,13 @@ function s2DriveCar(c, P, dt, top, gapRule, chase = false) {
   const pf = c.type === 'bus' ? DRIVE_PROF.bus : chase ? DRIVE_PROF.chase : DRIVE_PROF.car;
   const D = s2Plan(P, pf);
   let vt = top;
-  if (gapRule) vt *= gapRule(Math.hypot(PLAYER.x - c.x, PLAYER.z - c.z));
+  if (gapRule) vt *= gapRule(hyp(PLAYER.x - c.x, PLAYER.z - c.z));
   driveOnPlan(c, D, P, dt, vt, 1.6);
   return P.s >= P.tot - 1;
 }
 function s2Runner(n, P, dt, speed, off = 0) {
   // a person running away along the path (off: metres to the side of the road axis)
-  const d = Math.hypot(PLAYER.x - n.x, PLAYER.z - n.z);
+  const d = hyp(PLAYER.x - n.x, PLAYER.z - n.z);
   const v = d > 40 ? speed * 0.55 : speed * (0.85 + 0.15 * Math.sin(performance.now() / 900));
   P.s = Math.min(P.tot, P.s + v * dt);
   const q = P.at(P.s);
@@ -364,7 +363,7 @@ function s2Runner(n, P, dt, speed, off = 0) {
   const r = COL.resolve(x, z, 0.35);
   let mx = r.x - n.x,
     mz = r.z - n.z;
-  const ml = Math.hypot(mx, mz),
+  const ml = hyp(mx, mz),
     lim = v * dt * 1.8 + 0.03;
   if (ml > lim) {
     mx *= lim / ml;
@@ -502,11 +501,11 @@ function s2DownTick(dt) {
     n.moan -= dt;
     if (n.moan <= 0 && n.downT < 14) {
       n.moan = 3.5 + Math.random() * 3;
-      if (Math.hypot(PLAYER.x - n.x, PLAYER.z - n.z) < 25) SUB.show('<b>' + (n.name || 'Herido') + ':</b> ' + pick(S2_QUEJIDOS), 2.2);
+      if (hyp(PLAYER.x - n.x, PLAYER.z - n.z) < 25) SUB.show('<b>' + (n.name || 'Herido') + ':</b> ' + pick(S2_QUEJIDOS), 2.2);
     }
   }
 }
-const s2Near = (x, z, r) => Math.hypot(PLAYER.x - x, PLAYER.z - z) < r;
+const s2Near = (x, z, r) => hyp(PLAYER.x - x, PLAYER.z - z) < r;
 // at the current beacon (K.goto moves the goal to a safe spot, so check against that and not the raw point)
 const s2AtGoal = (r) => {
   const g = K2().data.goal;
@@ -714,11 +713,11 @@ const M_FARMACIA = {
     // the second thief runs to a black car parked beside a «Corona» (the one the player can take) and steals it
     if (S.step === 3) {
       const end = s2Runner(S.t2, S.Pw, dt, 6.2, 0);
-      if (end || Math.hypot(S.t2.x - S.car.x, S.t2.z - S.car.z) < 2.2) this.steal();
+      if (end || hyp(S.t2.x - S.car.x, S.t2.z - S.car.z) < 2.2) this.steal();
     }
     if (S.step === 4) {
       const done = s2DriveCar(S.car, S.P, dt, 19, (d) => (d > 160 ? 0.55 : d > 90 ? 0.8 : d < 25 ? 1.12 : 1), true);
-      const d = Math.hypot(PLAYER.x - S.car.x, PLAYER.z - S.car.z);
+      const d = hyp(PLAYER.x - S.car.x, PLAYER.z - S.car.z);
       S.trk = (S.trk || 0) - dt;
       if (S.trk <= 0) {
         S.trk = 0.8;
@@ -774,7 +773,7 @@ const M_FARMACIA = {
       if (!K.isActive(this)) return;
       // two parked cars a few metres away: the black getaway car and, just behind it, a «Tagoror Corona» for the player
       const rd = ROADSEG.nearest(S.t2.x + 8, S.t2.z, (r) => r[0] <= 12 && !(r[3] & 6));
-      const L = rd ? Math.hypot(rd.dx, rd.dz) || 1 : 1,
+      const L = rd ? hyp(rd.dx, rd.dz) || 1 : 1,
         ux = rd ? rd.dx / L : 1,
         uz = rd ? rd.dz / L : 0,
         w = rd ? DATA.R[rd.ri][2] : 7;
@@ -784,10 +783,7 @@ const M_FARMACIA = {
       let bx = x0 - uz * (w / 2 - 1.3),
         bz = z0 + ux * (w / 2 - 1.3);
       const clear = (x, z) =>
-        !parkedNear(x, z, 3.6).length &&
-        !COL.nearSeg(x, z, 1.1) &&
-        !inAnyBuilding(x, z) &&
-        !CARS.some((c) => !c.dead && Math.hypot(c.x - x, c.z - z) < 4);
+        !parkedNear(x, z, 3.6).length && !COL.nearSeg(x, z, 1.1) && !inAnyBuilding(x, z) && !CARS.some((c) => !c.dead && hyp(c.x - x, c.z - z) < 4);
       search: for (const u of [0, 4, -4, 8, -8, 12, -12, 16, -16, 20, -20, 26, -26, 32, -32])
         for (const sd of [1, -1]) {
           const x = x0 + ux * u - sd * uz * (w / 2 - 1.3),
@@ -1432,7 +1428,7 @@ const M_GUAGUA = {
       S.trk = 0.8;
       K.track(S.bus.x, S.bus.z, 8);
     }
-    const d = Math.hypot(PLAYER.x - S.bus.x, PLAYER.z - S.bus.z);
+    const d = hyp(PLAYER.x - S.bus.x, PLAYER.z - S.bus.z);
     const done = s2DriveCar(S.bus, S.P, dt, 19, (dd) => (dd > 200 ? 0.6 : dd < 20 ? 0.85 : 1));
     if (S.bus.health < 40) {
       s2Fail('¡Has destrozado la guagua!');
@@ -1507,7 +1503,7 @@ const M_ROMERO = {
     const K = K2(),
       S = this.st;
     if (!S || !S.step) return;
-    const d = Math.hypot(PLAYER.x - S.bus.x, PLAYER.z - S.bus.z);
+    const d = hyp(PLAYER.x - S.bus.x, PLAYER.z - S.bus.z);
     if (S.step === 1) {
       if (PLAYER.car && d < 25) {
         S.step = 2;
@@ -1714,24 +1710,24 @@ const M_CARRERA = {
           'Casas Capitulares'
         ]) {
           const b = findBuilding(k);
-          if (b && Math.hypot(b.cx - home[0], b.cz - home[1]) < 320) {
+          if (b && hyp(b.cx - home[0], b.cz - home[1]) < 320) {
             const sp = s2Spot(b.cx, b.cz);
-            if (Math.hypot(sp[0] - home[0], sp[1] - home[1]) > 60) cand.push(sp);
+            if (hyp(sp[0] - home[0], sp[1] - home[1]) > 60) cand.push(sp);
           }
         }
         const pts = [];
         let cur = home;
         while (pts.length < 4 && cand.length) {
-          cand.sort((p, q) => Math.hypot(p[0] - cur[0], p[1] - cur[1]) - Math.hypot(q[0] - cur[0], q[1] - cur[1]));
+          cand.sort((p, q) => hyp(p[0] - cur[0], p[1] - cur[1]) - hyp(q[0] - cur[0], q[1] - cur[1]));
           cur = cand.shift();
-          if (!pts.some((q) => Math.hypot(q[0] - cur[0], q[1] - cur[1]) < 50)) pts.push(cur);
+          if (!pts.some((q) => hyp(q[0] - cur[0], q[1] - cur[1]) < 50)) pts.push(cur);
         }
         if (pts.length < 2) for (let i = 0; i < 3; i++) pts.push([home[0] + Math.cos(i * 2.1) * 150, home[1] + Math.sin(i * 2.1) * 150]);
         pts.push(home);
         let L = 0,
           prev = home;
         for (const p of pts) {
-          L += Math.hypot(p[0] - prev[0], p[1] - prev[1]) * 1.35;
+          L += hyp(p[0] - prev[0], p[1] - prev[1]) * 1.35;
           prev = p;
         }
         this.st.cps = pts;
@@ -1834,7 +1830,7 @@ const M_AEROPUERTO = {
     }
     if (S.step === 2) {
       const done = s2DriveCar(S.van, S.P, dt, 22, (d) => (d > 110 ? 0.6 : d < 25 ? 1.1 : 1), true);
-      if (Math.hypot(PLAYER.x - S.van.x, PLAYER.z - S.van.z) > 280) {
+      if (hyp(PLAYER.x - S.van.x, PLAYER.z - S.van.z) > 280) {
         s2Fail('La furgoneta del queso se ha escapado');
         return;
       }

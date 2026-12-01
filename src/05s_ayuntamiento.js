@@ -336,9 +336,9 @@ function buildAyuntamientoPart1(pts) {
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i],
       q = pts[(i + 1) % pts.length];
-    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const L = hyp(q[0] - p[0], q[1] - p[1]);
     if (L < 8) continue;
-    const d = Math.hypot((p[0] + q[0]) / 2 - 102.5, (p[1] + q[1]) / 2 - 30.5);
+    const d = hyp((p[0] + q[0]) / 2 - 102.5, (p[1] + q[1]) / 2 - 30.5);
     if (d < bd) {
       bd = d;
       E = { p, q, L };

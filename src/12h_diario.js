@@ -56,7 +56,7 @@ const DIARIO = (() => {
         name: 'Casa de El Blanco',
         x: RECRE.DOOR[0],
         z: RECRE.DOOR[1],
-        d: Math.hypot(RECRE.DOOR[0] - PLAYER.x, RECRE.DOOR[1] - PLAYER.z)
+        d: hyp(RECRE.DOOR[0] - PLAYER.x, RECRE.DOOR[1] - PLAYER.z)
       }),
       what: "Una recreativa de las de antes en su casa: <b>«Bencomo, Acentejo's Revenge»</b>, plataformas con el mencey de Taoro contra los castellanos. Gratis y cuando quieras: no es una misión.",
       where: 'Casa de El Blanco: la entrada del Edificio Casa del Blanco, en Teobaldo Power (cuadrado naranja en el minimapa). Pulsa E en la puerta.'
@@ -119,7 +119,7 @@ const DIARIO = (() => {
       who: 'Pisos Chachi, por el móvil',
       log: 'La inmobiliaria',
       near: () =>
-        CASA.inmo ? { name: CASA.INMO.name, x: CASA.inmo.x, z: CASA.inmo.z, d: Math.hypot(CASA.inmo.x - PLAYER.x, CASA.inmo.z - PLAYER.z) } : null,
+        CASA.inmo ? { name: CASA.INMO.name, x: CASA.inmo.x, z: CASA.inmo.z, d: hyp(CASA.inmo.x - PLAYER.x, CASA.inmo.z - PLAYER.z) } : null,
       what: 'Alquilan y venden pisos. {PISOS}. En casa: la cama (duermes y se guarda la partida) y la tele, para la consola.',
       where: 'En la Calle Heraclio Sánchez: la casita naranja del minimapa y del mapa (M). E en la puerta.',
       icon: 'house'
@@ -132,7 +132,7 @@ const DIARIO = (() => {
       near: () => {
         let b = null;
         for (const h of CASA.homesOwned()) {
-          const d = Math.hypot(h.x - PLAYER.x, h.z - PLAYER.z);
+          const d = hyp(h.x - PLAYER.x, h.z - PLAYER.z);
           if (!b || d < b.d) b = { ...h, d };
         }
         return b;
@@ -197,7 +197,7 @@ const DIARIO = (() => {
       bd = 1e9;
     for (const f of FOOD.shops) {
       if (f.type !== 'C' && f.type !== 'R') continue;
-      const d = Math.hypot(f.x - PLAYER.x, f.z - PLAYER.z);
+      const d = hyp(f.x - PLAYER.x, f.z - PLAYER.z);
       if (d < bd) {
         bd = d;
         b = f;
@@ -294,10 +294,14 @@ const DIARIO = (() => {
       <div style="color:#bdb6c9;margin:2px 0 8px;font:400 14px Barlow,sans-serif">${esc(t.name)} · ${m.who ? 'Te la da ' + esc(m.who) + ' · ' : ''}<b style="color:${m.state === 'hecha' ? '#7fe08a' : m.state === 'activa' ? '#ffd400' : '#fff'}">${LABEL[m.state]}</b></div>
       ${m.hint ? `<div style="margin-bottom:8px;font:400 15px Barlow,sans-serif">➜ ${m.hint}</div>` : ''}
       ${convo(log, `<p style="color:#8f8a9a">${m.state === 'hecha' ? 'Esta misión se terminó en una partida de antes de que el diario guardara las conversaciones: si la repites («Reiniciar desde aquí») quedarán aquí.' : 'Todavía no has hablado de esta misión.'}</p>`)}
-      ${done ? `<div style="margin-top:10px"><button class="btn" id="diaReset" style="font-size:15px;padding:8px 16px">REINICIAR DESDE AQUÍ</button>
+      ${
+        done
+          ? `<div style="margin-top:10px"><button class="btn" id="diaReset" style="font-size:15px;padding:8px 16px">REINICIAR DESDE AQUÍ</button>
       <span style="color:#8f8a9a;font:400 13px Barlow,sans-serif;margin-left:8px">vuelve a esta misión y todo lo que va detrás en «${esc(t.name)}»</span></div>`
-      : following || destination ? `<div style="margin-top:10px"><button class="btn" id="diaTrack" style="font-size:15px;padding:8px 16px">${following ? 'DEJAR DE SEGUIR' : 'PONER EN SEGUIMIENTO'}</button></div>`
-      : ''}`;
+          : following || destination
+            ? `<div style="margin-top:10px"><button class="btn" id="diaTrack" style="font-size:15px;padding:8px 16px">${following ? 'DEJAR DE SEGUIR' : 'PONER EN SEGUIMIENTO'}</button></div>`
+            : ''
+      }`;
     const reset = det.querySelector('#diaReset');
     if (reset)
       reset.onclick = () => {

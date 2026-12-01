@@ -305,14 +305,14 @@ const PIXGUAN = (() => {
         multi(line(pose.tool[0], pose.tool[1], 0.022), (g) => {
           const t = pose.tool[1],
             d = [t[0] - pose.tool[0][0], t[1] - pose.tool[0][1]],
-            l = Math.hypot(d[0], d[1]);
+            l = hyp(d[0], d[1]);
           line(t, [t[0] - (d[0] / l) * 0.08, t[1] - (d[1] / l) * 0.08], 0.03)(g);
         })
       ]);
     if (who.tool === 'garrote' && pose.tool) {
       const a = J.wN,
         d = [pose.tool[1][0] - pose.tool[0][0], pose.tool[1][1] - pose.tool[0][1]],
-        l = Math.hypot(d[0], d[1]);
+        l = hyp(d[0], d[1]);
       const b = [a[0] + (d[0] / l) * 0.36, a[1] + (d[1] / l) * 0.36];
       parts.push(['wood', multi(cap(lerp2(a, b, -0.15), b, 0.03, 0.075), ell(b, 0.045, 0.045))]);
     }

@@ -79,7 +79,7 @@ function playerPunch() {
     if (p.down > 0) continue;
     const dx = p.x - PLAYER.x,
       dz = p.z - PLAYER.z,
-      d = Math.hypot(dx, dz);
+      d = hyp(dx, dz);
     if (d < bd && (dx * fx + dz * fz) / (d || 1) > 0.35) {
       bd = d;
       target = p;
@@ -154,10 +154,10 @@ function hitPedPart1(p) {
   p.hits = (p.hits || 0) + 1;
   const dx = p.x - PLAYER.x,
     dz = p.z - PLAYER.z,
-    d = Math.hypot(dx, dz) || 1;
+    d = hyp(dx, dz) || 1;
   p.x += (dx / d) * 0.5;
   p.z += (dz / d) * 0.5;
-  let policeNear = CARS.some((c) => c.type === 'police' && Math.hypot(c.x - p.x, c.z - p.z) < 45);
+  let policeNear = CARS.some((c) => c.type === 'police' && hyp(c.x - p.x, c.z - p.z) < 45);
   if (policeNear) WANTED.crime(1, 'Agresión');
   else if (Math.random() < 0.12) WANTED.crime(1, 'Alguien ha llamado a la policía');
   return { dx, dz, d };
@@ -176,7 +176,7 @@ function combatPed(p, dt) {
   if (p.punchCd > 0) p.punchCd -= dt;
   const dx = PLAYER.x - p.x,
     dz = PLAYER.z - p.z,
-    d = Math.hypot(dx, dz);
+    d = hyp(dx, dz);
   if (PLAYER.car || d > 25 || PLAYER.dead) {
     p.fight = 0;
     return false;
@@ -191,7 +191,7 @@ function combatPed(p, dt) {
     p.punchCd = rnd(0.9, 1.4);
     punchAnim(p.H);
     setTimeout(() => {
-      if (Math.hypot(PLAYER.x - p.x, PLAYER.z - p.z) < 1.5 && PLAYER.down <= 0 && !PLAYER.car) {
+      if (hyp(PLAYER.x - p.x, PLAYER.z - p.z) < 1.5 && PLAYER.down <= 0 && !PLAYER.car) {
         const dmg = rnd(5, 11);
         PLAYER.health -= dmg;
         CAM.shake = 0.35;
@@ -220,7 +220,8 @@ function combatPed(p, dt) {
 function updateCombat(dt) {
   if (FIGHT.cd > 0) FIGHT.cd -= dt;
   const gp = INPUT.gp;
-  if (((FIGHT.want && !FIGHT.blockPunch) || pressed('KeyQ') || (gp && gp.down(PAD_BUTTON.RB))) && GAME.state === 'play' && !WEAPON.aiming) playerPunch();
+  if (((FIGHT.want && !FIGHT.blockPunch) || pressed('KeyQ') || (gp && gp.down(PAD_BUTTON.RB))) && GAME.state === 'play' && !WEAPON.aiming)
+    playerPunch();
   FIGHT.want = false;
   FIGHT.blockPunch = false;
   animPunch(playerHuman, dt);
@@ -233,7 +234,7 @@ function updateCombat(dt) {
       bd = 6;
     for (const p of PEDS) {
       if (p.down > 0 || p.fought || p.warmed || !p.H) continue;
-      const d = Math.hypot(p.x - PLAYER.x, p.z - PLAYER.z);
+      const d = hyp(p.x - PLAYER.x, p.z - PLAYER.z);
       if (d < bd) {
         bd = d;
         best = p;

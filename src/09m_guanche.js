@@ -29,7 +29,7 @@ ARCADE.GAMES.guanche = (() => {
   }
   function pline(c, x0, y0, x1, y1, w, col) {
     c.fillStyle = col;
-    const d = Math.hypot(x1 - x0, y1 - y0),
+    const d = hyp(x1 - x0, y1 - y0),
       n = Math.max(1, Math.ceil(d * 2)),
       ww = Math.max(0.5, R2(w));
     for (let i = 0; i <= n; i++) {
@@ -2076,7 +2076,7 @@ ARCADE.GAMES.guanche = (() => {
       }
       const mx = tx - e.x,
         mz = tz - e.z,
-        dist = Math.hypot(mx, mz);
+        dist = hyp(mx, mz);
       if (dist > 3) {
         e.x += (mx / dist) * spd * dt;
         e.z = clamp(e.z + (mz / dist) * spd * 0.6 * dt, 0, ZD);

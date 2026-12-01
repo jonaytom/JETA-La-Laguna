@@ -9,7 +9,7 @@ function borderTarget(x, z) {
   while (moved < BORDER.back + 40) {
     const gx = worldEdgeDist(px + e, pz) - worldEdgeDist(px - e, pz),
       gz = worldEdgeDist(px, pz + e) - worldEdgeDist(px, pz - e);
-    const gl = Math.hypot(gx, gz) || 1;
+    const gl = hyp(gx, gz) || 1;
     px += (gx / gl) * 5;
     pz += (gz / gl) * 5;
     moved += 5;

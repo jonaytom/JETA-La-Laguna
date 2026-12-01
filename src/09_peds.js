@@ -8,7 +8,7 @@ function pedOnRoad(x, z, filter) {
   return roadAtBarrier(x, z, y - 1.15, y + 1.15, -0.1, filter);
 }
 function pedLeg(x, z, tx, tz) {
-  const length = Math.hypot(tx - x, tz - z),
+  const length = hyp(tx - x, tz - z),
     steps = Math.max(1, Math.ceil(length / 1.25)),
     step = length / steps;
   let stretch = 0,
@@ -20,8 +20,8 @@ function pedLeg(x, z, tx, tz) {
     if (pedOnRoad(a, b, pedestrianFastRoad)) return -1;
     // An open motorway cutting is a hole at terrain level unless a street or deck spans it.
     const y = heightAt(a, b);
-    if (roadAtBarrier(a, b, y - 12, y - 1.15, 0.5, pedestrianFastRoad) &&
-        inCut(a, b, 0) && !onSurfaceRoad(a, b) && deckAt(a, b, y + 1.25) < y - 0.4) return -1;
+    if (roadAtBarrier(a, b, y - 12, y - 1.15, 0.5, pedestrianFastRoad) && inCut(a, b, 0) && !onSurfaceRoad(a, b) && deckAt(a, b, y + 1.25) < y - 0.4)
+      return -1;
     if (pedOnRoad(a, b)) {
       stretch += step;
       longest = Math.max(longest, stretch);
@@ -33,17 +33,17 @@ function pedLeg(x, z, tx, tz) {
 }
 // Follow a marked crossing when both of its entrances connect to the existing pavements.
 function pedCrossingRoute(x, z, tx, tz) {
-  const direct = Math.hypot(tx - x, tz - z);
+  const direct = hyp(tx - x, tz - z);
   let best = null,
     limit = direct + 15;
   for (const [cx, cz, dx, dz, width] of PED_CROSSINGS) {
-    if (Math.hypot(cx - x, cz - z) + Math.hypot(cx - tx, cz - tz) >= limit) continue;
+    if (hyp(cx - x, cz - z) + hyp(cx - tx, cz - tz) >= limit) continue;
     const side = Math.sign((z - cz) * dx - (x - cx) * dz) || 1;
     if (side * ((tz - cz) * dx - (tx - cx) * dz) >= 0) continue;
     const off = side * (width / 2 + 1.2);
     const a = [cx - dz * off, cz + dx * off],
       b = [cx + dz * off, cz - dx * off];
-    const length = Math.hypot(x - a[0], z - a[1]) + Math.abs(off * 2) + Math.hypot(tx - b[0], tz - b[1]);
+    const length = hyp(x - a[0], z - a[1]) + Math.abs(off * 2) + hyp(tx - b[0], tz - b[1]);
     if (length >= limit || pedLeg(x, z, ...a) !== 0 || pedLeg(...a, ...b) !== 1 || pedLeg(...b, tx, tz) !== 0) continue;
     best = [
       [...a, 0],
@@ -127,7 +127,15 @@ function spawnPed(x, z, near = false) {
     flee: 0,
     down: 0,
     fleeFrom: null,
-    talk: 0
+    talk: 0,
+    // v1.4.64 (sonda_basura_bench.py): the fields a person gets later, here and in the same order (Car, 07_vehicles.js):
+    // with 5 hidden «shapes» every read of their numbers in the loops over people left a new number in memory
+    crossing: false,
+    crossRoute: null,
+    leg: null,
+    stuck: 0,
+    lastBlockedDir: null,
+    strikes: 0
   };
   if (!near) {
     const rd = ROADSEG.nearest(x, z, isLivePedWay);
@@ -150,7 +158,7 @@ function spawnPed(x, z, near = false) {
     p.dir = Math.random() < 0.5 ? 1 : -1;
     if (p.dir < 0) p.seg += 1;
     p.off = W.road ? (W.w / 2 + 1.1) * (Math.random() < 0.5 ? 1 : -1) : rnd(-W.w / 3, W.w / 3);
-    const L = Math.hypot(rd.dx, rd.dz) || 1;
+    const L = hyp(rd.dx, rd.dz) || 1;
     p.x = rd.x - (rd.dz / L) * p.off;
     p.z = rd.z + (rd.dx / L) * p.off;
     const safePoint = () => {
@@ -187,7 +195,7 @@ function pedTarget(p) {
     z1 = c[i * 2 + 1],
     x2 = c[j * 2],
     z2 = c[j * 2 + 1];
-  const L = Math.hypot(x2 - x1, z2 - z1) || 1;
+  const L = hyp(x2 - x1, z2 - z1) || 1;
   const dx = (x2 - x1) / L,
     dz = (z2 - z1) / L;
   const off = p.off * p.dir; // keep same physical side
@@ -228,7 +236,7 @@ function updatePeds(dt) {
 }
 /** (v1.1.7, code quality) the body of a loop of updatePeds, split out of it */
 function updatePedsEach(p, dt) {
-  const dp = Math.hypot(p.x - PLAYER.x, p.z - PLAYER.z);
+  const dp = hyp(p.x - PLAYER.x, p.z - PLAYER.z);
   if (p.down > 0) {
     p.down -= dt;
     p.x += (p.vx || 0) * dt;
@@ -267,7 +275,7 @@ function updatePedsEach(p, dt) {
     p.crossRoute = null;
     const fx = p.x - p.fleeFrom[0],
       fz = p.z - p.fleeFrom[1],
-      fl = Math.hypot(fx, fz) || 1;
+      fl = hyp(fx, fz) || 1;
     tx = p.x + (fx / fl) * 5;
     tz = p.z + (fz / fl) * 5;
     sp = 5.2;
@@ -283,7 +291,7 @@ function updatePedsEach(p, dt) {
       p.leg = p.crossRoute ? p.crossRoute.shift() : [...t, crossing];
     }
     [tx, tz] = p.leg;
-    const length = Math.hypot(tx - p.x, tz - p.z);
+    const length = hyp(tx - p.x, tz - p.z);
     if (length < 0.45 && p.crossRoute?.length) {
       p.leg = p.crossRoute.shift();
       return;
@@ -310,7 +318,7 @@ function updatePedsEach(p, dt) {
   // idle chatting
   let dx = tx - p.x,
     dz = tz - p.z;
-  const L = Math.hypot(dx, dz);
+  const L = hyp(dx, dz);
   if (p.crossing || p.flee > 0) p.talk = 0;
   else if (p.talk > 0) {
     p.talk -= dt;
@@ -329,7 +337,7 @@ function updatePedsEach(p, dt) {
   }
   updatePedsEachPart3(dp, p);
   if (
-    (p.flee > 0 || p.crossing || Math.hypot(p.x - ox, p.z - oz) > mv * dt + 0.05) &&
+    (p.flee > 0 || p.crossing || hyp(p.x - ox, p.z - oz) > mv * dt + 0.05) &&
     pedOnRoad(p.x, p.z, pedestrianFastRoad) &&
     !pedOnRoad(ox, oz, pedestrianFastRoad)
   ) {
@@ -339,7 +347,7 @@ function updatePedsEach(p, dt) {
   }
   // walking into a wall? (moving much less than intended) → step towards the middle of the way, then turn round, then give up
   if (mv > 0 && dt > 0) {
-    const real = Math.hypot(p.x - ox, p.z - oz);
+    const real = hyp(p.x - ox, p.z - oz);
     if (real < mv * dt * 0.35) p.stuck = (p.stuck || 0) + dt;
     else p.stuck = Math.max(0, (p.stuck || 0) - dt * 2);
   }
@@ -407,10 +415,13 @@ function updatePedsEachPart2(p) {
 /** (v1.1.7, code quality) part of updatePedsEach: hit by cars */
 function updatePedsEachPart1(p, dp) {
   // hit by cars
-  for (const c of CARS) {
-    if (c.speed < 4 || Math.abs(c.x - p.x) > 7 || Math.abs(c.z - p.z) > 7 || underground(c.x, c.z, c.y)) continue;
+  // (v1.4.64, sonda_basura_bench.py: c.speed first, for every person and every car, ~4.000 calls a frame, each leaving a
+  // number in memory: the cheap distance test first, and the speed squared without calling anything)
+  for (let k = 0; k < CARS.length; k++) {
+    const c = CARS[k];
+    if (Math.abs(c.x - p.x) > 7 || Math.abs(c.z - p.z) > 7 || c.vx * c.vx + c.vz * c.vz < 16 || underground(c.x, c.z, c.y)) continue;
     for (const [cx, cz, cr] of c.circles()) {
-      if (Math.hypot(p.x - cx, p.z - cz) < cr + 0.3) {
+      if (hyp(p.x - cx, p.z - cz) < cr + 0.3) {
         p.down = 4;
         p.vx = c.vx * 0.8 + rnd(-2, 2);
         p.vz = c.vz * 0.8 + rnd(-2, 2);
@@ -431,7 +442,7 @@ function updatePedsPart1() {
   // spawn/despawn
   for (let i = PEDS.length - 1; i >= 0; i--) {
     const p = PEDS[i];
-    if (p.gone || Math.hypot(p.x - PLAYER.x, p.z - PLAYER.z) > 170) {
+    if (p.gone || hyp(p.x - PLAYER.x, p.z - PLAYER.z) > 170) {
       releaseHuman(p.canarion ? 'can' : 'ped', p.H);
       PEDS.splice(i, 1);
     }
@@ -444,7 +455,7 @@ function updatePedsPart1() {
     let fwd = [fx, fz];
     if (typeof camera !== 'undefined') {
       const v = camera.getWorldDirection(_pedDir);
-      const l = Math.hypot(v.x, v.z) || 1;
+      const l = hyp(v.x, v.z) || 1;
       fwd = [v.x / l, v.z / l];
     }
     for (let k = 0; k < 6; k++) {
@@ -502,7 +513,7 @@ const WANTED = {
       // seen?
       let seen = false;
       for (const c of police) {
-        const d = Math.hypot(c.x - PLAYER.x, c.z - PLAYER.z);
+        const d = hyp(c.x - PLAYER.x, c.z - PLAYER.z);
         if (d < 75 && COL.raycast(c.x, c.z, PLAYER.x, PLAYER.z) >= 1) {
           seen = true;
           break;
@@ -523,7 +534,7 @@ const WANTED = {
       // busted
       let near = false;
       for (const c of police) {
-        const d = Math.hypot(c.x - PLAYER.x, c.z - PLAYER.z);
+        const d = hyp(c.x - PLAYER.x, c.z - PLAYER.z);
         if (d < (PLAYER.car ? 6 : 7) && c.speed < 4 && !c.bailed) near = true;
       }
       const nearFoot = !PLAYER.car && copsNear();
@@ -552,7 +563,7 @@ const WANTED = {
     } else {
       for (const c of police) {
         c.siren = false;
-        if (Math.hypot(c.x - PLAYER.x, c.z - PLAYER.z) > 60) c.remove();
+        if (hyp(c.x - PLAYER.x, c.z - PLAYER.z) > 60) c.remove();
         else {
           c.ctl = { thr: 0, brk: 1, steer: 0, hb: 0 };
         }

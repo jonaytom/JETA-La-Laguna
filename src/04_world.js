@@ -807,7 +807,7 @@ function stripSides(rd) {
     w = rd[2],
     out = [];
   let L = 0;
-  for (let i = 0; i + 3 < c.length; i += 2) L += Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+  for (let i = 0; i + 3 < c.length; i += 2) L += hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
   if (L < 12) return out;
   for (const side of [1, -1]) {
     let hits = 0;
@@ -815,13 +815,13 @@ function stripSides(rd) {
       let d = f * L,
         k = 0;
       while (k + 3 < c.length) {
-        const sl = Math.hypot(c[k + 2] - c[k], c[k + 3] - c[k + 1]);
+        const sl = hyp(c[k + 2] - c[k], c[k + 3] - c[k + 1]);
         if (d <= sl) break;
         d -= sl;
         k += 2;
       }
       if (k + 3 >= c.length) continue;
-      const sl = Math.hypot(c[k + 2] - c[k], c[k + 3] - c[k + 1]) || 1,
+      const sl = hyp(c[k + 2] - c[k], c[k + 3] - c[k + 1]) || 1,
         ux = (c[k + 2] - c[k]) / sl,
         uz = (c[k + 3] - c[k + 1]) / sl,
         x0 = c[k] + ux * d,
@@ -856,7 +856,7 @@ function stripSidesPart1() {
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n;
         A += c[2 * i] * c[2 * j + 1] - c[2 * j] * c[2 * i + 1];
-        P += Math.hypot(c[2 * j] - c[2 * i], c[2 * j + 1] - c[2 * i + 1]);
+        P += hyp(c[2 * j] - c[2 * i], c[2 * j + 1] - c[2 * i + 1]);
         x0 = Math.min(x0, c[2 * i]);
         x1 = Math.max(x1, c[2 * i]);
         z0 = Math.min(z0, c[2 * i + 1]);
@@ -1054,14 +1054,13 @@ function carSurfAt(x, z, py) {
     j = Math.floor(fz),
     tx = fx - i,
     tz = fz - j;
+  // (v1.4.64, sonda_basura_bench.py: it made 5 arrays on every call, several cars a frame; now none)
   let s = 0,
     w = 0;
-  for (const [di, dj, ww] of [
-    [0, 0, (1 - tx) * (1 - tz)],
-    [1, 0, tx * (1 - tz)],
-    [0, 1, (1 - tx) * tz],
-    [1, 1, tx * tz]
-  ]) {
+  for (let k = 0; k < 4; k++) {
+    const di = k & 1,
+      dj = k >> 1,
+      ww = (di ? tx : 1 - tx) * (dj ? tz : 1 - tz);
     const y = csurfCell(i + di, j + dj, py);
     if (y === y && ww > 1e-4) {
       s += y * ww;
@@ -1083,7 +1082,7 @@ function ribbon(pts, w, mk, yoff, tileLen, uSpan = 1, hf = null, blend = false, 
       z1 = pts[i + 1],
       x2 = pts[i + 2],
       z2 = pts[i + 3];
-    const L = Math.hypot(x2 - x1, z2 - z1),
+    const L = hyp(x2 - x1, z2 - z1),
       n = Math.max(1, Math.ceil(L / 5));
     for (let k = 0; k < n; k++) P.push([x1 + ((x2 - x1) * k) / n, z1 + ((z2 - z1) * k) / n]);
   }
@@ -1102,8 +1101,8 @@ function ribbon(pts, w, mk, yoff, tileLen, uSpan = 1, hf = null, blend = false, 
       d1z = p[1] - a[1],
       d2x = b[0] - p[0],
       d2z = b[1] - p[1];
-    const l1 = Math.hypot(d1x, d1z) || 1,
-      l2 = Math.hypot(d2x, d2z) || 1;
+    const l1 = hyp(d1x, d1z) || 1,
+      l2 = hyp(d2x, d2z) || 1;
     d1x /= l1;
     d1z /= l1;
     d2x /= l2;
@@ -1118,13 +1117,13 @@ function ribbon(pts, w, mk, yoff, tileLen, uSpan = 1, hf = null, blend = false, 
     }
     let tx = d1x + d2x,
       tz = d1z + d2z;
-    const tl = Math.hypot(tx, tz) || 1;
+    const tl = hyp(tx, tz) || 1;
     tx /= tl;
     tz /= tl;
     const nx = -tz,
       nz = tx;
     const miter = 1 / Math.max(0.5, nx * -d2z + nz * d2x);
-    if (i > 0) dist += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]);
+    if (i > 0) dist += hyp(p[0] - P[i - 1][0], p[1] - P[i - 1][1]);
     const lx = p[0] + nx * hw * miter,
       lz = p[1] + nz * hw * miter,
       rx = p[0] - nx * hw * miter,
@@ -1185,7 +1184,7 @@ function ribbonBand(pts, o0, o1, mk, yoff, tileLen, own = -1) {
       z1 = pts[i + 1],
       x2 = pts[i + 2],
       z2 = pts[i + 3];
-    const L = Math.hypot(x2 - x1, z2 - z1),
+    const L = hyp(x2 - x1, z2 - z1),
       n = Math.max(1, Math.ceil(L / 5));
     for (let k = 0; k < n; k++) P.push([x1 + ((x2 - x1) * k) / n, z1 + ((z2 - z1) * k) / n]);
   }
@@ -1226,12 +1225,12 @@ function ribbonBandPart1(P, mk, o1, o0, tileLen, yoff) {
       b = P[Math.min(P.length - 1, i + 1)];
     let tx = b[0] - a[0],
       tz = b[1] - a[1];
-    const tl = Math.hypot(tx, tz) || 1;
+    const tl = hyp(tx, tz) || 1;
     tx /= tl;
     tz /= tl;
     const nx = -tz,
       nz = tx;
-    if (i > 0) dist += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]);
+    if (i > 0) dist += hyp(p[0] - P[i - 1][0], p[1] - P[i - 1][1]);
     const q0 = [p[0] + nx * o0, p[1] + nz * o0],
       q1 = [p[0] + nx * o1, p[1] + nz * o1];
     E.push([[q0[0], heightAt(q0[0], q0[1]) + yoff, q0[1]], [q1[0], heightAt(q1[0], q1[1]) + yoff, q1[1]], dist / tileLen]);
@@ -1281,9 +1280,16 @@ const ROADSEG = (() => {
           l.push(ri, i);
         }
     },
+    // (v1.4.64, sonda_basura_bench.py: it made a new object each time it found a nearer piece; now only the winner's)
     nearest(x, z, filter) {
-      let best = null,
-        bd = 1e9;
+      let bd = 1e9,
+        bri = -1,
+        bi = 0,
+        bt = 0,
+        bx1 = 0,
+        bz1 = 0,
+        bdx = 0,
+        bdz = 0;
       const a0 = Math.floor(x / CS),
         b0 = Math.floor(z / CS);
       for (let a = a0 - 1; a <= a0 + 1; a++)
@@ -1304,14 +1310,20 @@ const ROADSEG = (() => {
               dz = z2 - z1;
             let t = ((x - x1) * dx + (z - z1) * dz) / (dx * dx + dz * dz || 1);
             t = clamp(t, 0, 1);
-            const d = Math.hypot(x - x1 - dx * t, z - z1 - dz * t);
+            const d = hyp(x - x1 - dx * t, z - z1 - dz * t);
             if (d < bd) {
               bd = d;
-              best = { ri, i, t, d, x: x1 + dx * t, z: z1 + dz * t, dx, dz };
+              bri = ri;
+              bi = i;
+              bt = t;
+              bx1 = x1;
+              bz1 = z1;
+              bdx = dx;
+              bdz = dz;
             }
           }
         }
-      return best;
+      return bri < 0 ? null : { ri: bri, i: bi, t: bt, d: bd, x: bx1 + bdx * bt, z: bz1 + bdz * bt, dx: bdx, dz: bdz };
     }
   };
 })();
@@ -1593,7 +1605,7 @@ function buildAuxLanes() {
           pb = polyAt(mc, Math.max(0, ss - 1));
         let dx = pn[0] - pb[0],
           dz = pn[1] - pb[1];
-        const dl = Math.hypot(dx, dz) || 1;
+        const dl = hyp(dx, dz) || 1;
         dx /= dl;
         dz /= dl;
         const kx = entry ? smooth(0, 1, (s1 - ss) / TP) : smooth(0, 1, (ss - s0) / TP),
@@ -1655,7 +1667,7 @@ const auxAt = (ri, s, sd) => {
 // roundabout) are drawn as plain asphalt; the lines go on where the road is on its own again. Returns [s0, s1, lines].
 function polyAt(c, s) {
   for (let i = 0; i < c.length - 2; i += 2) {
-    const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+    const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
     if (s <= L || i === c.length - 4) {
       const t = L ? clamp(s / L, 0, 1) : 0;
       return [c[i] + (c[i + 2] - c[i]) * t, c[i + 1] + (c[i + 3] - c[i + 1]) * t];
@@ -1680,7 +1692,7 @@ function sOnRoad(ri, i, t) {
   if (!cu) {
     const c = DATA.R[ri][4];
     cu = [0];
-    for (let k = 2; k < c.length; k += 2) cu.push(cu[cu.length - 1] + Math.hypot(c[k] - c[k - 2], c[k + 1] - c[k - 1]));
+    for (let k = 2; k < c.length; k += 2) cu.push(cu[cu.length - 1] + hyp(c[k] - c[k - 2], c[k + 1] - c[k - 1]));
     RCUM.set(ri, cu);
   }
   const k = i / 2;
@@ -1747,7 +1759,7 @@ function lineRuns(ri, c, s00 = 0) {
 }
 function bridgeProfile(c) {
   const cum = [0];
-  for (let i = 2; i < c.length; i += 2) cum.push(cum[cum.length - 1] + Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]));
+  for (let i = 2; i < c.length; i += 2) cum.push(cum[cum.length - 1] + hyp(c[i] - c[i - 2], c[i + 1] - c[i - 1]));
   const L = cum[cum.length - 1] || 1;
   const g0 = heightAt(c[0], c[1]),
     g1 = heightAt(c[c.length - 2], c[c.length - 1]);
@@ -1914,7 +1926,7 @@ function bridgeDressingEachEach(a, hw, sg, b, bank, T, col) {
     );
   }
   {
-    const segL = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const segL = hyp(b[0] - a[0], b[1] - a[1]);
     const np = Math.max(1, Math.round(segL / 2.2));
     for (let k = 0; k < np; k++) {
       const t = k / np,
@@ -2035,7 +2047,7 @@ function bridgeDressingPart1(c, w, hf) {
       z1 = c[i + 1],
       x2 = c[i + 2],
       z2 = c[i + 3],
-      L = Math.hypot(x2 - x1, z2 - z1);
+      L = hyp(x2 - x1, z2 - z1);
     if (L < 1e-3) continue;
     /* v0.91.1: a 0 m piece gave NaN (the audit: bridge at X 675 Z 3544) */ const n = Math.max(1, Math.ceil(L / 5));
     for (let k = 0; k < n; k++) {
@@ -2127,7 +2139,7 @@ const DEP = new Map();
 const SHORT_UP = []; /* v0.99.6: short underpasses whose over-road is lifted (see computeDepressions) */
 const polyLen = (c) => {
   let L = 0;
-  for (let i = 2; i < c.length; i += 2) L += Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
+  for (let i = 2; i < c.length; i += 2) L += hyp(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
   return L;
 };
 const PED_TUN = new Set();
@@ -2153,7 +2165,7 @@ function computeDepressions() {
           pz = atStart ? c[1] : c[n - 1];
         let ox = atStart ? c[0] - c[2] : c[n - 2] - c[n - 4],
           oz = atStart ? c[1] - c[3] : c[n - 1] - c[n - 3];
-        const ol = Math.hypot(ox, oz) || 1;
+        const ol = hyp(ox, oz) || 1;
         ox /= ol;
         oz /= ol;
         let best = -1,
@@ -2168,7 +2180,7 @@ function computeDepressions() {
           const st = c2[0] === px && c2[1] === pz;
           let dx = st ? c2[2] - c2[0] : c2[m - 4] - c2[m - 2],
             dz = st ? c2[3] - c2[1] : c2[m - 3] - c2[m - 1];
-          const dl = Math.hypot(dx, dz) || 1;
+          const dl = hyp(dx, dz) || 1;
           const dot = (dx * ox + dz * oz) / dl;
           if (dot > bd) {
             bd = dot;
@@ -2196,7 +2208,7 @@ function computeDepressions() {
         pz = atStart ? c[1] : c[n - 1];
       let ox = atStart ? c[0] - c[2] : c[n - 2] - c[n - 4],
         oz = atStart ? c[1] - c[3] : c[n - 1] - c[n - 3];
-      let ol = Math.hypot(ox, oz) || 1;
+      let ol = hyp(ox, oz) || 1;
       ox /= ol;
       oz /= ol;
       let uOff = 0,
@@ -2219,7 +2231,7 @@ function computeDepressions() {
           const st = c2[0] === px && c2[1] === pz;
           let dx = st ? c2[2] - c2[0] : c2[m - 4] - c2[m - 2],
             dz = st ? c2[3] - c2[1] : c2[m - 3] - c2[m - 1];
-          const dl = Math.hypot(dx, dz) || 1;
+          const dl = hyp(dx, dz) || 1;
           const dot = (dx * ox + dz * oz) / dl;
           if (dot > bd) {
             if (best >= 0) {
@@ -2251,7 +2263,7 @@ function computeDepressions() {
           for (let q = 1; q < m / 2; q++) {
             const i0 = bStart ? (q - 1) * 2 : m - q * 2,
               i1 = bStart ? q * 2 : m - (q + 1) * 2;
-            u += Math.hypot(c2[i1] - c2[i0], c2[i1 + 1] - c2[i0 + 1]);
+            u += hyp(c2[i1] - c2[i0], c2[i1 + 1] - c2[i0 + 1]);
             const nk = K(c2[i1], c2[i1 + 1]);
             if ((nodeCount.get(nk) || 0) >= 3 && !twinSplit(nk, best, c2[i1] - c2[i0], c2[i1 + 1] - c2[i0 + 1])) {
               jd = uOff + u;
@@ -2266,7 +2278,7 @@ function computeDepressions() {
         pz = bStart ? c2[m - 1] : c2[1];
         ox = bStart ? c2[m - 2] - c2[m - 4] : c2[0] - c2[2];
         oz = bStart ? c2[m - 1] - c2[m - 3] : c2[1] - c2[3];
-        ol = Math.hypot(ox, oz) || 1;
+        ol = hyp(ox, oz) || 1;
         ox /= ol;
         oz /= ol;
       }
@@ -2374,7 +2386,7 @@ function shallowCrossCaps() {
       depRows = new Set([...DEP.keys()].map((i) => DATA.R[i]));
     let s0 = 0;
     for (let i = 0; i + 3 < c.length; i += 2) {
-      const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+      const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
       if (L < 0.01) continue;
       const tx = (c[i + 2] - c[i]) / L,
         tz = (c[i + 3] - c[i + 1]) / L;
@@ -2384,7 +2396,7 @@ function shallowCrossCaps() {
         if (d < 0.3 || d > 3) continue;
         const rn = ROADSEG.nearest(c[i] + tx * u, c[i + 1] + tz * u, (r) => r !== rd && r[0] <= 12 && !(r[3] & 6) && !depRows.has(r));
         if (!rn || rn.d > DATA.R[rn.ri][2] / 2 - 0.3) continue;
-        const Ln = Math.hypot(rn.dx, rn.dz) || 1;
+        const Ln = hyp(rn.dx, rn.dz) || 1;
         if (Math.abs((rn.dx * tx + rn.dz * tz) / Ln) > 0.8) continue; // running along it (the street it starts from): not a crossing
         caps.push([q, 1.5]);
       }
@@ -2439,7 +2451,7 @@ function tf5Trench() {
   const inZone = (c, zones = TF5T.zones) => {
     // every 10 m along it, not only its points (a long motorway piece can cross a zone with no point inside)
     for (let i = 0; i + 3 < c.length; i += 2) {
-      const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+      const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
       for (let u = 0; u <= L; u += 10) {
         const x = c[i] + ((c[i + 2] - c[i]) * u) / (L || 1),
           z = c[i + 1] + ((c[i + 3] - c[i + 1]) * u) / (L || 1);
@@ -2454,7 +2466,7 @@ function tf5Trench() {
       tab = [];
     let s = 0;
     for (let i = 0; i + 3 < c.length; i += 2) {
-      const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+      const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
       for (let u = (2 - (s % 2)) % 2; u < L; u += 2)
         tab[Math.round((s + u) / 2)] = raw(f(c[i] + ((c[i + 2] - c[i]) * u) / (L || 1), s + u, c[i + 1] + ((c[i + 3] - c[i + 1]) * u) / (L || 1)));
       s += L;
@@ -2488,7 +2500,7 @@ function tf5Trench() {
   for (const ri of TF5T.mw) {
     const c = R[ri][4];
     for (let i = 0; i + 3 < c.length; i += 2) {
-      const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+      const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
       for (let u = 0; u <= L; u += 4) {
         const x = c[i] + ((c[i + 2] - c[i]) * u) / (L || 1),
           z = c[i + 1] + ((c[i + 3] - c[i + 1]) * u) / (L || 1),
@@ -2503,7 +2515,7 @@ function tf5Trench() {
     for (const p of mwPts) {
       const dd = Math.abs(p[0] - x) + Math.abs(p[1] - z);
       if (dd > 70) continue;
-      d = Math.max(d, p[2] * smooth(0, 1, 1 - Math.max(0, Math.hypot(p[0] - x, p[1] - z) - 7) / 40));
+      d = Math.max(d, p[2] * smooth(0, 1, 1 - Math.max(0, hyp(p[0] - x, p[1] - z) - 7) / 40));
     }
     return d;
   };
@@ -2553,7 +2565,7 @@ function computeDepressionsPart4(OV, par, KEEPS) {
     ncap++; /* a real merge overlaps for a while (>= 8 m); a corner just touching the mouth does not count */
     const c = rd[4],
       cum = [0];
-    for (let i = 2; i < c.length; i += 2) cum.push(cum[cum.length - 1] + Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]));
+    for (let i = 2; i < c.length; i += 2) cum.push(cum[cum.length - 1] + hyp(c[i] - c[i - 2], c[i + 1] - c[i - 1]));
     const at = (q) => {
       let j = 1;
       while (j < cum.length - 1 && cum[j] < q) j++;
@@ -2569,8 +2581,8 @@ function computeDepressionsPart4(OV, par, KEEPS) {
         if (d <= 0.5) return d;
         const [x, z] = at(q);
         let cap = Infinity;
-        for (const p of pts) cap = Math.min(cap, 0.5 + Math.hypot(x - p[0], z - p[1]) * 0.15);
-        for (const k of KEEP) cap = Math.max(cap, k[2] - Math.hypot(x - k[0], z - k[1]) * 0.15);
+        for (const p of pts) cap = Math.min(cap, 0.5 + hyp(x - p[0], z - p[1]) * 0.15);
+        for (const k of KEEP) cap = Math.max(cap, k[2] - hyp(x - k[0], z - k[1]) * 0.15);
         return Math.min(d, cap);
       }
     ]);
@@ -2614,7 +2626,7 @@ function computeDepressionsPart3Part1(joined, par, depRows, OV) {
     const c = rd[4];
     let s = 0;
     for (let i = 0; i + 3 < c.length; i += 2) {
-      const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+      const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
       if (L < 0.01) continue;
       const tx = (c[i + 2] - c[i]) / L,
         tz = (c[i + 3] - c[i + 1]) / L;
@@ -2628,15 +2640,15 @@ function computeDepressionsPart3Part1(joined, par, depRows, OV) {
         const rn = ROADSEG.nearest(x, z, (r) => r !== rd && r[0] <= 12 && !(r[3] & 6) && !depRows.has(r));
         if (!rn) continue;
         const w2 = DATA.R[rn.ri][2];
-        const Ln = Math.hypot(rn.dx, rn.dz) || 1;
+        const Ln = hyp(rn.dx, rn.dz) || 1;
         if (rn.d < w2 / 2 + 0.5 && Math.abs((rn.dx * tx + rn.dz * tz) / Ln) > 0.5 && joined(rn.ri, par(ri))) {
           const k = par(ri);
           let a = OV.get(k);
           if (!a) OV.set(k, (a = []));
           const c2 = DATA.R[rn.ri][4];
           let sj = 0;
-          for (let j = 0; j < rn.i; j += 2) sj += Math.hypot(c2[j + 2] - c2[j], c2[j + 3] - c2[j + 1]);
-          sj += Math.hypot(c2[rn.i + 2] - c2[rn.i], c2[rn.i + 3] - c2[rn.i + 1]) * rn.t;
+          for (let j = 0; j < rn.i; j += 2) sj += hyp(c2[j + 2] - c2[j], c2[j + 3] - c2[j + 1]);
+          sj += hyp(c2[rn.i + 2] - c2[rn.i], c2[rn.i + 3] - c2[rn.i + 1]) * rn.t;
           a.push([x, z, rn.ri, sj, ri, ss]);
         }
       }
@@ -2688,7 +2700,7 @@ function computeDepressionsPart2() {
 function computeDepressionsPart1() {
   // v0.92: the node where a road splits into its two one-way carriageways (both going on ahead) is not a side junction
   const twinSplit = (k, from, dx, dz) => {
-    const dl = Math.hypot(dx, dz) || 1;
+    const dl = hyp(dx, dz) || 1;
     const on = [];
     for (const cj of ends.get(k) || []) {
       if (cj === from) continue;
@@ -2699,7 +2711,7 @@ function computeDepressionsPart1() {
       const st = K(c2[0], c2[1]) === k;
       const ex = st ? c2[2] - c2[0] : c2[m - 4] - c2[m - 2],
         ez = st ? c2[3] - c2[1] : c2[m - 3] - c2[m - 1];
-      if ((ex * dx + ez * dz) / ((Math.hypot(ex, ez) || 1) * dl) < Math.cos(0.75)) return false;
+      if ((ex * dx + ez * dz) / ((hyp(ex, ez) || 1) * dl) < Math.cos(0.75)) return false;
       on.push(cj);
     }
     return on.length === 2;
@@ -2750,7 +2762,7 @@ function tf13Bowl() {
     for (let q = 0; q <= L + 2; q += 2) {
       const [x, z] = at(Math.min(q, L));
       let dr = 1e9;
-      for (const p of ringPts) dr = Math.min(dr, Math.hypot(p[0] - x, p[1] - z));
+      for (const p of ringPts) dr = Math.min(dr, hyp(p[0] - x, p[1] - z));
       tab.push(raw(TF13.D * smooth(0, 1, 1 - dr / TF13.R)));
     }
     if (Math.max(...tab) < raw(0.4)) continue;
@@ -2769,7 +2781,7 @@ function tf13BowlPart2(R, C, near) {
   R.forEach((r, ri) => {
     if (r[0] > 12 || !(r[3] & 32) || TF13.tubes.includes(ri)) return;
     const c = r[4];
-    for (let i = 0; i < c.length; i += 2) if (Math.hypot(c[i] - C[0], c[i + 1] - C[1]) > 80) return;
+    for (let i = 0; i < c.length; i += 2) if (hyp(c[i] - C[0], c[i + 1] - C[1]) > 80) return;
     TF13.ring.push(ri);
   });
   const nodes = new Set();
@@ -2795,14 +2807,14 @@ function tf13BowlPart2(R, C, near) {
   for (const ri of TF13.ring.concat(TF13.tubes)) {
     const c = R[ri][4];
     for (let i = 0; i < c.length - 2; i += 2) {
-      const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+      const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
       for (let u = 0; u <= L; u += 3) ringPts.push([c[i] + ((c[i + 2] - c[i]) * u) / L, c[i + 1] + ((c[i + 3] - c[i + 1]) * u) / L]);
     }
   }
   const along = (ri) => {
     const c = R[ri][4],
       cum = [0];
-    for (let i = 2; i < c.length; i += 2) cum.push(cum[cum.length - 1] + Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]));
+    for (let i = 2; i < c.length; i += 2) cum.push(cum[cum.length - 1] + hyp(c[i] - c[i - 2], c[i + 1] - c[i - 1]));
     return (q) => {
       let j = 1;
       while (j < cum.length - 1 && cum[j] < q) j++;
@@ -2824,7 +2836,7 @@ function tf13BowlPart1() {
   const R = DATA.R,
     C = [352, 1500],
     near = (c, x, z, d) => {
-      for (let i = 0; i < c.length; i += 2) if (Math.hypot(c[i] - x, c[i + 1] - z) < d) return true;
+      for (let i = 0; i < c.length; i += 2) if (hyp(c[i] - x, c[i + 1] - z) < d) return true;
       return false;
     };
   R.forEach((r, ri) => {
@@ -2911,7 +2923,7 @@ function bandEnds(ri, rd, c, runs) {
           o = polyAt(c, Math.max(0, s0 - 0.5));
         let ux = q[0] - o[0],
           uz = q[1] - o[1];
-        const ul = Math.hypot(ux, uz) || 1;
+        const ul = hyp(ux, uz) || 1;
         ux /= ul;
         uz /= ul;
         const nx = -uz * sd,
@@ -2962,9 +2974,9 @@ function trenchSlabs() {
       for (let i = 0; i + 3 < c2.length; i += 2) {
         const dx = c2[i + 2] - c2[i],
           dz = c2[i + 3] - c2[i + 1],
-          L = Math.hypot(dx, dz) || 1,
+          L = hyp(dx, dz) || 1,
           t = clamp(((X.x - c2[i]) * dx + (X.z - c2[i + 1]) * dz) / (L * L), 0, 1),
-          d = Math.hypot(X.x - c2[i] - dx * t, X.z - c2[i + 1] - dz * t);
+          d = hyp(X.x - c2[i] - dx * t, X.z - c2[i + 1] - dz * t);
         if (!best || d < best.d) best = { d, ux: dx / L, uz: dz / L };
       }
       if (!best) continue;
@@ -3055,7 +3067,7 @@ function crossingsOf(ri) {
       az = c[i + 1],
       bx = c[i + 2],
       bz = c[i + 3],
-      L = Math.hypot(bx - ax, bz - az);
+      L = hyp(bx - ax, bz - az);
     const d1x = bx - ax,
       d1z = bz - az;
     const x0 = Math.floor(Math.min(ax, bx) / CS),
@@ -3082,7 +3094,7 @@ function crossingsOf(ri) {
           const cb = R[B[0]][4];
           let j = false;
           for (let p = 0; p < c.length && !j; p += 2)
-            if (Math.hypot(c[p] - x, c[p + 1] - z) < 6)
+            if (hyp(c[p] - x, c[p + 1] - z) < 6)
               for (let q = 0; q < cb.length; q += 2)
                 if (c[p] === cb[q] && c[p + 1] === cb[q + 1]) {
                   j = true;
@@ -3106,7 +3118,7 @@ function crossingsOfPart1(ri) {
       const c = rd[4];
       let s = 0;
       for (let i = 0; i < c.length - 2; i += 2) {
-        const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+        const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
         const k = XSEG.segs.length;
         XSEG.segs.push([rj, c[i], c[i + 1], c[i + 2], c[i + 3], s, L]);
         s += L;
@@ -3165,7 +3177,7 @@ function inOtherRoad(x, z, ylo, yhi, own, margin = 0.15, strict = false) {
       dz = g[4] - g[2],
       L2 = dx * dx + dz * dz || 1;
     const t = clamp(((x - g[1]) * dx + (z - g[2]) * dz) / L2, 0, 1);
-    const d = Math.hypot(x - g[1] - dx * t, z - g[2] - dz * t);
+    const d = hyp(x - g[1] - dx * t, z - g[2] - dz * t);
     if (d > rd[2] / 2 - margin) continue;
     const ys = ROADY[rj] ? ROADY[rj](g[5] + g[6] * t, x, z) : heightAt(x, z);
     if (ys >= ylo && ys <= yhi) return true;
@@ -3195,9 +3207,18 @@ function roadAtBarrier(x, z, ylo, yhi, margin = 0, filter = null) {
         }
     });
   }
-  const list = barrierRoadGrid.get(Math.floor(x / 40) * 10000 + Math.floor(z / 40)) || [];
-  for (const i of list) {
-    const [ri, ax, az, bx, bz, s0, length] = X.segs[i];
+  // (v1.4.64, sonda_basura_bench.py: the walls' collisions call this every frame: no empty array, no destructuring)
+  const list = barrierRoadGrid.get(Math.floor(x / 40) * 10000 + Math.floor(z / 40));
+  if (!list) return false;
+  for (let q = 0; q < list.length; q++) {
+    const sg = X.segs[list[q]];
+    const ri = sg[0],
+      ax = sg[1],
+      az = sg[2],
+      bx = sg[3],
+      bz = sg[4],
+      s0 = sg[5],
+      length = sg[6];
     if (length < 0.05) continue;
     const dx = (bx - ax) / length,
       dz = (bz - az) / length,
@@ -3207,14 +3228,14 @@ function roadAtBarrier(x, z, ylo, yhi, margin = 0, filter = null) {
     const road = DATA.R[ri];
     if ((filter && !filter(road)) || Math.abs(lateral) > road[2] / 2 + 5) continue;
     const extra = along === t ? auxAt(ri, s0 + t, Math.sign(lateral)) : 0;
-    if (Math.hypot(lateral, along - t) >= road[2] / 2 + extra + margin) continue;
+    if (hyp(lateral, along - t) >= road[2] / 2 + extra + margin) continue;
     const y = ROADY[ri] ? ROADY[ri](s0 + t, x, z) : heightAt(x, z);
     if (y >= ylo && y <= yhi) return true;
   }
   return false;
 }
 function roadIntersectsBarrier(ax, az, ay, bx, bz, by, margin = 0) {
-  const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5));
+  const steps = Math.max(1, Math.ceil(hyp(bx - ax, bz - az) / 0.5));
   for (let i = 0; i <= steps; i++) {
     const t = i / steps,
       y = lerp(ay, by, t);
@@ -3234,7 +3255,7 @@ function subPoly(c, s0, s1) {
       z1 = c[i + 1],
       x2 = c[i + 2],
       z2 = c[i + 3],
-      L = Math.hypot(x2 - x1, z2 - z1);
+      L = hyp(x2 - x1, z2 - z1);
     const a = s,
       b = s + L;
     if (b >= s0 && a <= s1) {
@@ -3300,7 +3321,7 @@ function straightestNext(ends, px, pz, prev, ri, ped, ox, oz, minDot, sameName) 
     const st = c2[0] === px && c2[1] === pz;
     const dx = st ? c2[2] - c2[0] : c2[m - 4] - c2[m - 2],
       dz = st ? c2[3] - c2[1] : c2[m - 3] - c2[m - 1];
-    const dl = Math.hypot(dx, dz) || 1;
+    const dl = hyp(dx, dz) || 1;
     const dot = (dx * ox + dz * oz) / dl + (sameName !== null && r2[1] === sameName ? 0.15 : 0);
     if (dot > bd) {
       bd = dot;
@@ -3325,9 +3346,9 @@ function overlapTopY(o, x, z, tx, tz, ow = 0) {
   for (let j = 0; j + 3 < c2.length; j += 2) {
     const dx = c2[j + 2] - c2[j],
       dz = c2[j + 3] - c2[j + 1],
-      L2 = Math.hypot(dx, dz) || 1;
+      L2 = hyp(dx, dz) || 1;
     const tr = ((x - c2[j]) * dx + (z - c2[j + 1]) * dz) / (L2 * L2);
-    const d = Math.hypot(x - c2[j] - dx * tr, z - c2[j + 1] - dz * tr),
+    const d = hyp(x - c2[j] - dx * tr, z - c2[j + 1] - dz * tr),
       along = Math.abs((dx * tx + dz * tz) / L2) > 0.6;
     if (tr >= 0 && tr <= 1 && d < o.w / 2 + Math.max(1.2, along ? ow / 2 - 0.3 : 0) && (d < o.w / 2 - 0.5 || along)) {
       const px = c2[j] + dx * tr,
@@ -3351,9 +3372,9 @@ function computeRaisesOnce() {
       // twin decks (one per carriageway) get the same lift
       for (const a of NEEDS)
         for (const b of NEEDS) {
-          if (a === b || Math.hypot(a.x - b.x, a.z - b.z) > 30) continue;
-          const la = Math.hypot(a.dx, a.dz) || 1,
-            lb = Math.hypot(b.dx, b.dz) || 1;
+          if (a === b || hyp(a.x - b.x, a.z - b.z) > 30) continue;
+          const la = hyp(a.dx, a.dz) || 1,
+            lb = hyp(b.dx, b.dz) || 1;
           if (Math.abs((a.dx * b.dx + a.dz * b.dz) / (la * lb)) < 0.85) continue;
           TWIN_NEED.set(a.ri, Math.max(TWIN_NEED.get(a.ri) || 0, b.need));
         }
@@ -3407,7 +3428,7 @@ function computeRaisesOnce() {
           pz = atStart ? c[1] : c[n - 1];
         let ox = atStart ? c[0] - c[2] : c[n - 2] - c[n - 4],
           oz = atStart ? c[1] - c[3] : c[n - 1] - c[n - 3];
-        let ol = Math.hypot(ox, oz) || 1;
+        let ol = hyp(ox, oz) || 1;
         ox /= ol;
         oz /= ol;
         let uOff = 0,
@@ -3444,7 +3465,7 @@ function computeRaisesOnce() {
           pz = bStart ? c2[m - 1] : c2[1];
           ox = bStart ? c2[m - 2] - c2[m - 4] : c2[0] - c2[2];
           oz = bStart ? c2[m - 1] - c2[m - 3] : c2[1] - c2[3];
-          ol = Math.hypot(ox, oz) || 1;
+          ol = hyp(ox, oz) || 1;
           ox /= ol;
           oz /= ol;
           if (lastX < 0 && uOff > 90) break;
@@ -3511,7 +3532,7 @@ function computeRaisesOnce() {
         const pfJ = brJ ? bridgeProfile(c) : null;
         let s = 0;
         for (let i = 0; i + 3 < c.length; i += 2) {
-          const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+          const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
           if (L < 0.01) continue;
           const tx = (c[i + 2] - c[i]) / L,
             tz = (c[i + 3] - c[i + 1]) / L;
@@ -3588,7 +3609,7 @@ function computeRaisesOncePart2Part1(followOverlaps) {
     const c = rd[4];
     let s = 0;
     for (let i = 0; i < c.length; i += 2) {
-      if (i) s += Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
+      if (i) s += hyp(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
       const k = K(c[i], c[i + 1]);
       let a = node2.get(k);
       if (!a) node2.set(k, (a = []));
@@ -3605,7 +3626,7 @@ function computeRaisesOncePart2Part1(followOverlaps) {
     const pf = isBr ? bridgeProfile(c) : null;
     let s = 0;
     for (let i = 0; i < c.length; i += 2) {
-      if (i) s += Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
+      if (i) s += hyp(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
       const x = c[i],
         z = c[i + 1];
       const h = isBr ? pf(s, x, z) + raiseOf(ri, s) - heightAt(x, z) : sp && s >= sp[0] - 0.5 && s <= sp[1] + 0.5 ? raiseOf(ri, s) : 0;
@@ -3644,7 +3665,7 @@ function computeRaisesOncePart1() {
 // height of a road's surface as it will be built (same rules as buildRoads)
 function polyMinDist(c, x, z) {
   let m = 1e9;
-  for (let i = 0; i < c.length; i += 2) m = Math.min(m, Math.hypot(c[i] - x, c[i + 1] - z));
+  for (let i = 0; i < c.length; i += 2) m = Math.min(m, hyp(c[i] - x, c[i + 1] - z));
   return m;
 }
 /* v1.1.4 (Jonay, Vía de Ronda X 309, Y −40: «otra superposición fatal de calles»): a slip road at grade that runs
@@ -3670,12 +3691,12 @@ function mergeY(ri) {
       b = polyAt(c, Math.max(0, s - 1));
     const tx = q[0] - b[0],
       tz = q[1] - b[1],
-      tl = Math.hypot(tx, tz) || 1;
+      tl = hyp(tx, tz) || 1;
     const rn = ROADSEG.nearest(p[0], p[1], raised);
     if (!rn) continue;
     const w2 = DATA.R[rn.ri][2];
     if (rn.d > w2 / 2 + mw / 2) continue;
-    const dl = Math.hypot(rn.dx, rn.dz) || 1;
+    const dl = hyp(rn.dx, rn.dz) || 1;
     if (Math.abs((tx * rn.dx + tz * rn.dz) / (tl * dl)) < 0.85) continue;
     const yr = ROADY[rn.ri] ? ROADY[rn.ri](sOnRoad(rn.ri, rn.i, rn.t), rn.x, rn.z) : NaN,
       dy = yr - heightAt(p[0], p[1]);
@@ -3717,9 +3738,9 @@ function noParkSigns(ri) {
       for (let i = 0; i + 3 < c.length; i += 2) {
         const dx = c[i + 2] - c[i],
           dz = c[i + 3] - c[i + 1],
-          l = Math.hypot(dx, dz) || 1,
+          l = hyp(dx, dz) || 1,
           t = clamp(((x - c[i]) * dx + (z - c[i + 1]) * dz) / (l * l), 0, 1),
-          d = Math.hypot(x - c[i] - dx * t, z - c[i + 1] - dz * t);
+          d = hyp(x - c[i] - dx * t, z - c[i + 1] - dz * t);
         if (!best || d < best.d) best = { d, s: acc0 + t * l };
         acc0 += l;
       }
@@ -3836,7 +3857,7 @@ function liftOverShort(push) {
       pz = atEnd ? c[n - 1] : c[1];
     let ox = atEnd ? c[n - 2] - c[n - 4] : c[0] - c[2],
       oz = atEnd ? c[n - 1] - c[n - 3] : c[1] - c[3];
-    const ol = Math.hypot(ox, oz) || 1;
+    const ol = hyp(ox, oz) || 1;
     ox /= ol;
     oz /= ol;
     let best = -1,
@@ -3851,7 +3872,7 @@ function liftOverShort(push) {
       const st = c2[0] === px && c2[1] === pz;
       const dx = st ? c2[2] - c2[0] : c2[m - 4] - c2[m - 2],
         dz = st ? c2[3] - c2[1] : c2[m - 3] - c2[m - 1];
-      const dot = (dx * ox + dz * oz) / (Math.hypot(dx, dz) || 1);
+      const dot = (dx * ox + dz * oz) / (hyp(dx, dz) || 1);
       if (dot > bd) {
         bd = dot;
         best = cj;
@@ -3963,7 +3984,7 @@ function twinWall(x, z, y0, y1) {
         w = DATA.R[ri][2];
       let s0 = 0;
       for (let i = 0; i < c.length - 2; i += 2) {
-        const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+        const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
         DEP_SEGS.push([c[i], c[i + 1], c[i + 2], c[i + 3], w / 2, ri, s0]);
         s0 += L;
       }
@@ -3984,7 +4005,7 @@ function twinWall(x, z, y0, y1) {
       dz = g[3] - g[1],
       L2 = dx * dx + dz * dz || 1;
     const t = clamp(((x - g[0]) * dx + (z - g[1]) * dz) / L2, 0, 1);
-    const dd = Math.hypot(x - g[0] - dx * t, z - g[1] - dz * t);
+    const dd = hyp(x - g[0] - dx * t, z - g[1] - dz * t);
     if (dd < od) {
       od = dd;
       own = [g, t, Math.sqrt(L2)];
@@ -3998,7 +4019,7 @@ function twinWall(x, z, y0, y1) {
       dz = g[3] - g[1],
       L2 = dx * dx + dz * dz || 1;
     const t = clamp(((x - g[0]) * dx + (z - g[1]) * dz) / L2, 0, 1);
-    if (Math.hypot(x - g[0] - dx * t, z - g[1] - dz * t) < g[4] + (corrTwins(TUN_RI, g[5]) ? 1.6 + corrCutExtra(g[5]) * 2 : 0.6)) {
+    if (hyp(x - g[0] - dx * t, z - g[1] - dz * t) < g[4] + (corrTwins(TUN_RI, g[5]) ? 1.6 + corrCutExtra(g[5]) * 2 : 0.6)) {
       if (Math.abs(yAt(g, t, Math.sqrt(L2)) - yOwn) < 1.6) return true;
     }
   }
@@ -4058,7 +4079,7 @@ function tramDepthAt(x, z) {
       L2 = dx * dx + dz * dz || 1,
       L = Math.sqrt(L2);
     const t = clamp(((x - ax) * dx + (z - az) * dz) / L2, 0, 1);
-    const d = Math.hypot(x - ax - dx * t, z - az - dz * t);
+    const d = hyp(x - ax - dx * t, z - az - dz * t);
     if (d < best) {
       best = d;
       bs = acc + t * L;
@@ -4074,13 +4095,13 @@ function tramTrenchAt(x, z, r) {
     if (c.length > 3) {
       const sub = subPoly(c, TRAM_TRENCH.s0, TRAM_TRENCH.s3);
       for (let i = 0; i + 3 < sub.length; i += 2) {
-        const L = Math.hypot(sub[i + 2] - sub[i], sub[i + 3] - sub[i + 1]);
+        const L = hyp(sub[i + 2] - sub[i], sub[i + 3] - sub[i + 1]);
         for (let u = 0; u < L; u += 3) TRAM_TP.push(sub[i] + ((sub[i + 2] - sub[i]) * u) / L, sub[i + 1] + ((sub[i + 3] - sub[i + 1]) * u) / L);
       }
     }
   }
   for (let i = 0; i < TRAM_TP.length; i += 2)
-    if (Math.abs(TRAM_TP[i] - x) < r && Math.abs(TRAM_TP[i + 1] - z) < r && Math.hypot(TRAM_TP[i] - x, TRAM_TP[i + 1] - z) < r) return true;
+    if (Math.abs(TRAM_TP[i] - x) < r && Math.abs(TRAM_TP[i + 1] - z) < r && hyp(TRAM_TP[i] - x, TRAM_TP[i + 1] - z) < r) return true;
   return false;
 }
 function tramDepth(s) {
@@ -4093,7 +4114,7 @@ function tramDepth(s) {
 function tramUnderRoad(x, z, ux, uz) {
   const rd = ROADSEG.nearest(x, z, (r) => r[0] <= 12 && !(r[3] & 6));
   if (!rd || rd.d > DATA.R[rd.ri][2] / 2 + 3.5) return false;
-  const L = Math.hypot(rd.dx, rd.dz) || 1;
+  const L = hyp(rd.dx, rd.dz) || 1;
   return Math.abs((rd.dx * ux + rd.dz * uz) / L) < 0.75;
 }
 function tunnelRoad(c, w, cls, tile, hf, opt = {}) {
@@ -4300,7 +4321,7 @@ function tunnelRoad(c, w, cls, tile, hf, opt = {}) {
         lc[5] === gid &&
         lc[2] === a[0] &&
         lc[3] === a[1] &&
-        Math.abs((lc[2] - lc[0]) * a[4] - (lc[3] - lc[1]) * a[3]) < 0.02 * Math.hypot(lc[2] - lc[0], lc[3] - lc[1]) + 1e-6 &&
+        Math.abs((lc[2] - lc[0]) * a[4] - (lc[3] - lc[1]) * a[3]) < 0.02 * hyp(lc[2] - lc[0], lc[3] - lc[1]) + 1e-6 &&
         (lc[6] === undefined) === !opt.cutStreets &&
         (lc[7] === undefined || Math.abs(lc[7] - a[2]) < 0.4)
       ) {
@@ -4365,7 +4386,7 @@ function tunnelRoadPart1(cls, c, w, tile, hf, opt) {
       z1 = c[i + 1],
       x2 = c[i + 2],
       z2 = c[i + 3],
-      Ls = Math.hypot(x2 - x1, z2 - z1) || 1;
+      Ls = hyp(x2 - x1, z2 - z1) || 1;
     const n = Math.max(1, Math.ceil(Ls / 4));
     for (let k = 0; k < n; k++) {
       const x = x1 + ((x2 - x1) * k) / n,
@@ -4391,7 +4412,7 @@ function trenchPush(x, z, rad, y = null) {
     const t = clamp(tr, 0, 1);
     /* only sideways: end-on is the way in along the road (the car used to bounce off the mouth of its own trench) */ const px = c[0] + dx * t,
       pz = c[1] + dz * t;
-    const d = Math.hypot(x - px, z - pz);
+    const d = hyp(x - px, z - pz);
     const lim = c[4] + rad;
     if (d < lim && d > 0.05) {
       const g = heightAt(px, pz),
@@ -4453,7 +4474,7 @@ function lowAt(x, z, py, acceptsRoad = null) {
           dz = b[1] - a[1],
           L2 = dx * dx + dz * dz || 1;
         const t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / L2, 0, 1);
-        const dd = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
+        const dd = hyp(x - a[0] - dx * t, z - a[1] - dz * t);
         if (dd < nd - 0.01) {
           nd = dd;
           i0 = i;
@@ -4472,7 +4493,7 @@ function lowAt(x, z, py, acceptsRoad = null) {
       t = clamp(t, 0, 1); // interior joints: round, so the outside of bends is covered
       const px = a[0] + dx * t,
         pz = a[1] + dz * t,
-        dd = Math.hypot(x - px, z - pz);
+        dd = hyp(x - px, z - pz);
       if (dd > d.w / 2) continue;
       const y = lerp(a[2], b[2], t);
       const g = heightAt(x, z);
@@ -4625,13 +4646,13 @@ function carveConcTower(pts) {
     const a = pts[i],
       b = pts[(i + 1) % n],
       c = pts[(i + 2) % n];
-    const l1 = Math.hypot(b[0] - a[0], b[1] - a[1]),
-      l2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
+    const l1 = hyp(b[0] - a[0], b[1] - a[1]),
+      l2 = hyp(c[0] - b[0], c[1] - b[1]);
     if (l1 < 5 || l1 > 10 || l2 < 5 || l2 > 10) continue;
     if (Math.abs(((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) / (l1 * l2)) > 0.3) continue;
     const mx = (a[0] + c[0]) / 2,
       mz = (a[1] + c[1]) / 2,
-      d = Math.hypot(mx - CONC_TOWER_HINT[0], mz - CONC_TOWER_HINT[1]);
+      d = hyp(mx - CONC_TOWER_HINT[0], mz - CONC_TOWER_HINT[1]);
     if (d < 9 && d < bd) {
       bd = d;
       best = { i, a, b, c, mx, mz, l1, l2 };
@@ -4843,7 +4864,7 @@ function buildBuildingsEach(bi) {
     else if (ARC && arcadeSide(pts, i, ARC, 0, 3, 99)) {
       // (v1.4.48: no collision on the stretch under the arcade)
       const sd = arcadeSide(pts, i, ARC, 0, 3, 99),
-        len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        len = hyp(q[0] - p[0], q[1] - p[1]);
       if (sd.open[1] - sd.open[0] < len - 0.05) {
         const [a0, a1] = sd.open[0] > 0.01 ? [0, sd.open[0]] : [sd.open[1], len];
         COL.addSeg(
@@ -4999,7 +5020,7 @@ function buildBuildingsEach(bi) {
     for (let i = 0; i < n; i++) {
       const p = pts[i],
         q = pts[(i + 1) % n];
-      const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const len = hyp(q[0] - p[0], q[1] - p[1]);
       if (len < 0.05) continue;
       const out = [(q[1] - p[1]) / len, 0, -(q[0] - p[0]) / len];
       Tr.quad(
@@ -5032,7 +5053,7 @@ function buildBuildingsEach(bi) {
     for (let i = 0; i < n; i++) {
       const p = atico[i],
         q = atico[(i + 1) % n];
-      const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const len = hyp(q[0] - p[0], q[1] - p[1]);
       if (len < 0.05) continue;
       const nb = len > 1.6 ? Math.max(1, Math.round(len / bay)) : 0.1;
       const out = [(q[1] - p[1]) / len, 0, -(q[0] - p[0]) / len];
@@ -5115,7 +5136,7 @@ function buildGreenhouse(pts, n, cx, cz, H) {
   for (let i = 0; i < n; i++) {
     const p = pts[i],
       q = pts[(i + 1) % n];
-    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const L = hyp(q[0] - p[0], q[1] - p[1]);
     const ux = (q[0] - p[0]) / (L || 1),
       uz = (q[1] - p[1]) / (L || 1),
       nx = -uz * 0.06,
@@ -5161,7 +5182,7 @@ function arcadeSide(pts, i, ARC, y0, fh, wallTop) {
   const n = pts.length,
     p = pts[i],
     q = pts[(i + 1) % n],
-    len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    len = hyp(q[0] - p[0], q[1] - p[1]);
   if (len < 0.05) return null;
   const D = TRI_ARC.D;
   const nx = (i + 1) % n,
@@ -5181,7 +5202,7 @@ function buildBuildingWalls({ n, pts, bay, bot, bmin, fh, wallTop, ARC, PS, LM, 
   for (let i = 0; i < n; i++) {
     const p = pts[i],
       q = pts[(i + 1) % n];
-    const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const len = hyp(q[0] - p[0], q[1] - p[1]);
     if (len < 0.05) continue;
     const nb = len > 1.6 ? Math.max(1, Math.round(len / bay)) : 0.1;
     const out = [(q[1] - p[1]) / len, 0, -(q[0] - p[0]) / len];
@@ -5269,7 +5290,7 @@ function buildFlatRoof({ cx, cz, parapet, top, r, tris, TP, col, style, area, n,
     for (let i = 0; i < n; i++) {
       const p = pts[i],
         q = pts[(i + 1) % n];
-      const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const len = hyp(q[0] - p[0], q[1] - p[1]);
       if (len < 0.05) continue;
       const ix = (-(q[1] - p[1]) / len) * 0.22,
         iz = ((q[0] - p[0]) / len) * 0.22;
@@ -5386,12 +5407,12 @@ function hipInnerOk(pts, din) {
       e1z = p[1] - a[1],
       e2x = b[0] - p[0],
       e2z = b[1] - p[1];
-    const l1 = Math.hypot(e1x, e1z) || 1,
-      l2 = Math.hypot(e2x, e2z) || 1;
+    const l1 = hyp(e1x, e1z) || 1,
+      l2 = hyp(e2x, e2z) || 1;
     ((e1x /= l1), (e1z /= l1), (e2x /= l2), (e2z /= l2));
     let bx = e1z + e2z,
       bz = -e1x - e2x;
-    const bl = Math.hypot(bx, bz) || 1;
+    const bl = hyp(bx, bz) || 1;
     ((bx /= bl), (bz /= bl));
     const m = Math.min(2.5, 1 / Math.max(0.4, bx * e1z - bz * e1x));
     Q.push([p[0] - bx * din * m, p[1] - bz * din * m]);
@@ -5415,7 +5436,7 @@ function hipInnerOk(pts, din) {
         ez = b[1] - a[1],
         L2 = ex * ex + ez * ez || 1,
         t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (z - a[1]) * ez) / L2));
-      m = Math.min(m, Math.hypot(x - a[0] - ex * t, z - a[1] - ez * t));
+      m = Math.min(m, hyp(x - a[0] - ex * t, z - a[1] - ez * t));
     }
     return m;
   };
@@ -5426,8 +5447,7 @@ function hipRoof(pts, cx, cz, top, area, tris, maxDin = 3.4) {
   let md = maxDin,
     ok = false;
   for (let k = 0; k < 3 && !ok; k++) {
-    const rin =
-      (Math.abs(area) * 2) / pts.reduce((s, p, i) => s + Math.hypot(pts[(i + 1) % pts.length][0] - p[0], pts[(i + 1) % pts.length][1] - p[1]), 0);
+    const rin = (Math.abs(area) * 2) / pts.reduce((s, p, i) => s + hyp(pts[(i + 1) % pts.length][0] - p[0], pts[(i + 1) % pts.length][1] - p[1]), 0);
     const d = clamp(rin * 0.85, 0.8, md);
     ok = hipInnerOk(pts, d); // (the same inner ring as hipRoofPart2)
     if (!ok) md = d * 0.5;
@@ -5466,8 +5486,8 @@ function hipRoofPart2(pts, n, din, top, outer, R, tris) {
       e1z = p[1] - a[1],
       e2x = b2[0] - p[0],
       e2z = b2[1] - p[1];
-    const l1 = Math.hypot(e1x, e1z) || 1,
-      l2 = Math.hypot(e2x, e2z) || 1;
+    const l1 = hyp(e1x, e1z) || 1,
+      l2 = hyp(e2x, e2z) || 1;
     e1x /= l1;
     e1z /= l1;
     e2x /= l2;
@@ -5478,7 +5498,7 @@ function hipRoofPart2(pts, n, din, top, outer, R, tris) {
       n2z = -e2x;
     let bx = n1x + n2x,
       bz = n1z + n2z;
-    const bl = Math.hypot(bx, bz) || 1;
+    const bl = hyp(bx, bz) || 1;
     bx /= bl;
     bz /= bl;
     const m = Math.min(2.5, 1 / Math.max(0.4, bx * n1x + bz * n1z));
@@ -5492,7 +5512,7 @@ function hipRoofPart2(pts, n, din, top, outer, R, tris) {
       i2 = inner[j];
     const ex = o2[0] - o1[0],
       ez = o2[2] - o1[2],
-      el = Math.hypot(ex, ez) || 1;
+      el = hyp(ex, ez) || 1;
     const ux = ex / el,
       uz = ez / el;
     const U = (P) => [
@@ -5508,7 +5528,7 @@ function hipRoofPart2(pts, n, din, top, outer, R, tris) {
 function hipRoofPart1(pts, cx, cz, area, maxDin, top) {
   const n = pts.length;
   const R = acc(cx, cz, 'roofTile');
-  const rin = (Math.abs(area) * 2) / pts.reduce((s, p, i) => s + Math.hypot(pts[(i + 1) % n][0] - p[0], pts[(i + 1) % n][1] - p[1]), 0);
+  const rin = (Math.abs(area) * 2) / pts.reduce((s, p, i) => s + hyp(pts[(i + 1) % n][0] - p[0], pts[(i + 1) % n][1] - p[1]), 0);
   const ov = 0.45;
   // outer ring expanded along bisectors
   const outer = pts.map((p, i) => {
@@ -5518,8 +5538,8 @@ function hipRoofPart1(pts, cx, cz, area, maxDin, top) {
       e1z = p[1] - a[1],
       e2x = b2[0] - p[0],
       e2z = b2[1] - p[1];
-    const l1 = Math.hypot(e1x, e1z) || 1,
-      l2 = Math.hypot(e2x, e2z) || 1;
+    const l1 = hyp(e1x, e1z) || 1,
+      l2 = hyp(e2x, e2z) || 1;
     e1x /= l1;
     e1z /= l1;
     e2x /= l2;
@@ -5530,7 +5550,7 @@ function hipRoofPart1(pts, cx, cz, area, maxDin, top) {
       n2z = -e2x;
     let bx = n1x + n2x,
       bz = n1z + n2z;
-    const bl = Math.hypot(bx, bz) || 1;
+    const bl = hyp(bx, bz) || 1;
     bx /= bl;
     bz /= bl;
     const m = 1 / Math.max(0.5, bx * n1x + bz * n1z);
@@ -5543,7 +5563,7 @@ function insetPoly(pts, d0) {
   const n = pts.length;
   const A = Math.abs(polyArea(pts));
   let per = 0;
-  for (let i = 0; i < n; i++) per += Math.hypot(pts[(i + 1) % n][0] - pts[i][0], pts[(i + 1) % n][1] - pts[i][1]);
+  for (let i = 0; i < n; i++) per += hyp(pts[(i + 1) % n][0] - pts[i][0], pts[(i + 1) % n][1] - pts[i][1]);
   const d = Math.min(d0, ((2 * A) / per) * 0.3);
   if (d < 0.1) return pts;
   const out = pts.map((p, i) => {
@@ -5553,8 +5573,8 @@ function insetPoly(pts, d0) {
       e1z = p[1] - a[1],
       e2x = b[0] - p[0],
       e2z = b[1] - p[1];
-    const l1 = Math.hypot(e1x, e1z) || 1,
-      l2 = Math.hypot(e2x, e2z) || 1;
+    const l1 = hyp(e1x, e1z) || 1,
+      l2 = hyp(e2x, e2z) || 1;
     e1x /= l1;
     e1z /= l1;
     e2x /= l2;
@@ -5565,7 +5585,7 @@ function insetPoly(pts, d0) {
       n2z = -e2x;
     let bx = n1x + n2x,
       bz = n1z + n2z;
-    const bl = Math.hypot(bx, bz) || 1;
+    const bl = hyp(bx, bz) || 1;
     bx /= bl;
     bz /= bl;
     const m = Math.min(2, 1 / Math.max(0.5, bx * n1x + bz * n1z));
@@ -5603,7 +5623,7 @@ function partyGrid() {
 }
 function isPartyEdge(ax, az, bx, bz, own) {
   const G = partyGrid(),
-    L = Math.hypot(bx - ax, bz - az);
+    L = hyp(bx - ax, bz - az);
   if (L < 0.5) return false;
   const ux = (bx - ax) / L,
     uz = (bz - az) / L;
@@ -5617,10 +5637,10 @@ function isPartyEdge(ax, az, bx, bz, own) {
       if (e[0] === own) continue;
       const ex = e[3] - e[1],
         ez = e[4] - e[2],
-        el = Math.hypot(ex, ez) || 1;
+        el = hyp(ex, ez) || 1;
       if (Math.abs(ux * (ez / el) - uz * (ex / el)) > 0.26) continue; // (not parallel: more than 15°)
       const s = Math.max(0, Math.min(1, ((x - e[1]) * ex + (z - e[2]) * ez) / (el * el)));
-      if (Math.hypot(x - e[1] - ex * s, z - e[2] - ez * s) < 1.2) {
+      if (hyp(x - e[1] - ex * s, z - e[2] - ez * s) < 1.2) {
         hits++;
         break;
       }
@@ -5634,7 +5654,7 @@ function insetParty(pts, d0, own) {
   if (n < 3) return pts;
   const A = Math.abs(polyArea(pts));
   let per = 0;
-  for (let i = 0; i < n; i++) per += Math.hypot(pts[(i + 1) % n][0] - pts[i][0], pts[(i + 1) % n][1] - pts[i][1]);
+  for (let i = 0; i < n; i++) per += hyp(pts[(i + 1) % n][0] - pts[i][0], pts[(i + 1) % n][1] - pts[i][1]);
   const d = Math.min(d0, ((2 * A) / per) * 0.3);
   if (d < 0.1) return pts;
   const de = [];
@@ -5659,8 +5679,8 @@ function insetParty(pts, d0, own) {
       e1z = p[1] - a[1],
       e2x = b[0] - p[0],
       e2z = b[1] - p[1],
-      l1 = Math.hypot(e1x, e1z) || 1,
-      l2 = Math.hypot(e2x, e2z) || 1;
+      l1 = hyp(e1x, e1z) || 1,
+      l2 = hyp(e2x, e2z) || 1;
     // inward normals (as insetPoly: subtracting (ez, −ex))
     const n1x = -e1z / l1,
       n1z = e1x / l1,
@@ -5681,7 +5701,7 @@ function insetParty(pts, d0, own) {
     const t = ((p2x - p1x) * (e2z / l2) - (p2z - p1z) * (e2x / l2)) / den,
       q = [p1x + (e1x / l1) * t, p1z + (e1z / l1) * t];
     // never further than 2·d from the corner (a sharp corner would shoot it far)
-    const dd = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const dd = hyp(q[0] - p[0], q[1] - p[1]);
     out.push(dd > 2 * d + 0.05 ? [p[0] + ((q[0] - p[0]) / dd) * 2 * d, p[1] + ((q[1] - p[1]) / dd) * 2 * d] : q);
   }
   return polyArea(out) > 0 && !selfCross(out) ? out : insetPoly(pts, d0);
@@ -5700,7 +5720,7 @@ function addQuoins(pts, bot, top, w, col = null) {
       [a, -1],
       [b, 1]
     ]) {
-      const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const L = hyp(q[0] - p[0], q[1] - p[1]);
       if (L < w * 2.5) continue;
       const ux = (q[0] - p[0]) / L,
         uz = (q[1] - p[1]) / L;
@@ -5854,7 +5874,7 @@ function addBalconyPart1(pts) {
   for (let i = 0; i < n; i++) {
     const p = pts[i],
       q = pts[(i + 1) % n];
-    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const L = hyp(q[0] - p[0], q[1] - p[1]);
     if (L < 5) continue;
     const mx = (p[0] + q[0]) / 2 + ((q[1] - p[1]) / L) * 3,
       mz = (p[1] + q[1]) / 2 - ((q[0] - p[0]) / L) * 3;
@@ -5943,14 +5963,14 @@ function auditCrossings(minClear = 4.4) {
           cb = R[B[0]][4];
         let junction = false;
         for (let p = 0; p < ca.length && !junction; p += 2)
-          if (Math.hypot(ca[p] - x, ca[p + 1] - z) < 6)
+          if (hyp(ca[p] - x, ca[p + 1] - z) < 6)
             for (let q = 0; q < cb.length; q += 2)
               if (ca[p] === cb[q] && ca[p + 1] === cb[q + 1]) {
                 junction = true;
                 break;
               }
         if (junction) continue;
-        if (Math.hypot(x + 347.5, z - 745.4) < 90) continue; // Padre Anchieta ring: modelled apart
+        if (hyp(x + 347.5, z - 745.4) < 90) continue; // Padre Anchieta ring: modelled apart
         if (R[A[0]][3] & 4 && R[B[0]][3] & 4) continue;
         const ya = ROADY[A[0]] ? ROADY[A[0]](A[5] + A[6] * t, x, z) : heightAt(x, z),
           yb = ROADY[B[0]] ? ROADY[B[0]](B[5] + B[6] * u, x, z) : heightAt(x, z);
@@ -5983,7 +6003,7 @@ function auditCrossingsPart1() {
     const c = rd[4];
     let s = 0;
     for (let i = 0; i < c.length - 2; i += 2) {
-      const L = Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+      const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
       segs.push([ri, c[i], c[i + 1], c[i + 2], c[i + 3], s, L]);
       s += L;
     }
@@ -6009,7 +6029,7 @@ function auditCrossingsPart1() {
 
 // audit 2: structure (walls, parapets, portals, slabs, piers) inside another road's carriageway at driving height
 function roadBarrierHit(ax, az, bx, bz, bottom, top, margin) {
-  const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5));
+  const steps = Math.max(1, Math.ceil(hyp(bx - ax, bz - az) / 0.5));
   for (let i = 0; i <= steps; i++) {
     const t = i / steps,
       x = lerp(ax, bx, t),
@@ -6044,8 +6064,8 @@ function auditObstacles() {
       if (shares(own, rn.ri)) continue;
       const c = rd[4];
       let s2 = 0;
-      for (let k = 0; k < rn.i && k + 3 < c.length; k += 2) s2 += Math.hypot(c[k + 2] - c[k], c[k + 3] - c[k + 1]);
-      s2 += Math.hypot(rn.x - c[rn.i], rn.z - c[rn.i + 1]);
+      for (let k = 0; k < rn.i && k + 3 < c.length; k += 2) s2 += hyp(c[k + 2] - c[k], c[k + 3] - c[k + 1]);
+      s2 += hyp(rn.x - c[rn.i], rn.z - c[rn.i + 1]);
       const ys = ROADY[rn.ri] ? ROADY[rn.ri](s2, px, pz) : heightAt(px, pz);
       if (y1 - y0 < 0.35 && Math.abs(y0 - ys) < 0.45) continue; // coplanar road surfaces (merges, twin carriageways)
       if (y1 > ys + 0.25 && y0 < ys + 4.1) {
@@ -6113,7 +6133,7 @@ function buildMedians() {
         az = c[i + 1],
         bx = c[i + 2],
         bz = c[i + 3],
-        L = Math.hypot(bx - ax, bz - az);
+        L = hyp(bx - ax, bz - az);
       if (L < 0.5) {
         continue;
       }
@@ -6148,7 +6168,7 @@ function buildMedians() {
           if (Math.abs(dot) < 0.94) continue;
           const px = g[1] + ex * tt,
             pz = g[2] + ez * tt,
-            d = Math.hypot(x - px, z - pz);
+            d = hyp(x - px, z - pz);
           const gap = d - (rd[2] + r2[2]) / 2;
           if (gap < -0.4 || gap > 6) continue;
           const o = cands.get(rj);
@@ -6222,7 +6242,7 @@ function buildMedians() {
               b = piece[i + 1],
               dx = b[0] - a[0],
               dz = b[1] - a[1],
-              len = Math.hypot(dx, dz);
+              len = hyp(dx, dz);
             if (len < 0.1) continue;
             CORR_MARKS.push([3, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, dx / len, dz / len, len, 0.16]);
           }
@@ -6231,7 +6251,7 @@ function buildMedians() {
       piece = [];
     };
     for (const p of run) {
-      if (piece.length && Math.hypot(p[0] - piece[piece.length - 1][0], p[1] - piece[piece.length - 1][1]) > 4.5) flush();
+      if (piece.length && hyp(p[0] - piece[piece.length - 1][0], p[1] - piece[piece.length - 1][1]) > 4.5) flush();
       piece.push(p);
     }
     flush();
@@ -6256,7 +6276,7 @@ function buildMedians() {
     const jn = [];
     for (let i = 0; i < c.length; i += 2) if ((nodeCount.get(K(c[i], c[i + 1])) || 0) >= 3) jn.push(c[i], c[i + 1]); // (a junction; two ways of the same road meeting is not one)
     const nearNode = (x, z) => {
-      for (let i = 0; i < jn.length; i += 2) if (Math.hypot(jn[i] - x, jn[i + 1] - z) < Math.max(22, w * 1.6)) return true;
+      for (let i = 0; i < jn.length; i += 2) if (hyp(jn[i] - x, jn[i + 1] - z) < Math.max(22, w * 1.6)) return true;
       return false;
     };
     for (const sd of [1, -1]) {
@@ -6282,7 +6302,7 @@ function buildMedians() {
           az = c[i + 1],
           bx = c[i + 2],
           bz = c[i + 3],
-          L = Math.hypot(bx - ax, bz - az);
+          L = hyp(bx - ax, bz - az);
         if (L < 0.5) continue;
         const ux = (bx - ax) / L,
           uz = (bz - az) / L,
@@ -6337,7 +6357,7 @@ function buildMediansPart1(R) {
       for (let b = b0 - 1; b <= b0 + 1; b++) {
         const l = JG.get(a * 100000 + b);
         if (!l) continue;
-        for (let i = 0; i < l.length; i += 2) if (Math.hypot(l[i] - x, l[i + 1] - z) < r) return true;
+        for (let i = 0; i < l.length; i += 2) if (hyp(l[i] - x, l[i + 1] - z) < r) return true;
       }
     return false;
   };
@@ -6347,8 +6367,8 @@ function buildMediansPart1(R) {
   const crossAtLevel = (cr, y) => {
     const c = R[cr.ri][4];
     let s = 0;
-    for (let i = 0; i < cr.i; i += 2) s += Math.hypot(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
-    s += Math.hypot(c[cr.i + 2] - c[cr.i], c[cr.i + 3] - c[cr.i + 1]) * cr.t;
+    for (let i = 0; i < cr.i; i += 2) s += hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+    s += hyp(c[cr.i + 2] - c[cr.i], c[cr.i + 3] - c[cr.i + 1]) * cr.t;
     const yc = ROADY[cr.ri] ? ROADY[cr.ri](s, cr.x, cr.z) : y;
     return Math.abs(yc - y) < 1.6;
   };
@@ -6365,7 +6385,7 @@ function drawMedianBarrier(P) {
     if (a[2] - a[6] < 0.12 && b[2] - b[6] < 0.12) continue;
     const dx = b[0] - a[0],
       dz = b[1] - a[1],
-      L = Math.hypot(dx, dz) || 1,
+      L = hyp(dx, dz) || 1,
       px = -dz / L,
       pz = dx / L;
     for (const sg of [1, -1])
@@ -6396,7 +6416,7 @@ function medianBarrierPart1(P) {
       b = P[i + 1];
     const dx = b[0] - a[0],
       dz = b[1] - a[1],
-      L = Math.hypot(dx, dz) || 1,
+      L = hyp(dx, dz) || 1,
       px = -dz / L,
       pz = dx / L;
     const prof = [
@@ -6447,7 +6467,7 @@ function medianDelineators(T, P, base) {
   for (let i = 0; i < P.length - 1; i++) {
     const a = P[i],
       b = P[i + 1],
-      L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+      L = hyp(b[0] - a[0], b[1] - a[1]) || 1,
       ux = (b[0] - a[0]) / L,
       uz = (b[1] - a[1]) / L;
     for (let t = (4 - acc0) % 4; t < L; t += 4) {
@@ -6504,7 +6524,7 @@ function drawMedianGuardrail(P) {
       b = P[i + 1];
     const dx = b[0] - a[0],
       dz = b[1] - a[1],
-      L = Math.hypot(dx, dz) || 1,
+      L = hyp(dx, dz) || 1,
       px = -dz / L,
       pz = dx / L,
       ux = dx / L,
@@ -6572,7 +6592,7 @@ function medianIsland(P) {
       b = P[i + 1];
     const dx = b[0] - a[0],
       dz = b[1] - a[1],
-      L = Math.hypot(dx, dz) || 1,
+      L = hyp(dx, dz) || 1,
       px = -dz / L,
       pz = dx / L;
     const wa = Math.max(0.4, a[3] / 2 - 0.05),

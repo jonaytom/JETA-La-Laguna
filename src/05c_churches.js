@@ -34,7 +34,7 @@ function axisFrame(pts, cx, cz) {
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i],
       q = pts[(i + 1) % pts.length];
-    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const L = hyp(q[0] - p[0], q[1] - p[1]);
     if (L > best) {
       best = L;
       ang = Math.atan2(q[1] - p[1], q[0] - p[0]);
@@ -75,7 +75,7 @@ function gableRoof(F, y, rise, u0, u1, v0, v1, mat = MAT.roofTile, ov = 0.35) {
     b0 = v0 - ov,
     b1 = v1 + ov,
     ry = y + rise;
-  const sl = Math.hypot(rise, (v1 - v0) / 2 + ov) / 1.6,
+  const sl = hyp(rise, (v1 - v0) / 2 + ov) / 1.6,
     len = (a1 - a0) / 1.6;
   A.quad(P(a0, b0, y - 0.1), P(a1, b0, y - 0.1), P(a1, vm, ry), P(a0, vm, ry), [0, 0], [len, 0], [len, sl], [0, sl], null, undefined, [
     F.vx * -1,
@@ -239,14 +239,14 @@ function espadanaOnWall(pts, x, z) {
       t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / L2, 0.15, 0.85),
       px = a[0] + dx * t,
       pz = a[1] + dz * t,
-      d = Math.hypot(px - x, pz - z);
+      d = hyp(px - x, pz - z);
     if (d < bd && L2 > 25) {
       bd = d;
       best = [px, pz, dx, dz];
     }
   }
   if (!best) return [x, z, 0];
-  const L = Math.hypot(best[2], best[3]);
+  const L = hyp(best[2], best[3]);
   let nx = -best[3] / L,
     nz = best[2] / L;
   if (!pipXZ(best[0] + nx * 0.5, best[1] + nz * 0.5, pts)) {
@@ -471,7 +471,7 @@ function buildChurchesEachPart1(ch) {
   if (plaza) {
     const e0 = F.W(F.u0, 0),
       e1 = F.W(F.u1, 0);
-    facadeEnd = Math.hypot(e0[0] - plaza[0], e0[1] - plaza[1]) < Math.hypot(e1[0] - plaza[0], e1[1] - plaza[1]) ? 0 : 1;
+    facadeEnd = hyp(e0[0] - plaza[0], e0[1] - plaza[1]) < hyp(e1[0] - plaza[0], e1[1] - plaza[1]) ? 0 : 1;
   } else {
     const e0 = F.W(F.u0, 0),
       e1 = F.W(F.u1, 0);

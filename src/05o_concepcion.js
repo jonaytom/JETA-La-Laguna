@@ -271,7 +271,7 @@ function concBuckets() {
       nx /= nl;
       ny /= nl;
       nz /= nl;
-      const L = Math.hypot(e1[0], e1[2]) || Math.hypot(e1[0], e1[1], e1[2]);
+      const L = hyp(e1[0], e1[2]) || Math.hypot(e1[0], e1[1], e1[2]);
       const H = Math.hypot(e2[0], e2[1], e2[2]);
       const uv = { a: [0, a[1] / s], b: [L / s, b[1] / s], c: [L / s, c[1] / s], d: [0, d[1] / s] };
       if (Math.abs(e2[1]) < 0.01) {
@@ -391,10 +391,10 @@ function buildConcepcion(ch) {
     for (let i = 0; i < P.length; i++) {
       const p = P[i],
         q = P[(i + 1) % P.length];
-      const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const L = hyp(q[0] - p[0], q[1] - p[1]);
       if (L < 0.05) continue;
       // inner face of the tower (church wall hidden inside it)
-      if (T && Math.hypot((p[0] + q[0]) / 2 - T.x, (p[1] + q[1]) / 2 - T.z) < T.w * 0.45) continue;
+      if (T && hyp((p[0] + q[0]) / 2 - T.x, (p[1] + q[1]) / 2 - T.z) < T.w * 0.45) continue;
       if (onCut(p) && onCut(q)) {
         if (head) B.quad(mat, [p[0], H1 - 0.4, p[1]], [q[0], H1 - 0.4, q[1]], [q[0], top, q[1]], [p[0], top, p[1]]);
         continue;
@@ -480,7 +480,7 @@ function buildConcepcion(ch) {
       if (!f.free) continue;
       const dx = -544 - x0,
         dz = -368 - z0,
-        dl = Math.hypot(dx, dz);
+        dl = hyp(dx, dz);
       const d = (f.nx * dx + f.nz * dz) / dl;
       if (d > wd) {
         wd = d;
@@ -613,7 +613,7 @@ function buildConcepcion(ch) {
       const o = 7.5,
         nx = x0 - ch.cx,
         nz = z0 - ch.cz,
-        nl = Math.hypot(nx, nz) || 1;
+        nl = hyp(nx, nz) || 1;
       CONC_TOWER.x = x0 + (nx / nl) * o;
       CONC_TOWER.z = z0 + (nz / nl) * o;
     }
@@ -633,7 +633,7 @@ function buildConcepcionPart9(Pe, onCut, outN, H2, bot, B, M) {
   for (let i = 0; i < Pe.length; i++) {
     const p = Pe[i],
       q = Pe[(i + 1) % Pe.length];
-    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const L = hyp(q[0] - p[0], q[1] - p[1]);
     if (L < 2 || (onCut(p) && onCut(q))) continue;
     const [ox, oz] = outN(p, q);
     const ang = Math.atan2(ox, oz);
@@ -707,13 +707,13 @@ function buildConcepcionPart7(Pm, onCut, T, portals, winAt, H1) {
   for (let i = 0; i < Pm.length; i++) {
     const p = Pm[i],
       q = Pm[(i + 1) % Pm.length];
-    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const L = hyp(q[0] - p[0], q[1] - p[1]);
     if (L < 7 || (onCut(p) && onCut(q))) continue;
     for (let m = 4; m < L - 3; m += 8.5) {
       const t = m / L;
       const x = p[0] + (q[0] - p[0]) * t,
         z = p[1] + (q[1] - p[1]) * t;
-      if (T && Math.hypot(x - T.x, z - T.z) < 7) continue;
+      if (T && hyp(x - T.x, z - T.z) < 7) continue;
       if (portals.some((o) => o.p === p && Math.abs(o.t - t) * L < 3.6)) continue;
       winAt(p, q, t, H1 - 5.6, 1.5, 3.0);
     }
@@ -736,10 +736,10 @@ function buildConcepcionPart6(T, outN, B, M, Pm, onCut, portals) {
     for (let i = 0; i < Pm.length; i++) {
       const p = Pm[i],
         q = Pm[(i + 1) % Pm.length];
-      const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const L = hyp(q[0] - p[0], q[1] - p[1]);
       if (L < 14 || (onCut(p) && onCut(q))) continue;
-      const d0 = Math.hypot(p[0] - T.x, p[1] - T.z),
-        d1 = Math.hypot(q[0] - T.x, q[1] - T.z),
+      const d0 = hyp(p[0] - T.x, p[1] - T.z),
+        d1 = hyp(q[0] - T.x, q[1] - T.z),
         d = Math.min(d0, d1);
       if (d < 16 && d < bd) {
         bd = d;
@@ -758,10 +758,10 @@ function buildConcepcionPart6(T, outN, B, M, Pm, onCut, portals) {
     for (let i = 0; i < Pm.length; i++) {
       const p = Pm[i],
         q = Pm[(i + 1) % Pm.length];
-      const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      const L = hyp(q[0] - p[0], q[1] - p[1]);
       if (onCut(p) && onCut(q)) continue;
       if (pe && p === pe.p) continue;
-      if (T && Math.min(Math.hypot(p[0] - T.x, p[1] - T.z), Math.hypot(q[0] - T.x, q[1] - T.z)) < 20) continue;
+      if (T && Math.min(hyp(p[0] - T.x, p[1] - T.z), hyp(q[0] - T.x, q[1] - T.z)) < 20) continue;
       if (L > bl) {
         bl = L;
         best = { p, q };
@@ -874,7 +874,7 @@ function buildConcepcionPart2(ch, F, U) {
   if (plaza) {
     const e0 = F.W(F.u0, 0),
       e1 = F.W(F.u1, 0);
-    sE = Math.hypot(e1[0] - plaza[0], e1[1] - plaza[1]) < Math.hypot(e0[0] - plaza[0], e0[1] - plaza[1]) ? 1 : -1;
+    sE = hyp(e1[0] - plaza[0], e1[1] - plaza[1]) < hyp(e0[0] - plaza[0], e0[1] - plaza[1]) ? 1 : -1;
   }
   const uEnd = sE > 0 ? F.u1 : F.u0,
     uE = uEnd - sE * 24;
@@ -905,7 +905,7 @@ function buildConcepcionPart1(root, ch) {
     let bi = 0,
       bl = 0;
     for (let i = 0; i < n; i++) {
-      const L = Math.hypot(pts[(i + 1) % n][0] - pts[i][0], pts[(i + 1) % n][1] - pts[i][1]);
+      const L = hyp(pts[(i + 1) % n][0] - pts[i][0], pts[(i + 1) % n][1] - pts[i][1]);
       if (L > bl) {
         bl = L;
         bi = i;
@@ -918,7 +918,7 @@ function buildConcepcionPart1(root, ch) {
     if (pip((p[0] + q[0]) / 2 + ox * 0.8, (p[1] + q[1]) / 2 + oz * 0.8)) osg = -1;
   }
   const outN = (p, q) => {
-    const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+    const L = hyp(q[0] - p[0], q[1] - p[1]) || 1;
     return [(osg * (q[1] - p[1])) / L, (osg * -(q[0] - p[0])) / L];
   };
   return { pts, F, U, V, pip, outN };

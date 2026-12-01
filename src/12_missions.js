@@ -48,7 +48,7 @@ function poiNear(type, x, z) {
     bd = 1e9;
   for (const p of DATA.P)
     if (p[1] === type) {
-      const d = Math.hypot(p[2] - x, p[3] - z);
+      const d = hyp(p[2] - x, p[3] - z);
       if (d < bd) {
         bd = d;
         best = p;
@@ -194,7 +194,7 @@ function openSpotNear(x, z, pref = 0) {
         pz = z + Math.cos(a) * r;
       if (inAnyBuilding(px, pz) || COL.nearSeg(px, pz, 1.0) || lowAt(px, pz, heightAt(px, pz))) continue;
       const q = COL.resolve(px, pz, 1.0);
-      if (Math.hypot(q.x - px, q.z - pz) > 0.02) continue;
+      if (hyp(q.x - px, q.z - pz) > 0.02) continue;
       return [px, pz];
     }
   return [x + 1.4, z + 1.4];
@@ -240,7 +240,7 @@ function safeSpot(x, z, clear = 0.7) {
 function clearWalk(x1, z1, x2, z2) {
   if (COL.raycast(x1, z1, x2, z2) < 0.999) return false;
   const h0 = heightAt(x1, z1),
-    n = Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 0.5);
+    n = Math.ceil(hyp(x2 - x1, z2 - z1) / 0.5);
   for (let i = 1; i <= n; i++) {
     const x = x1 + ((x2 - x1) * i) / n,
       z = z1 + ((z2 - z1) * i) / n,
@@ -279,7 +279,7 @@ function routeRetrace(r) {
     const a = k(i - 2),
       b = k(i),
       key = a < b ? a + '|' + b : b + '|' + a;
-    if (seen.has(key)) m += Math.hypot(r[i] - r[i - 2], r[i + 1] - r[i - 1]);
+    if (seen.has(key)) m += hyp(r[i] - r[i - 2], r[i + 1] - r[i - 1]);
     else seen.add(key);
   }
   return m;
@@ -299,7 +299,7 @@ function routeToward(x, z, tx, tz, minL, maxL, ok) {
   }
   const len = (r) => {
     let L = 0;
-    for (let i = 2; i < r.length; i += 2) L += Math.hypot(r[i] - r[i - 2], r[i + 1] - r[i - 1]);
+    for (let i = 2; i < r.length; i += 2) L += hyp(r[i] - r[i - 2], r[i + 1] - r[i - 1]);
     return L;
   };
   let best = null;
@@ -307,7 +307,7 @@ function routeToward(x, z, tx, tz, minL, maxL, ok) {
     if (!r || r.length < 4 || (ok && !ok(r))) return;
     const L = len(r);
     if (L < minL || L > maxL) return;
-    const e = Math.hypot(r[r.length - 2] - tx, r[r.length - 1] - tz),
+    const e = hyp(r[r.length - 2] - tx, r[r.length - 1] - tz),
       rt = routeRetrace(r),
       clean = rt <= 25,
       score = e + 3 * Math.max(0, rt - 25); // v1.4.43: running back along its own street costs much more than ending a bit off
@@ -320,10 +320,10 @@ function routeToward(x, z, tx, tz, minL, maxL, ok) {
       az = r1[n - 1] - r1[n - 3],
       bx = r2[2] - r2[0],
       bz = r2[3] - r2[1];
-    if ((ax * bx + az * bz) / (Math.hypot(ax, az) * Math.hypot(bx, bz) || 1) < -0.85) return null; // a U-turn
+    if ((ax * bx + az * bz) / (hyp(ax, az) * hyp(bx, bz) || 1) < -0.85) return null; // a U-turn
     return [...r1, ...r2.slice(2)];
   };
-  const D = Math.hypot(tx - x, tz - z);
+  const D = hyp(tx - x, tz - z);
   for (let k = 0; k < 80 && !(best && best.e < 40 && best.clean); k++) {
     const a = Math.random() * 6.283,
       to = tos[k % tos.length];
@@ -766,7 +766,7 @@ const MISSIONS = (() => {
     if (msg) HUD.toast(msg, '#f5b72e', 4);
     setTimeout(placeStarts, 1500);
   }
-  const near = (n, r = 3.2) => Math.hypot(PLAYER.x - n.x, PLAYER.z - n.z) < r && (!PLAYER.car || PLAYER.car.speed < 2);
+  const near = (n, r = 3.2) => hyp(PLAYER.x - n.x, PLAYER.z - n.z) < r && (!PLAYER.car || PLAYER.car.speed < 2);
   function moveNPC(n, x, z, face) {
     const [a, b] = safeSpot(x, z, 0.6);
     n.x = a;
@@ -1426,7 +1426,7 @@ const MISSIONS = (() => {
     for (const end of new Set(stops)) {
       if (end < 0) continue;
       const stop = GRAPH.nodes[end];
-      if (Math.hypot(stop.x - tx, stop.z - tz) > 95) continue;
+      if (hyp(stop.x - tx, stop.z - tz) > 95) continue;
       const direct = GRAPH.route(from, end);
       if (!nearby && direct?.length > 2) nearby = direct;
       for (const [x, z] of [
@@ -1459,7 +1459,7 @@ const MISSIONS = (() => {
     let acc = 0,
       nextAt = 300;
     for (let i = 2; i < pts.length; i += 2) {
-      acc += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
+      acc += hyp(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
       if (acc >= nextAt) {
         cps.push([pts[i], pts[i + 1]]);
         nextAt += 300;
@@ -1470,7 +1470,7 @@ const MISSIONS = (() => {
     data.start = [pts[0], pts[1]];
     data.pts = pts;
     data.cum = [0];
-    for (let i = 2; i < pts.length; i += 2) data.cum.push(data.cum[data.cum.length - 1] + Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]));
+    for (let i = 2; i < pts.length; i += 2) data.cum.push(data.cum[data.cum.length - 1] + hyp(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]));
     data.L = acc;
   }
   /** (v1.1.7, code quality) part of startRace */
@@ -1514,7 +1514,7 @@ const MISSIONS = (() => {
       : null;
     if (pts) {
       data.L = 0;
-      for (let i = 2; i < pts.length; i += 2) data.L += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
+      for (let i = 2; i < pts.length; i += 2) data.L += hyp(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
     }
     for (let k = 0; k < 40 && !pts; k++) {
       const a = Math.random() * Math.PI * 2,
@@ -1530,7 +1530,7 @@ const MISSIONS = (() => {
         }
       if (!edgeOk) continue;
       let L = 0;
-      for (let i = 2; i < r.length; i += 2) L += Math.hypot(r[i] - r[i - 2], r[i + 1] - r[i - 1]);
+      for (let i = 2; i < r.length; i += 2) L += hyp(r[i] - r[i - 2], r[i + 1] - r[i - 1]);
       if (L > 1700 && L < 2900) {
         pts = r;
         data.L = L;
@@ -1566,7 +1566,7 @@ const MISSIONS = (() => {
         setObjective('Súbete a un coche');
         return;
       }
-      if (Math.hypot(PLAYER.x - data.goal[0], PLAYER.z - data.goal[1]) < 7 && PLAYER.car.speed < 2) {
+      if (hyp(PLAYER.x - data.goal[0], PLAYER.z - data.goal[1]) < 7 && PLAYER.car.speed < 2) {
         step = 2;
         clearBeacon();
         setObjective('El Canarión se pone a tu lado... ' + bold('¡preparados!'));
@@ -1575,7 +1575,7 @@ const MISSIONS = (() => {
           const p = data.pts,
             dx = p[2] - p[0],
             dz = p[3] - p[1],
-            L = Math.hypot(dx, dz) || 1;
+            L = hyp(dx, dz) || 1;
           const ox = (-dz / L) * 3,
             oz = (dx / L) * 3;
           const heading = Math.atan2(dx, dz);
@@ -1656,7 +1656,7 @@ const MISSIONS = (() => {
         return;
       }
       const [gx, gz] = data.goal;
-      if (Math.hypot(PLAYER.x - gx, PLAYER.z - gz) < 9) {
+      if (hyp(PLAYER.x - gx, PLAYER.z - gz) < 9) {
         data.cp++;
         AUDIO.cash();
         if (data.cp >= data.cps.length) {
@@ -2061,7 +2061,7 @@ const MISSIONS = (() => {
         if (tw) {
           const nx = CONC_TOWER.x - tw.x,
             nz = CONC_TOWER.z - tw.z,
-            nl = Math.hypot(nx, nz) || 1;
+            nl = hyp(nx, nz) || 1;
           bx = tw.x + (nx / nl) * (tw.w / 2 + 2.8);
           bz = tw.z + (nz / nl) * (tw.w / 2 + 2.8);
           /* outside the iron fence at the foot of the tower */ face = Math.atan2(nx, nz);
@@ -2168,7 +2168,7 @@ const MISSIONS = (() => {
         const rd = ROADSEG.nearest(pt[0], pt[1], (r) => r[0] <= 12 && !(r[3] & 6));
         const rx = rd ? rd.x : pt[0],
           rz = rd ? rd.z : pt[1];
-        const L = rd ? Math.hypot(rd.dx, rd.dz) || 1 : 1,
+        const L = rd ? hyp(rd.dx, rd.dz) || 1 : 1,
           ux = rd ? rd.dx / L : 1,
           uz = rd ? rd.dz / L : 0;
         const w = rd ? DATA.R[rd.ri][2] : 8;
@@ -2249,7 +2249,7 @@ const MISSIONS = (() => {
         for (const k in TRACKS) {
           const tr = TRACKS[k];
           if (!tr.beacon || tr.idx >= tr.list.length) continue;
-          const d = Math.hypot(PLAYER.x - tr.beacon.position.x, PLAYER.z - tr.beacon.position.z);
+          const d = hyp(PLAYER.x - tr.beacon.position.x, PLAYER.z - tr.beacon.position.z);
           if (d < bd) {
             bd = d;
             bk = k;
@@ -2312,7 +2312,7 @@ const MISSIONS = (() => {
       if (active || PLAYER.car) return '';
       for (const k in TRACKS) {
         const tr = TRACKS[k];
-        if (tr.beacon && Math.hypot(PLAYER.x - tr.beacon.position.x, PLAYER.z - tr.beacon.position.z) < 6)
+        if (tr.beacon && hyp(PLAYER.x - tr.beacon.position.x, PLAYER.z - tr.beacon.position.z) < 6)
           return 'Acércate al círculo para hablar con ' + bold(tr.list[tr.idx].who);
       }
       return '';
@@ -2413,12 +2413,12 @@ const MISSIONS = (() => {
           const T = nextStart(k, i);
           if (!s || !T) return;
           const r = routeToward(s[0], s[1], T[0], T[1], 900, 2200);
-          const D = Math.hypot(T[0] - s[0], T[1] - s[1]);
+          const D = hyp(T[0] - s[0], T[1] - s[1]);
           out.push({
             line: k,
             title: m.title,
             D: Math.round(D),
-            end: r ? Math.round(Math.hypot(r[r.length - 2] - T[0], r[r.length - 1] - T[1])) : null
+            end: r ? Math.round(hyp(r[r.length - 2] - T[0], r[r.length - 1] - T[1])) : null
           });
         });
       return out;

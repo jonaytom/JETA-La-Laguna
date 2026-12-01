@@ -8,7 +8,7 @@ function ugcPush(x, z, r, y) {
     /* only at the hall floor (not on the stairs above) */ const dx = x - c[0],
       dz = z - c[1];
     if (Math.abs(dx) > 4 || Math.abs(dz) > 4) continue;
-    const d = Math.hypot(dx, dz),
+    const d = hyp(dx, dz),
       m = c[2] + r;
     if (d < m && d > 1e-4) {
       x = c[0] + (dx / d) * m;
@@ -23,7 +23,7 @@ function inCut(x, z, m = 1.5) {
       dz = c[3] - c[1],
       L2 = dx * dx + dz * dz || 1;
     const t = clamp(((x - c[0]) * dx + (z - c[1]) * dz) / L2, -0.15, 1.15);
-    if (Math.hypot(x - c[0] - dx * t, z - c[1] - dz * t) < c[4] + m) return true;
+    if (hyp(x - c[0] - dx * t, z - c[1] - dz * t) < c[4] + m) return true;
   }
   return false;
 }
@@ -387,7 +387,7 @@ function rampProfile(Lr, yF) {
 // ramp from (x0,z0) on the surface to (x1,z1) inside the hall, built with the tunnel/cutting machinery
 function buildRamp(x0, z0, x1, z1, yF, label, o = {}) {
   // o: w (width), wc (wall colour: the Indigo ones are blue)
-  const Lr = Math.hypot(x1 - x0, z1 - z0);
+  const Lr = hyp(x1 - x0, z1 - z0);
   const c = [x0, z0, x1, z1];
   const prof = rampProfile(Lr, yF);
   tunnelRoad(c, o.w || 6.8, 'asphalt', 8, prof, { H: 3.9, cover: 4.3, wc: o.wc, cutStreets: true });
@@ -552,7 +552,7 @@ function buildStairwellPart2(x0, ux, z0, uz, x1, z1, ang, yF) {
     for (const slot of PARKED.slots) {
       if (slot.floor === undefined || Math.abs(slot.floor - yF) > 0.75) continue;
       const t = clamp(((slot.x - sx) * (ex - sx) + (slot.z - sz) * (ez - sz)) / L2, 0, 1);
-      if (Math.hypot(slot.x - sx - (ex - sx) * t, slot.z - sz - (ez - sz) * t) < 4) slot.alive = false;
+      if (hyp(slot.x - sx - (ex - sx) * t, slot.z - sz - (ez - sz) * t) < 4) slot.alive = false;
     }
   }
   TCUTS.push([x0 - ux * 0.3, z0 - uz * 0.3, x1 - ux * 2.5, z1 - uz * 2.5, 1.35, 9000 + TCUTS.length]);
@@ -581,7 +581,7 @@ function buildStairwellPart1(x0, z0, ux, uz, yF, corr) {
       cx1 = corr[0],
       cz1 = corr[1];
     dpts.push([cx1, cz1, yF + 0.12]);
-    const cl = Math.hypot(cx1 - cx0, cz1 - cz0),
+    const cl = hyp(cx1 - cx0, cz1 - cz0),
       ca = Math.atan2(cx1 - cx0, cz1 - cz0);
     const cg = new THREE.Group();
     cg.position.set((cx0 + cx1) / 2, 0, (cz0 + cz1) / 2);
@@ -664,7 +664,7 @@ function buildCarParks() {
     for (let i = 0; i < per.length; i++) {
       const a = per[i],
         b = per[(i + 1) % per.length];
-      const Ls = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const Ls = hyp(b[0] - a[0], b[1] - a[1]);
       if (Ls < 1) continue;
       const nx = -(b[1] - a[1]) / Ls,
         nz = (b[0] - a[0]) / Ls;

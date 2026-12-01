@@ -95,13 +95,13 @@ function shootRay() {
   const o = _rayO.copy(camera.position);
   const dir = _rayD;
   camera.getWorldDirection(dir);
-  const skip = Math.hypot(o.x - PLAYER.x, o.z - PLAYER.z) + 0.6;
+  const skip = hyp(o.x - PLAYER.x, o.z - PLAYER.z) + 0.6;
   const maxD = 140;
   // walls (2D) cap the range
   const ex = o.x + dir.x * maxD,
     ez = o.z + dir.z * maxD;
   const tw = COL.raycast(o.x, o.z, ex, ez);
-  const hz = Math.hypot(dir.x, dir.z) || 1e-6;
+  const hz = hyp(dir.x, dir.z) || 1e-6;
   let best = { d: tw < 1 ? (tw * maxD) / hz : maxD, kind: 'wall' };
   const sphere = (cx, cy, cz, r) => {
     const lx = cx - o.x,
@@ -178,13 +178,13 @@ function fireWeapon() {
   if (!WEAPON.training && !WEAPON.lawful) {
     // lawful: the gang are city defenders on a mission (stopping a thief is not a crime)
     const witness =
-      PEDS.some((p) => p.down <= 0 && Math.hypot(p.x - PLAYER.x, p.z - PLAYER.z) < 55) ||
-      CARS.some((c) => c.type === 'police' && Math.hypot(c.x - PLAYER.x, c.z - PLAYER.z) < 120);
+      PEDS.some((p) => p.down <= 0 && hyp(p.x - PLAYER.x, p.z - PLAYER.z) < 55) ||
+      CARS.some((c) => c.type === 'police' && hyp(c.x - PLAYER.x, c.z - PLAYER.z) < 120);
     if (witness) {
       WANTED.armed = true;
       WANTED.crime(Math.max(3, Math.ceil(WANTED.level) + 1) - Math.ceil(WANTED.level), 'Disparos en la vía pública');
       for (const p of PEDS)
-        if (p.down <= 0 && Math.hypot(p.x - PLAYER.x, p.z - PLAYER.z) < 40) {
+        if (p.down <= 0 && hyp(p.x - PLAYER.x, p.z - PLAYER.z) < 40) {
           p.flee = 10;
           p.fleeFrom = [PLAYER.x, PLAYER.z];
         }

@@ -128,7 +128,7 @@ const GUIDE = (() => {
         HUD.toast(off ? 'Brújula oculta (G)' : 'Brújula visible (G)');
       } // v0.62.1: toggle with G (E is «usar / entrar»)
       const ok = !off && GAME.state === 'play' && !PLAYER.interior && !PLAYER.dead && !(BIGMAP && BIGMAP.open);
-      const L = ok ? goals().filter((q) => Math.hypot(q[0] - PLAYER.x, q[1] - PLAYER.z) > 6) : [];
+      const L = ok ? goals().filter((q) => hyp(q[0] - PLAYER.x, q[1] - PLAYER.z) > 6) : [];
       g.visible = L.length > 0;
       tips.forEach((t) => {
         t.visible = false;
@@ -146,7 +146,7 @@ const GUIDE = (() => {
         // goal; your own map mark (pink) still comes first; in races the goal is the next control (yellow)
         const red = MISSIONS.isRace()
           ? null
-          : L.filter((q) => q[2] === '#ff3b30').sort((p, q) => Math.hypot(p[0] - car.x, p[1] - car.z) - Math.hypot(q[0] - car.x, q[1] - car.z))[0];
+          : L.filter((q) => q[2] === '#ff3b30').sort((p, q) => hyp(p[0] - car.x, p[1] - car.z) - hyp(q[0] - car.x, q[1] - car.z))[0];
         const lead =
           (GPS.followPoint && L.find((q) => q[0] === GPS.followPoint[0] && q[1] === GPS.followPoint[1])) ||
           L.find((q) => q[2] === '#e040fb') ||

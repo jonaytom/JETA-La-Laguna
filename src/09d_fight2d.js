@@ -1096,22 +1096,26 @@ const FIGHT2D = (() => {
     cx.fillRect(bx, by + bh - 2, bw, 2);
     txt('CONTROLES', W / 2, by + 6, 7, '#ffd400');
     const pad = controlMedium() === 'pad';
-    const rows = pad ? [
-        ['PUÑO', 'X', '#ffd400'], ['PATADA', 'A', '#ff5252'],
-        ['SALTO', 'Y / ↑', '#5ec8ff'], ['CUBRIRSE', 'LB / LT / atrás', '#9fd7ff']
-      ] : touch
+    const rows = pad
       ? [
-          ['PUÑO', 'P', '#ffd400'],
-          ['PATADA', 'K', '#ff5252'],
-          ['SALTO', '▲', '#5ec8ff'],
-          ['CUBRIRSE', 'atrás', '#9fd7ff']
+          ['PUÑO', 'X', '#ffd400'],
+          ['PATADA', 'A', '#ff5252'],
+          ['SALTO', 'Y / ↑', '#5ec8ff'],
+          ['CUBRIRSE', 'LB / LT / atrás', '#9fd7ff']
         ]
-      : [
-          ['PUÑO', CONTROLS.keyName('f_punch') + ' · clic izq.', '#ffd400'],
-          ['PATADA', CONTROLS.keyName('f_kick') + ' · clic dcho.', '#ff5252'],
-          ['SALTO', CONTROLS.keyName('f_jump'), '#5ec8ff'],
-          ['CUBRIRSE', 'atrás', '#9fd7ff']
-        ];
+      : touch
+        ? [
+            ['PUÑO', 'P', '#ffd400'],
+            ['PATADA', 'K', '#ff5252'],
+            ['SALTO', '▲', '#5ec8ff'],
+            ['CUBRIRSE', 'atrás', '#9fd7ff']
+          ]
+        : [
+            ['PUÑO', CONTROLS.keyName('f_punch') + ' · clic izq.', '#ffd400'],
+            ['PATADA', CONTROLS.keyName('f_kick') + ' · clic dcho.', '#ff5252'],
+            ['SALTO', CONTROLS.keyName('f_jump'), '#5ec8ff'],
+            ['CUBRIRSE', 'atrás', '#9fd7ff']
+          ];
     rows.forEach(([a, b, c], i) => {
       const y = by + 19 + i * 10;
       txt(a, bx + 10, y, 5, c, 'left');
@@ -1120,7 +1124,11 @@ const FIGHT2D = (() => {
     txt(touch ? 'Más en Opciones' : 'Más en Opciones › Controles', W / 2, by + 59, 4, '#bbb');
     if (st.frame % 50 < 34)
       txt(
-        pad ? 'PULSA X PARA EMPEZAR' : touch ? 'TOCA LA PANTALLA PARA EMPEZAR' : 'PULSA ' + CONTROLS.keyName('f_punch').toUpperCase() + ' PARA EMPEZAR',
+        pad
+          ? 'PULSA X PARA EMPEZAR'
+          : touch
+            ? 'TOCA LA PANTALLA PARA EMPEZAR'
+            : 'PULSA ' + CONTROLS.keyName('f_punch').toUpperCase() + ' PARA EMPEZAR',
         W / 2,
         by + 67,
         5,
@@ -1342,7 +1350,7 @@ const FIGHT2D = (() => {
       mz = (az + bz) / 2;
     const dx = bx - ax,
       dz = bz - az,
-      L = Math.hypot(dx, dz) || 1;
+      L = hyp(dx, dz) || 1;
     const nx = -dz / L,
       nz = dx / L;
     let best = null;
@@ -1350,7 +1358,7 @@ const FIGHT2D = (() => {
     // looks the way the game camera looks (what it sees is already on the GPU), unless it has a wall much closer
     const fw = FIGHT_FW;
     camera.getWorldDirection(fw);
-    const fl = Math.hypot(fw.x, fw.z) || 1;
+    const fl = hyp(fw.x, fw.z) || 1;
     for (const s of [1, -1]) {
       const px = mx + nx * s * 10,
         pz = mz + nz * s * 10;
@@ -1378,7 +1386,7 @@ const FIGHT2D = (() => {
       for (const [o, A] of ACTORS) {
         if (A.r !== 170 || !o.visible) continue;
         const e = o.matrixWorld.elements;
-        if (Math.hypot(e[12] - mx, e[14] - mz) < 30) hide.push(o);
+        if (hyp(e[12] - mx, e[14] - mz) < 30) hide.push(o);
       } // v1.1.3 (Jonay: «se veía el que estaba peleando conmigo a la vez que peleaba con él»): every person near the fight out of the backdrop
     const vis = hide.map((o) => o && o.visible);
     hide.forEach((o) => {
@@ -1623,7 +1631,7 @@ function startStreetFight(p) {
   if (p.kind === 'fuerte') lk.strong = true;
   const mal = p.maleante ? MALEANTES.fightFor(p) : null;
   if (mal) lk.strong = true; // v0.70: a wanted thug (09h_maleantes.js)
-  const crowd = PEDS.filter((q) => q !== p && q.down <= 0 && Math.hypot(q.x - PLAYER.x, q.z - PLAYER.z) < 25).length;
+  const crowd = PEDS.filter((q) => q !== p && q.down <= 0 && hyp(q.x - PLAYER.x, q.z - PLAYER.z) < 25).length;
   const pl = playerHuman.look || {};
   FIGHT2D.start({
     a: { name: 'EL CHOPA', look: { ...pl }, nose: true },
