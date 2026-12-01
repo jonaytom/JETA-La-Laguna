@@ -44,7 +44,7 @@ function achamanEnd() {
     PLAYER.y = s.y;
     PLAYER.h = s.h;
   }
-  playerHuman.root.visible = true;
+  playerHuman.root.visible = playerBodyShown();
   $('menu').style.display = 'flex';
 }
 function achSetMode(m) {

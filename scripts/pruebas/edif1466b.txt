@@ -1,0 +1,2 @@
+herramientas/foto_vista.py teobaldo_arriba -788 -440 70 -788 -462
+herramientas/foto_vista.py teobaldo_calle -795 -500 2 -786 -455

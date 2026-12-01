@@ -153,10 +153,11 @@
    ]
   ],
   [
-   "^src/12e_save",
+   "^src/(12e_save|08_player|12c_achaman)",
    [
     "prueba_guardar_cargar.py",
-    "prueba_misiones_guardado.py"
+    "prueba_misiones_guardado.py",
+    "prueba_cargar_moto.py"
    ]
   ],
   [

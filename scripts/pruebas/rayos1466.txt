@@ -1,0 +1,4 @@
+herramientas/sonda_rayos.py -788 -461 0 1
+herramientas/sonda_rayos.py -788 -461 90 1
+herramientas/sonda_rayos.py -788 -461 180 1
+herramientas/sonda_rayos.py -788 -461 270 1

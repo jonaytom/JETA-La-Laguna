@@ -3,6 +3,15 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.66 — 2026-12-01 — Alpha 1.4.66: el detalle de la calle en bundles (+18 FPS a pie), medidor de CPU y GPU
+
+- **El detalle de la calle se pinta en bundles** (`buildDetailBundles`, `05w_optimiza.js`; paso 1 del orden de rendimiento). Con `sonda_coste_grupos.py`: cada objeto que three.js pinta uno a uno cuesta ~8–10 µs de CPU, y el detalle (farolas, postes y señales en `InstancedMesh` por celda, y las piezas pequeñas juntadas) eran ~240 por fotograma. Se había dejado fuera de los bundles en la 1.4.46 porque el LOD lo encendía pieza a pieza y las celdas se regrababan sin parar. Ahora el detalle de cada celda del LOD (125 m) va en su propio bundle, que el LOD enciende y apaga entero: sus piezas no cambian nunca por dentro.
+  - Benchmark, 4 pasadas alternas con y sin (`?sindetbundle=1`): a pie 69,6 → 88 FPS, CPU 14,1 → 11 ms, fotogramas lentos 1,75 → 0,1 %; en coche 65,5 → 76,4 FPS, CPU 14,9 → 12,7 ms, lentos 5,2 → 0,8 %.
+  - Se ve igual (`foto_webgpu.py --variante "&sindetbundle=1"`: 0–0,04 % de píxeles distintos en las 7 vistas) y no añade regrabaciones (83 en la ruta en coche con y sin ellos).
+- **Medidor de FPS con CPU y GPU** (Jonay): el contador muestra el tiempo de CPU del fotograma y, con WebGPU, el de la tarjeta (consultas de tiempo de WebGPU, leídas un fotograma después sin esperar), cada uno en ms y en % del tiempo entre fotogramas; el que pasa del 85 % sale en ámbar: es el que frena. A la tarjeta solo se le pregunta con el contador encendido. Con WebGL, «GPU —».
+- **Al cargar partida en moto, el jugador no salía en ella** (Jonay): `enterCar` lo sentaba y lo hacía visible, y la carga lo volvía a esconder con «va en un vehículo». Regla en un solo sitio: `playerBodyShown()` (a pie y en moto se ve, en coche no). Prueba nueva: `prueba_cargar_moto.py`.
+- Herramientas: `foto_webgpu.py --variante` (compara un interruptor con semilla fija), `sonda_coste_grupos.py`, `sonda_cortes_en.py`. La orden `build` pasa antes `ruff` por las herramientas de Python (`ruff.toml`).
+
 ## 1.4.65 — 2026-12-01 — Alpha 1.4.65: la hierba ya no da tirones y menos basura al pintar
 
 - **La hierba se prepara por adelantado** (`05z_hierba.js`). En la ruta en coche del benchmark había un fotograma con 8 ms de hierba, siempre en el mismo sitio: al cruzar a una celda nueva de 40 m se generaban de golpe las celdas nuevas del anillo (380 intentos cada una, con sus comprobaciones de acera, tranvía y edificios). Ahora las celdas de un anillo más allá de lo que se pinta se generan antes, a trozos y con un tope de 0,5 ms por fotograma (una celda a medias guarda su semilla y por dónde va, y sale igual que hecha de una vez); al cruzar solo se copian las matas, escribiendo cada matriz directamente y subiendo a la tarjeta solo la parte usada. La hierba queda en ~0,6 ms por fotograma, sin picos.

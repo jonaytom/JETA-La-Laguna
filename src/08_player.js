@@ -130,6 +130,12 @@ function nearestEnterable() {
   }
   return best;
 }
+// v1.4.66 (Jonay, 1-dic: «cargué partida, lo había dejado en una moto, salió la moto sin el jugador»): whether the player's
+// body is seen, in one place: on foot and on a motorbike yes, inside a car no. Loading a game hid him with «!PLAYER.car»
+// after enterCar had seated him on the motorbike
+function playerBodyShown() {
+  return !PLAYER.car || PLAYER.car.type === 'moto';
+}
 function enterCar(t) {
   let car = t;
   if (!(t instanceof Car)) {
@@ -159,13 +165,12 @@ function enterCar(t) {
   car.ctl = { thr: 0, brk: 0, steer: 0, hb: 0 };
   PLAYER.car = car;
   PLAYER.lastCar = car;
-  playerHuman.root.visible = false;
   AUDIO.door();
   if (car.type === 'moto') {
     car.mesh.add(playerHuman.root);
     seatHuman(playerHuman, car.model, car._m.steering);
-    playerHuman.root.visible = true;
   }
+  playerHuman.root.visible = playerBodyShown();
   HUD.vehicle(
     car,
     (car.model && car.model.cat) ||

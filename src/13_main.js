@@ -666,17 +666,48 @@ const pm = (k, t0) => {
 };
 // v1.4.50: the FPS meter (Opciones → Contador de FPS): frames a second, the time between frames (average and the worst
 // one of each half second) and the CPU time of the frame (logic + sending the drawing; the GPU's own work is not in it)
+// v1.4.66 (Jonay, 1-dic: «la idea es detectar cuándo es cuello la CPU y cuándo la GPU»): the CPU and, with WebGPU, the
+// graphics card's own time per frame (timestamp queries, read a frame later without waiting), each also as % of the time
+// between frames; the one near 100 % is what holds the game back, shown in amber. The card is only asked while the meter
+// is on (backend.trackTimestamp), so with it off nothing changes. The browser does not give the system's CPU or GPU use
 const FPSM = (() => {
   const el = $('fpsMeter');
+  const gpuB = USE_GPU && renderer.backend && 'trackTimestamp' in renderer.backend ? renderer.backend : null;
   let n = 0,
     t0 = performance.now(),
     prev = 0,
     sum = 0,
     worst = 0,
-    cpu = 0;
+    cpu = 0,
+    gpu = 0,
+    gn = 0,
+    asking = false,
+    since = 0, // frames drawn since the last reading (one reading can cover several)
+    gpuOk = !!gpuB;
+  /** the card's time of the frames since the last call (ms), added to gpu; never awaited by the frame */
+  async function readGpu() {
+    asking = true;
+    const frames = since;
+    since = 0;
+    try {
+      const ms = await renderer.resolveTimestampsAsync('render');
+      if (typeof ms === 'number' && ms > 0 && frames > 0) {
+        gpu += ms;
+        gn += frames;
+      }
+    } catch (e) {
+      gpuOk = false; // (a card without timestamp queries: «GPU —»)
+      console.warn('fps: GPU timestamps', e);
+    } finally {
+      asking = false;
+    }
+  }
+  const pct = (ms, ft) => Math.round((100 * ms) / ft);
+  const part = (name, ms, p) => `<span${p >= 85 ? ' style="color:#ffb300"' : ''}>${name} ${ms.toFixed(1)} ms ${p} %</span>`;
   return {
     show() {
       el.style.display = SETTINGS.fpsMeter ? 'block' : 'none';
+      if (gpuB) gpuB.trackTimestamp = !!SETTINGS.fpsMeter && gpuOk;
     },
     frame(now, work) {
       if (!SETTINGS.fpsMeter) return;
@@ -690,10 +721,19 @@ const FPSM = (() => {
         }
       }
       prev = now;
+      if (gpuOk && gpuB && gpuB.trackTimestamp) {
+        since++;
+        if (!asking) readGpu();
+      }
       if (now - t0 >= 500) {
-        if (n)
-          el.textContent = `${Math.round((n * 1000) / (now - t0))} FPS · ${(sum / n).toFixed(1)} ms (máx ${worst.toFixed(1)}) · CPU ${(cpu / n).toFixed(1)} ms`;
-        n = sum = worst = cpu = 0;
+        if (n) {
+          const ft = sum / n,
+            c = cpu / n,
+            g = gn ? gpu / gn : 0;
+          const gTxt = gpuOk && gn ? part('GPU', g, pct(g, ft)) : 'GPU —';
+          el.innerHTML = `${Math.round((n * 1000) / (now - t0))} FPS · ${ft.toFixed(1)} ms (máx ${worst.toFixed(1)}) · ${part('CPU', c, pct(c, ft))} · ${gTxt}`;
+        }
+        n = sum = worst = cpu = gpu = gn = 0;
         t0 = now;
       }
     }

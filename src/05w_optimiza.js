@@ -19,7 +19,8 @@ const LOD = {
   keep: !!window.__JETA_TEST,
   orig: [],
   landmarks: [],
-  off: false
+  off: false,
+  detCell: 125
 }; // keep: our test runners (not the auditor) can put the loose pieces back to compare photos
 function lodAdd(m, detail, lo) {
   const g = m.geometry;
@@ -33,7 +34,9 @@ function lodAdd(m, detail, lo) {
   const item = { m, x: c.x, z: c.z, r, d: detail ? 1 : 0, hi: lo ? m.geometry : null, lo: lo || null };
   LOD.items.push(item);
   // Reuse the static coverage for all cameras, keeping large objects in their full bounds.
-  const key = Math.floor(c.x / 250) + ',' + Math.floor(c.z / 250) + ',' + item.d;
+  // (v1.4.66: the detail in cells of 125 m, so a detail bundle switched on whole shows little more than before)
+  const cs = item.d ? LOD.detCell : 250,
+    key = Math.floor(c.x / cs) + ',' + Math.floor(c.z / cs) + ',' + item.d;
   let bucket = LOD.buckets.get(key);
   if (!bucket) {
     bucket = { items: [], detail: item.d, lo: false, state: -1, x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
@@ -72,6 +75,13 @@ function updateCityLOD(force) {
     const fx = Math.max(x - bucket.x0, bucket.x1 - x),
       fz = Math.max(z - bucket.z0, bucket.z1 - z);
     const outside = nx * nx + nz * nz >= limitSq;
+    // v1.4.66: a detail bundle (buildDetailBundles) is switched on or off whole, by the nearest edge of its cell: its pieces
+    // never change inside, so it is not recorded again
+    if (bucket.bundle) {
+      bucket.bundle.userData.on = !outside;
+      bucket.state = outside ? 0 : 1;
+      continue;
+    }
     // If the farthest corner is in range, every part in the cell is too.
     const inside = !outside && !bucket.lo && fx * fx + fz * fz < limitSq;
     if (outside || inside) {
@@ -126,7 +136,10 @@ function lodShowAll() {
     it.m.visible = true;
     if (it.hi) it.m.geometry = it.hi;
   }
-  for (const bucket of LOD.buckets.values()) bucket.state = -1;
+  for (const bucket of LOD.buckets.values()) {
+    bucket.state = -1;
+    if (bucket.bundle) bucket.bundle.userData.on = true;
+  }
   LOD.cx = Infinity;
 } // fotos de herramientas
 
@@ -732,16 +745,10 @@ function buildBundles() {
   for (const o of [...scene.children]) {
     const tree = lodSwap.has(o);
     if (detail.has(o) || o.matrixWorldAutoUpdate || !(o.static || tree) || o.isLight || !(o.isMesh || o.isGroup)) continue;
-    let ok = true;
-    o.traverse((q) => {
-      const ms = q.material ? (Array.isArray(q.material) ? q.material : [q.material]) : [];
-      // bundles are drawn before everything else: out stays what must be drawn after what lies under it (road marks:
-      // renderOrder, polygonOffset, no depth write; tried twice: with polygonOffset in, the marks vanished under their road
-      // in WebGPU), what is transparent or skinned
-      const order = q.renderOrder !== 0 || ms.some((m) => m.polygonOffset);
-      if ((lodSwap.has(q) && q !== o) || q.isSkinnedMesh || order || ms.some((m) => m.transparent || !m.depthWrite)) ok = false;
-    });
-    if (!ok) continue;
+    // bundles are drawn before everything else: out stays what must be drawn after what lies under it (road marks:
+    // renderOrder, polygonOffset, no depth write; tried twice: with polygonOffset in, the marks vanished under their road
+    // in WebGPU), what is transparent or skinned
+    if (!bundleable(o, lodSwap)) continue;
     box.setFromObject(o);
     if (box.isEmpty()) continue;
     box.getCenter(c);
@@ -763,7 +770,59 @@ function buildBundles() {
     b.userData.box.union(box);
     n++;
   }
-  return { bundles: BUNDLES.list.length, en_bundles: n, bundles_ms: Math.round(performance.now() - t0) };
+  const det = buildDetailBundles(lodSwap);
+  return { bundles: BUNDLES.list.length, en_bundles: n, detalle_en_bundles: det, bundles_ms: Math.round(performance.now() - t0) };
+}
+/** what can go inside a bundle: drawn in any order, opaque, writing depth, not skinned (bundles are drawn before the rest) */
+function bundleable(o, lodSwap) {
+  let ok = true;
+  o.traverse((q) => {
+    const ms = q.material ? (Array.isArray(q.material) ? q.material : [q.material]) : [];
+    const order = q.renderOrder !== 0 || ms.some((m) => m.polygonOffset);
+    if ((lodSwap.has(q) && q !== o) || q.isSkinnedMesh || order || ms.some((m) => m.transparent || !m.depthWrite)) ok = false;
+  });
+  return ok;
+}
+// v1.4.66 (paso 1 del orden de rendimiento, sonda_coste_grupos.py: each piece three.js draws one by one costs ~8–10 µs of
+// processor; the street detail —lamps, poles, signs in InstancedMesh per cell, and the small fused pieces— was ~240 of
+// them per frame, ~2,3 ms): the detail of each LOD cell (125 m) goes into its own bundle, switched on and off whole by
+// updateCityLOD. In v1.4.46 it was left out because the LOD switched its pieces one by one and the cells were recorded
+// again all the time; now the pieces inside never change. ?sindetbundle=1 to compare
+function buildDetailBundles(lodSwap) {
+  if (/[?&]sindetbundle=1/.test(location.search)) return 0;
+  const box = new THREE.Box3();
+  let n = 0;
+  for (const [key, bucket] of [...LOD.buckets]) {
+    if (!bucket.detail || bucket.lo || bucket.bundle) continue;
+    const take = bucket.items.filter(
+      ({ m }) => m.parent === scene && !m.matrixWorldAutoUpdate && (m.static || m.isInstancedMesh) && !m.isLight && bundleable(m, lodSwap)
+    );
+    if (!take.length) continue;
+    const b = new THREE.GPU.BundleGroup();
+    b.name = 'bundle detalle ' + key;
+    b.matrixAutoUpdate = false;
+    b.matrixWorldAutoUpdate = false;
+    b.userData.box = new THREE.Box3();
+    b.userData.sig = -1;
+    b.userData.on = true;
+    scene.add(b);
+    BUNDLES.list.push(b);
+    const nb = { items: take, detail: 1, lo: false, state: -1, x0: bucket.x0, x1: bucket.x1, z0: bucket.z0, z1: bucket.z1, bundle: b };
+    LOD.buckets.set(key + ',B', nb);
+    bucket.items = bucket.items.filter((it) => !take.includes(it));
+    if (!bucket.items.length) LOD.buckets.delete(key);
+    for (const { m } of take) {
+      m.visible = true;
+      box.setFromObject(m);
+      b.userData.box.union(box);
+      b.add(m);
+      m.traverse((q) => {
+        q.frustumCulled = false;
+      });
+      n++;
+    }
+  }
+  return n;
 }
 // v1.4.59 (perfil de CPU: the sun's shadow, ~15 % of the frame): a cell on for the camera was replayed whole in the shadow
 // pass too (a bundle is not culled piece by piece), the far cells up to 1.5 km included, though the shadow covers a few
@@ -804,7 +863,7 @@ function bundleStep(cam) {
   if (sh) FS.setFromProjectionMatrix(M.multiplyMatrices(sc.projectionMatrix, sc.matrixWorldInverse));
   for (const b of L) {
     const bx = b.userData.box;
-    b.visible = F.intersectsBox(bx) || (sh && FS.intersectsBox(bx));
+    b.visible = b.userData.on !== false && (F.intersectsBox(bx) || (sh && FS.intersectsBox(bx)));
     if (!b.visible) continue;
     // which pieces are visible (and with which geometry): a cheap signature
     const ch = b.children;

@@ -1,0 +1,15 @@
+# v1.4.65 (Jonay, 1-dic: «¿por qué no usas un Pester para evitar estas cosas en los scripts?»): la orden «build» del
+# trabajador comprueba con ruff las herramientas de Python (tools/, tests/) antes de nada, solo con errores de verdad:
+# sintaxis (E9), comparaciones rotas (F63), sentencias fuera de sitio (F7) y nombres sin definir (F82: un import que falta).
+# No se miran estilo ni formato.
+[lint]
+select = ["E9", "F63", "F7", "F82"]
+
+[lint.per-file-ignores]
+# trozos de script que se ejecutan dentro de otro (exec) y usan los nombres de ese otro
+"tools/sprites_ext/*.py" = ["F821"]
+# cargan snap() de _helpers.py con exec(...)
+"tests/prueba_canchas.py" = ["F821"]
+"tests/prueba_conduccion_tuneles_puentes.py" = ["F821"]
+"tests/prueba_obispo.py" = ["F821"]
+"tests/prueba_pelea_atras.py" = ["F821"]

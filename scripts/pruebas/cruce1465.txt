@@ -1,0 +1,2 @@
+herramientas/sonda_calles_en.py -749 248 30
+herramientas/sonda_calles_en.py -795 208 45

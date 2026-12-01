@@ -61,7 +61,14 @@ def subprocess_run(cmd, cwd, limite=3600):
 def orden(linea):
     p = linea.split(); o, a = p[0].lower(), p[1:]
     if any(not ARG_OK.match(x) for x in a): return 1, 'argumento no permitido: ' + ' '.join(a), 0
-    if o == 'build': return run([PY, 'build.py'])
+    if o == 'build':
+        # v1.4.65 (Jonay, 1-dic): first the Python tools (tools/, tests/) with ruff, only real errors (ruff.toml): a missing
+        # import or a broken script stops here, not halfway through a long run. Without ruff installed, a note and on
+        lint = run([PY, '-m', 'ruff', 'check', '--output-format', 'concise', 'tools', 'tests', '.'])
+        if lint[0] != 0 and 'No module named ruff' not in lint[1]: return 1, 'RUFF (herramientas de Python):\n' + lint[1], lint[2]
+        code, out, s = run([PY, 'build.py'])
+        nota = 'ruff: herramientas OK' if lint[0] == 0 else 'ruff: no instalado (python -m pip install --user ruff)'
+        return code, nota + '\n' + out, s + lint[2]
     if o == 'pruebas':
         code, out, s = run([PY, os.path.join('tools', 'pruebas_locales.py')] + (a or ['cambios', 'version']), eco=True)
         informe = os.path.join(ROOT, 'reportes', 'pruebas', 'ULTIMO.md')
@@ -144,6 +151,14 @@ def orden(linea):
 
 def hacer(path):
     nombre = os.path.splitext(os.path.basename(path))[0]
+    if not os.path.exists(path):
+        # v1.4.65: an order run again after it was done (the file is moved to hecho/ when it starts) used to stop with an
+        # error that could go unseen, and the old report was read as new: now it leaves a FALLA report of its own
+        os.makedirs(HECHO, exist_ok=True)
+        msg = f'# Encargo {nombre} — {datetime.datetime.now():%Y-%m-%d %H:%M} — **FALLA**\n\nNo existe la orden {path} (¿ya se hizo? se mueve a cola/hecho/ al empezar).\n'
+        open(os.path.join(HECHO, nombre + '.md'), 'w', encoding='utf-8').write(msg)
+        print(msg, flush=True)
+        raise SystemExit(1)
     lineas = [l.strip() for l in open(path, encoding='utf-8') if l.strip() and not l.strip().startswith('#')]
     os.makedirs(HECHO, exist_ok=True); os.replace(path, os.path.join(HECHO, nombre + '.txt'))
     res = [f'# Encargo {nombre} — {datetime.datetime.now():%Y-%m-%d %H:%M}\n']; estado = 'OK'

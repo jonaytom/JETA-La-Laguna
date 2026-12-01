@@ -101,7 +101,7 @@ const SAVE = (() => {
       if (!CARS.includes(c)) CARS.push(c);
       enterCar(c);
     });
-    T(() => (playerHuman.root.visible = !PLAYER.car));
+    T(() => (playerHuman.root.visible = playerBodyShown())); // (v1.4.66: on a motorbike too; it was hidden on loading)
     return true;
   }
   /** (v1.1.7, code quality) part of apply */

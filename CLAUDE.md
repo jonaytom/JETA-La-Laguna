@@ -50,6 +50,32 @@
   `pruebas huella_mundo_cmp` (cada una en su propia carga) tienen que salir iguales. Partir funciones:
   `tools/calidad/extraer_trozos.js` (con `node`).
 
+## Mientras Jonay juega (1-dic)
+
+- Nada de medir rendimiento (benchmark, sondas de tiempos, auditoría): su partida falsea los tiempos.
+- **Nada que use la tarjeta de verdad** (Chrome con `--enable-gpu`/WebGPU: fotos, `foto_webgpu.py`, sondas `_gpu`, el
+  benchmark…): el 1-dic, a las 19:03, con su partida y dos cargas del juego con WebGPU de `foto_webgpu.py` a la vez, el
+  controlador de AMD se reinició (`LiveKernelEvent 117`, Adrenalin dio error). Sí: código, `build`, `ruff` y las pruebas
+  en modo por software (SwiftShader, las que no llevan `_gpu`).
+- Antes de medir, preguntarle si está jugando.
+
+## Buenas prácticas de código (Jonay, 1-dic)
+
+Seguirlas en todo lo que se escriba o se toque, salvo donde choquen con el proceso (eso se habla con Jonay):
+- **Python**: PEP 8 con Ruff; type hints en lo nuevo (comprobado con mypy o pyright); código pythónico (comprensiones,
+  generadores, `with open(...)`); capturar excepciones concretas (nada de `except:` genérico); nunca valores por defecto
+  mutables (`def f(items=None)`); pruebas de funciones sueltas con pytest; dependencias con versión fija.
+- **JavaScript**: Prettier y reglas de calidad (ESLint); `const` por defecto, `let` solo si se reasigna; `async/await` con
+  `try/catch` en vez de cadenas de `.then()`; optional chaining; tipos con JSDoc donde se pueda; npm con versiones fijas
+  (`npx paquete@x.y.z`).
+- **Poco a poco** (Jonay, 1-dic): TypeScript (como JSDoc con `// @ts-check`), el formato de Ruff en las herramientas de
+  Python y el entorno fijo (venv/uv) se aplican a cada archivo cuando se toca, no todo de una vez.
+- **Excepción acordada: lo que corre en cada fotograma** (bucles de lógica y pintado, `actorCull`, tráfico, gente…): ahí
+  manda el rendimiento (v1.4.64–1.4.65: la basura de memoria daba tirones). Nada de copias (`[...a]`, `{...o}`),
+  `map`/`filter`/`reduce`, desestructurar arrays ni objetos temporales; se reutilizan objetos y se modifican en su sitio
+  (los de three.js son así por diseño). Las copias y los métodos de array, en la carga, las herramientas y lo que pasa una
+  vez.
+
 ## Cómo se apuntan los pendientes (Jonay, 20-oct)
 
 `PENDIENTES.md` tiene dos partes: **«Pendientes por categoría»** (lo abierto) y **«Hecho»** (lo terminado).
@@ -94,7 +120,7 @@ y lanzándolo desde `repo\`:
 python -c "import sys; sys.path.insert(0,'tools'); import trabajador as t; t.hacer(r'cola/<id>.orden')"
 ```
 
-El resultado queda igual en `cola\hecho\<id>.md`. Las tandas largas (pruebas, auditoría, publicación) se lanzan en
+El resultado queda igual en `cola\hecho\<id>.md`. La orden se mueve a `cola\hecho\` al empezar: para repetirla hay que escribirla otra vez (si no existe, deja un informe FALLA). Desde la 1.4.65 `build` pasa antes `ruff` por `tools/` y `tests/` (solo errores de verdad, `ruff.toml`): **no tapar la salida del trabajador con `>/dev/null`**, y en los scripts de Python que lleven JavaScript, nada de `\n` dentro de cadenas normales escritas desde la consola (usar el editor o `r"""…"""`). Las tandas largas (pruebas, auditoría, publicación) se lanzan en
 segundo plano y se lee el informe al terminar, sin esperas a ciegas. Para una prueba suelta:
 `python tools/pruebas_locales.py <lista>` (listas en `scripts/pruebas/<lista>.txt`).
 
