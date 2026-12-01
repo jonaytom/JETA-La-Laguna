@@ -71,7 +71,7 @@ function makeHumanLegacy(o = {}) {
       m.castShadow = true;
     }
   });
-  ACTORS.set(root, { r: 170, dr: 40, thr: 0.07 }); // v1.0.0
+  ACTORS.set(root, actorInfo(170, 40, 0.07, 0, null, null)); // v1.0.0
   const H = { root, body, hips, torso, head, armL, armR, legL, legR, phase: Math.random() * 6, pose: 'walk' };
   return H;
 }

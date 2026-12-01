@@ -76,3 +76,4 @@ Pruebas completas (en `tests/`): `prueba_misiones.py [desde] [hasta]` juega sola
 - `sonda_lentos_bench.py [pie|coche|ambos] [n] [extra]` (v1.4.64): pasa el benchmark y lista cada fotograma de más de 25 ms con su CPU, lo que tardó cada parte (`pm` de `13_main.js`: render, r.scene, peds, traffic…) y el cambio de memoria JS (si baja mucho, fue la recogida de basura).
 - `sonda_basura_bench.py [pie|coche] [extra]` (v1.4.64): muestreo de reservas de memoria de Chrome durante la ruta del benchmark: qué funciones dejan basura, en MB/s.
 - `benchmark.py --web <carpeta>` (v1.4.64): el benchmark sobre otra carpeta web (p. ej. una copia de la versión anterior) para alternar versiones.
+- `traza_bench.py [pie|coche] [desde] [hasta] [extra]` (v1.4.65): traza de Chrome de un trozo de la ruta del benchmark: el tiempo de cada fotograma (con su número de la ruta) y, en los más lentos, las tareas de cada hilo (página, GPU) que caen en ellos.

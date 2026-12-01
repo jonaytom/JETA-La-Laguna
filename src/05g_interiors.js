@@ -10,7 +10,7 @@ function roomShell(w, d, h, floorTex, wallCol, opts = {}) {
   const g = new THREE.Group();
   g.position.set(x0, y0, z0);
   scene.add(g);
-  ACTORS.set(g, { r: 400 }); // v1.0.0: the rooms (out of the map, past X 9000) are only drawn from close by
+  ACTORS.set(g, actorInfo(400, 0, 0, 0, null, null)); // v1.0.0: the rooms (out of the map, past X 9000) are only drawn from close by
   const fm = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.35, emissive: 0xffffff, emissiveMap: floorTex, emissiveIntensity: 0.12 });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d), fm);
   floor.rotation.x = -Math.PI / 2;

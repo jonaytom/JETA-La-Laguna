@@ -3,6 +3,17 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.65 — 2026-12-01 — Alpha 1.4.65: la hierba ya no da tirones y menos basura al pintar
+
+- **La hierba se prepara por adelantado** (`05z_hierba.js`). En la ruta en coche del benchmark había un fotograma con 8 ms de hierba, siempre en el mismo sitio: al cruzar a una celda nueva de 40 m se generaban de golpe las celdas nuevas del anillo (380 intentos cada una, con sus comprobaciones de acera, tranvía y edificios). Ahora las celdas de un anillo más allá de lo que se pinta se generan antes, a trozos y con un tope de 0,5 ms por fotograma (una celda a medias guarda su semilla y por dónde va, y sale igual que hecha de una vez); al cruzar solo se copian las matas, escribiendo cada matriz directamente y subiendo a la tarjeta solo la parte usada. La hierba queda en ~0,6 ms por fotograma, sin picos.
+- **Menos basura al pintar** (`sonda_basura_bench.py`, a pie: 29,5 → 23,2 MB/s):
+  - La ordenación de la lista de pintado de three.js devolvía la diferencia de profundidades, un decimal, y V8 guardaba cada uno en memoria (miles de comparaciones por fotograma). Con WebGPU el juego le da sus propios comparadores con el mismo orden que devuelven solo −1 o 1.
+  - `actorCull` vaciaba sus listas con `length = 0`, que tira su memoria, y las volvía a llenar cada fotograma; ahora se rellenan hasta un contador.
+  - Los datos de pintado de cada actor (gente, coches, salas) tienen todos los mismos campos en el mismo orden (`actorInfo`).
+- Benchmark, 4 pasadas alternas con la 1.4.64 (medianas): en coche, 65,7 → 69 FPS y fotogramas lentos 7,3 → 3,6 %; a pie, fotogramas lentos 3 → 1,9 %. El fotograma de ~50 ms de la ruta en coche ya no sale.
+- **El azar de las pruebas y del benchmark ya no depende de cuántos objetos de three.js se crean.** three.js hace el identificador de cada objeto con `Math.random`, el mismo azar con el que el juego construye el mundo: con la semilla fija, quitar un `Object3D` de la hierba (4 números menos) movía ~7.800 farolas y bolardos, los aparcados y el tráfico, y la huella del mundo salía distinta sin que el mundo cambiase. Ahora los identificadores salen de un generador propio (`parchear_uuid` en `tools/juntar_three_gpu.py`, aplicado a `data/three.module.min.js`). Base de las huellas tomada de nuevo con el código de la 1.4.64 y el three.js parcheado; la 1.4.65 sale idéntica. Las comparaciones del benchmark entre versiones miden ahora siempre el mismo mundo.
+- Herramientas nuevas: `traza_bench.py` (traza de Chrome de un trozo de la ruta del benchmark) y `sonda_fuera_bundles.py` (lo que three.js pinta objeto a objeto, fuera de los bundles, por pasada y tipo).
+
 ## 1.4.64 — 2026-12-01 — Alpha 1.4.64: menos tirones sueltos (menos basura de memoria por fotograma)
 
 - **Los fotogramas lentos bajan a menos de la mitad a pie** (benchmark, 4 pasadas alternas con la 1.4.63): a pie, 3,6 → 1,45 % de fotogramas lentos y 65,2 → 67,9 FPS; en coche, 3,85 → 2,5 % y 66,1 → 68,6 FPS. La CPU por fotograma baja ~0,5 ms.

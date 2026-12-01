@@ -4,7 +4,7 @@
 # Usa los archivos de data/three_r187/ (bajados por tests/herramientas/bajar_three.py; si faltan three.webgpu.min.js o
 # three.tsl.min.js, los baja de jsDelivr) y esbuild (npx, con el Node del PC). Deja data/three.module.min.js (la copia
 # solo WebGL sigue en data/three_r187.module.min.js).
-import os, shutil, subprocess, tempfile, urllib.request
+import os, shutil, subprocess, sys, tempfile, urllib.request
 
 VER = '0.187.0'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -36,10 +36,34 @@ def main():
         out = open(os.path.join(tmp, 'out.js'), encoding='utf-8').read()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    out = parchear_uuid(out)
     # build.py reads the version from the file: keep a plain marker it understands
     out = '/* three.js (WebGL + WebGPU + TSL) REVISION="%s" */\n' % VER.split('.')[1] + out
     open(OUT, 'w', encoding='utf-8', newline='\n').write(out)
     print('junto', OUT, len(out))
 
+UUID_RND = '4294967295*Math.random()|0'
+UUID_DEF = ('var __jetaUuidRnd=(()=>{let a=-1640531527;return()=>{a=a+1831565813|0;let t=Math.imul(a^a>>>15,1|a);'
+            't=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})();\n')
+
+def parchear_uuid(out):
+    """v1.4.65 (huella_mundo_cmp: 4 números al azar menos al quitar un Object3D cambiaban las farolas, los aparcados y el
+    tráfico): three.js hace el identificador (uuid) de cada objeto con Math.random, el mismo azar con el que el juego
+    construye el mundo; con la semilla fija de las pruebas y del benchmark, crear un objeto de three.js de más o de menos
+    cambiaba todo lo construido después. Los uuid salen ahora de un generador propio (mulberry32), así que el azar del
+    juego ya no depende de cuántos objetos de three.js se crean"""
+    if '__jetaUuidRnd' in out:
+        return out
+    n = out.count(UUID_RND)
+    if n != 4:
+        raise SystemExit('parchear_uuid: esperaba 4 «%s» (generateUUID) y hay %d' % (UUID_RND, n))
+    return UUID_DEF + out.replace(UUID_RND, '4294967295*__jetaUuidRnd()|0')
+
 if __name__ == '__main__':
-    main()
+    if '--parchear' in sys.argv:  # v1.4.65: only the uuid patch, on the data/three.module.min.js there is
+        t = open(OUT, encoding='utf-8').read()
+        head, body = t.split('\n', 1)
+        open(OUT, 'w', encoding='utf-8', newline='\n').write(head + '\n' + parchear_uuid(body))
+        print('parcheado', OUT)
+    else:
+        main()

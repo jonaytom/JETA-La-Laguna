@@ -10,6 +10,9 @@ const HIERBA = {
   radius: 110,
   cx: null,
   cz: null,
+  ahead: false,
+  part: null,
+  cnt: null,
   cache: new Map(),
   meshes: null,
   kinds: ['hierba_verde', 'hierba_seca', 'matojo']
@@ -122,15 +125,24 @@ function hierbaClass(x, z) {
   return i < 0 || j < 0 || i >= M.W || j >= M.H ? 3 : M.R[j * M.W + i];
 }
 // the tufts of one cell: [kind, x, y, z, turn, size] (fixed seed per cell)
-function hierbaCell(ci, cj) {
+// v1.4.65: a cell can be made in pieces (hierbaAhead, with a time budget): HIERBA.part keeps the one half made (its
+// key, tufts, seed and next try); finishing it later gives the same tufts as making it at once
+function hierbaCell(ci, cj, budgetEnd) {
   const key = ci + ',' + cj;
   let L = HIERBA.cache.get(key);
   if (L) return L;
-  L = [];
-  const rnd = mulberry((ci * 73856093) ^ (cj * 19349663)),
+  const P = HIERBA.part && HIERBA.part.key === key ? HIERBA.part : { key, L: [], rnd: mulberry((ci * 73856093) ^ (cj * 19349663)), k: 0 };
+  HIERBA.part = null;
+  L = P.L;
+  const rnd = P.rnd,
     S = HIERBA.cell;
   // tries per cell (the class decides how many become tufts): green dense, open land in patches
-  for (let k = 0; k < 380; k++) {
+  for (let k = P.k; k < 380; k++) {
+    if (budgetEnd && (k & 15) === 0 && k > P.k && performance.now() > budgetEnd) {
+      P.k = k;
+      HIERBA.part = P;
+      return null;
+    }
     const x = ci * S + rnd() * S,
       z = cj * S + rnd() * S,
       cl = hierbaClass(x, z);
@@ -180,33 +192,80 @@ function buildHierba() {
   HIERBA.on = true;
   updateHierba(true);
 }
+// v1.4.65 (tirones sueltos: in the car route of the benchmark one frame took 8 ms of grass, always in the same place): a
+// new cell was made (380 tries with their street, tram and building checks) when the camera crossed into it, several at
+// once. Now the cells one ring beyond the drawn radius are made beforehand, a few per frame with a time budget
+// (hierbaAhead), so crossing only copies what is ready; each tuft's matrix is written straight into the instance array
+// and only the used part of it is sent to the graphics card
+function hierbaAhead(ci, cj, budget) {
+  const S = HIERBA.cell,
+    n = Math.ceil(HIERBA.radius / S) + 1,
+    R = HIERBA.radius + 2 * S,
+    t0 = performance.now();
+  for (let a = -n; a <= n; a++)
+    for (let b = -n; b <= n; b++) {
+      if ((a * a + b * b) * S * S > R * R || HIERBA.cache.has(ci + a + ',' + (cj + b))) continue;
+      if (!hierbaCell(ci + a, cj + b, t0 + budget)) return;
+      if (performance.now() - t0 > budget) return;
+    }
+  HIERBA.ahead = true; // (all made: nothing to look at until the camera changes cell)
+}
 function updateHierba(force) {
   if (!HIERBA.on) return;
   const S = HIERBA.cell,
     p = camera.position,
     ci = Math.floor(p.x / S),
     cj = Math.floor(p.z / S);
-  if (!force && ci === HIERBA.cx && cj === HIERBA.cz) return;
+  if (!force && ci === HIERBA.cx && cj === HIERBA.cz) {
+    if (!HIERBA.ahead) hierbaAhead(ci, cj, 0.5);
+    return;
+  }
+  HIERBA.ahead = false;
   HIERBA.cx = ci;
   HIERBA.cz = cj;
   const n = Math.ceil(HIERBA.radius / S),
-    o = HIERBA.o || (HIERBA.o = new THREE.Object3D()),
-    cnt = [0, 0, 0];
+    cnt = HIERBA.cnt || (HIERBA.cnt = [0, 0, 0]),
+    M = HIERBA.meshes;
+  cnt[0] = cnt[1] = cnt[2] = 0;
   for (let a = -n; a <= n; a++)
     for (let b = -n; b <= n; b++) {
       if ((a * a + b * b) * S * S > (HIERBA.radius + S) * (HIERBA.radius + S)) continue;
-      for (const t of hierbaCell(ci + a, cj + b)) {
-        const m = HIERBA.meshes[t[0]];
-        if (cnt[t[0]] >= m.instanceMatrix.count) continue;
-        o.position.set(t[1], t[2], t[3]);
-        o.rotation.set(0, t[4], 0);
-        o.scale.setScalar(t[5]);
-        o.updateMatrix();
-        m.setMatrixAt(cnt[t[0]]++, o.matrix);
+      const L = hierbaCell(ci + a, cj + b);
+      for (let k = 0; k < L.length; k++) {
+        const t = L[k],
+          kind = t[0],
+          m = M[kind];
+        if (cnt[kind] >= m.instanceMatrix.count) continue;
+        // (the same matrix as Object3D with rotation (0, turn, 0) and a uniform scale)
+        const e = m.instanceMatrix.array,
+          o = 16 * cnt[kind]++,
+          sc = t[5],
+          c = Math.cos(t[4]) * sc,
+          sn = Math.sin(t[4]) * sc;
+        e[o] = c;
+        e[o + 1] = 0;
+        e[o + 2] = -sn;
+        e[o + 3] = 0;
+        e[o + 4] = 0;
+        e[o + 5] = sc;
+        e[o + 6] = 0;
+        e[o + 7] = 0;
+        e[o + 8] = sn;
+        e[o + 9] = 0;
+        e[o + 10] = c;
+        e[o + 11] = 0;
+        e[o + 12] = t[1];
+        e[o + 13] = t[2];
+        e[o + 14] = t[3];
+        e[o + 15] = 1;
       }
     }
-  HIERBA.meshes.forEach((m, i) => {
+  for (let i = 0; i < M.length; i++) {
+    const m = M[i],
+      A = m.instanceMatrix;
     m.count = cnt[i];
-    m.instanceMatrix.needsUpdate = true;
-  });
+    A.clearUpdateRanges();
+    if (cnt[i]) A.addUpdateRange(0, cnt[i] * 16);
+    A.needsUpdate = true;
+  }
 }

@@ -441,7 +441,7 @@ class Car {
           ? makeMotoMesh(model, this.color)
           : makeOwnCarMesh(model, this.color);
     m.g.userData.noMerge = true;
-    ACTORS.set(m.g, { r: 360, dr: 70, thr: 0.3 }); // v0.77: a car you can drive is never fused (05w_optimiza.js); v1.0.0: not drawn past 360 m
+    ACTORS.set(m.g, actorInfo(360, 70, 0.3, 0, null, null)); // v0.77: a car you can drive is never fused (05w_optimiza.js); v1.0.0: not drawn past 360 m
     if (pooled) {
       if (m.paint && !isLivery(model)) m.paint.color.set(this.color); // v1.4.19: police (3 models), ambulance, taxis, fire engine and tow truck keep their livery
       m.g.visible = true;

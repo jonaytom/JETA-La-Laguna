@@ -277,15 +277,9 @@ function makeHumanSkinned(o = {}) {
     build: bt,
     outfit
   };
-  ACTORS.set(root, {
-    r: 170,
-    dr: 20, // (v1.4.59: 40 → 20 m, ×2 in «alta»: eyes, brows and watch are under a pixel past 40 m; the hair stays: it is not small)
-    thr: 0.07,
-    sd: 25,
-    body: bodyMesh,
-    bodyHi: bodyMesh.geometry,
-    clothes: [] // (v1.4.57: the clothes are in the body mesh; only a skirt on a motorbike goes apart, humanMotoFootwear)
-  }); // v1.0.0: not drawn past 170 m (about 10 pixels tall at 1080p), small parts not past 40 m; v1.4.44: no shadow past 25 m (sd)
+  // (dr: v1.4.59: 40 → 20 m, ×2 in «alta»: eyes, brows and watch are under a pixel past 40 m; the hair stays: it is not small.
+  // clothes: v1.4.57: the clothes are in the body mesh; only a skirt on a motorbike goes apart, humanMotoFootwear)
+  ACTORS.set(root, actorInfo(170, 20, 0.07, 25, bodyMesh, [])); // v1.0.0: not drawn past 170 m (about 10 pixels tall at 1080p), small parts not past 40 m; v1.4.44: no shadow past 25 m (sd)
   const H = {
     look,
     root,

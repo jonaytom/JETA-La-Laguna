@@ -134,15 +134,25 @@ function lodShowAll() {
 // y coches, que se pintaban también a 600–1.000 m, donde miden 2–3 píxeles): people, cars and the rooms of the interiors
 // are not drawn past a distance (only during the render: the game logic still sees them as they are). Map: root → metres.
 const SHCULL = []; // v1.4.44: actor meshes whose shadow was switched off for this render (far)
+// v1.4.65 (sonda_basura_bench.py: actorCull still left ~2 MB/s): ACULL and SHCULL are filled up to a count and not emptied with
+// length = 0, which threw away their storage every frame and grew it again push by push
+let ACULL_N = 0,
+  SHCULL_N = 0;
 function actorCull(on, cam) {
   if (!on) {
-    for (const o of ACULL) o.visible = true;
-    ACULL.length = 0;
-    for (const m of SHCULL) m.castShadow = true;
-    SHCULL.length = 0;
+    for (let i = 0; i < ACULL_N; i++) {
+      ACULL[i].visible = true;
+      ACULL[i] = null;
+    }
+    ACULL_N = 0;
+    for (let i = 0; i < SHCULL_N; i++) {
+      SHCULL[i].castShadow = true;
+      SHCULL[i] = null;
+    }
+    SHCULL_N = 0;
     return;
   }
-  if (ACULL.length) actorCull(false);
+  if (ACULL_N || SHCULL_N) actorCull(false);
   const p = (cam || camera).position,
     px = p.x,
     pz = p.z,
@@ -192,7 +202,7 @@ function actorCull(on, cam) {
     const rk = A.r * VK; // v1.4.44: how far people and cars are drawn (visK)
     if (d2 > rk * rk) {
       o.visible = false;
-      ACULL.push(o);
+      ACULL[ACULL_N++] = o;
       if (main && o.parent === scene) o.matrixWorldAutoUpdate = false;
       continue;
     }
@@ -227,7 +237,7 @@ function actorCull(on, cam) {
       for (const m of A.sh)
         if (m.castShadow) {
           m.castShadow = false;
-          SHCULL.push(m);
+          SHCULL[SHCULL_N++] = m;
         }
     }
     // small parts (eyes, brows, watch… of people; lights and plate of cars) only from close by: each one is a draw call
@@ -251,7 +261,7 @@ function actorCull(on, cam) {
       for (const m of A.det)
         if (m.visible) {
           m.visible = false;
-          ACULL.push(m);
+          ACULL[ACULL_N++] = m;
         }
     }
   }

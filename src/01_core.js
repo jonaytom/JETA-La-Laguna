@@ -1215,9 +1215,35 @@ renderer.shadowMap.enabled = Q.shadow > 0;
 renderer.shadowMap.type = THREE.PCFShadowMap; // v1.4.46: PCFSoftShadowMap no longer exists in three.js (r186+: it was already PCF, with a console warning)
 renderer.autoClear = false;
 $('game').appendChild(renderer.domElement);
+// v1.4.65 (sonda_basura_bench.py: the render list's sort was ~20 % of the garbage): three.js's own comparators return the
+// difference of the depths, a decimal, and V8 makes a heap number of each one (thousands of comparisons per frame); these
+// give the same order returning only -1 / 1
+function sortOpaqueSign(a, b) {
+  if (a.groupOrder !== b.groupOrder) return a.groupOrder < b.groupOrder ? -1 : 1;
+  if (a.renderOrder !== b.renderOrder) return a.renderOrder < b.renderOrder ? -1 : 1;
+  if (a.z !== b.z) return a.z < b.z ? -1 : 1;
+  return a.id - b.id;
+}
+function sortTransparentSign(a, b) {
+  if (a.groupOrder !== b.groupOrder) return a.groupOrder < b.groupOrder ? -1 : 1;
+  if (a.renderOrder !== b.renderOrder) return a.renderOrder < b.renderOrder ? -1 : 1;
+  if (a.z !== b.z) return a.z > b.z ? -1 : 1;
+  return a.id - b.id;
+}
+if (USE_GPU) {
+  // (only WebGPU: WebGL's comparators also look at the material)
+  renderer.setOpaqueSort(sortOpaqueSign);
+  renderer.setTransparentSort(sortTransparentSign);
+}
 const MAXANI = USE_GPU ? renderer.getMaxAnisotropy() : renderer.capabilities.getMaxAnisotropy();
 
 const ACTORS = new Map();
+// v1.4.65 (sonda_basura_bench.py: actorCull left ~2 MB/s): every actor's draw data has the same fields in the same order, so
+// reading them each frame is monomorphic and does not box numbers. r: drawn up to (m); dr: small parts up to; thr: what is a
+// small part (radius, m); sd: shadow up to (0 = dr); body/bodyHi/clothes: people's light body; sh/det: filled by actorCull
+function actorInfo(r, dr, thr, sd, body, clothes) {
+  return { r, dr, thr, sd, body, bodyHi: body ? body.geometry : null, clothes, sh: null, det: null };
+}
 const ACULL = []; // v1.0.0: people, cars and rooms drawn only up to a distance (actorCull, 05w_optimiza.js)
 const scene = new THREE.Scene();
 const bgScene = new THREE.Scene();
