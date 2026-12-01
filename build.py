@@ -61,6 +61,13 @@ radio_files = {
     track['file'] for tracks in D['RADIO'].values() for track in tracks
 }
 def copy_radio(destination):
+    # v1.4.68: the engine loops (tools/sonido/hacer_bucles.py) go along with the radio: <destino>/motor/
+    motor = os.path.join('assets', 'motor')
+    if os.path.isdir(motor):
+        os.makedirs(os.path.join(destination, 'motor'), exist_ok=True)
+        for f in sorted(os.listdir(motor)):
+            if re.fullmatch(r'[a-z0-9_]+\.(ogg|json)', f):
+                shutil.copyfile(os.path.join(motor, f), os.path.join(destination, 'motor', f))
     for name in sorted(radio_files):
         if not re.fullmatch(r'[a-z0-9-]+/[a-z0-9-]+\.mp3', name):
             raise ValueError(f'Ruta de audio no válida: {name}')

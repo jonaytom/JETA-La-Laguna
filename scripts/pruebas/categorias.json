@@ -304,6 +304,12 @@
     "prueba_098.py",
     "prueba_0996b.py"
    ]
+  ],
+  [
+   "^src/10e_motor|^assets/motor|^tools/sonido",
+   [
+    "prueba_motor_grabado.py"
+   ]
   ]
  ]
 }

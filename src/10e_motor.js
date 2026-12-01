@@ -74,6 +74,37 @@ function engProfileOf(car) {
   _engByModel.set(key, Q);
   return Q;
 }
+// v1.4.68 (Jonay, 1-dic: «me gustaría incorporar sonido a coches y motos original de motos reales… el actual no me gusta
+// mucho»): the player's motorbike sounds with recordings (CC0, Freesound: credits in docs/creditos), loops of steady revs
+// made by tools/sonido/hacer_bucles.py (assets/motor/, bucles.json with the firing frequency measured in each). Two voices
+// play the two loops nearest to the engine's own firing frequency, blended, each at the speed that brings it to that
+// pitch; the frequency scale of each family is set by its idle (the lowest loop is the idle). The pops on lift-off stay
+// synthesized. ?motorsintetico=1: the synthesized engine as before. Family by the bike's category (06c_motos.js)
+const MOTOR_REC = { on: !/[?&]motorsintetico=1/.test(location.search), state: 0, sets: {} };
+function motoFamily(car) {
+  const cat = (car.model && car.model.cat) || '';
+  return /Ciclomotor|Scooter/i.test(cat) ? 'scooter' : /Deportiva/i.test(cat) ? 'moto_4c' : 'moto_v2';
+}
+/** loads the loops once (the first time a motorbike is ridden); never throws */
+async function motorRecLoad(ctx) {
+  MOTOR_REC.state = 1;
+  try {
+    const idx = await (await fetch('motor/bucles.json')).json();
+    for (const [fam, list] of Object.entries(idx)) {
+      const set = [];
+      for (const e of list) {
+        const buf = await ctx.decodeAudioData(await (await fetch('motor/' + e.archivo)).arrayBuffer());
+        if (e.hz > 0) set.push({ buf, hz: e.hz });
+      }
+      set.sort((a, b) => a.hz - b.hz);
+      if (set.length) MOTOR_REC.sets[fam] = set;
+    }
+    MOTOR_REC.state = 2;
+  } catch (e) {
+    console.warn('motor: sin grabaciones, sintetizado', e);
+    MOTOR_REC.state = 3;
+  }
+}
 const ENGINE = (() => {
   let N = null; // audio nodes
   const S = { car: null, P: ENG_PROFILES.compact, gear: 1, rpm: 800, load: 0, shiftT: 0, label: 'N', popT: 0, lastThr: 0 };
@@ -166,7 +197,37 @@ const ENGINE = (() => {
     n.pz.connect(n.pbp);
     n.pbp.connect(n.pg);
     n.pg.connect(n.out);
+    // v1.4.68: the two voices of the recorded loops (sources made when a loop changes), through a low-pass for the load
+    n.rlp = ctx.createBiquadFilter();
+    n.rlp.type = 'lowpass';
+    n.rlp.frequency.value = 3000;
+    n.rlp.connect(n.out);
+    n.rv = [0, 1].map(() => {
+      const gn = g(0);
+      gn.connect(n.rlp);
+      return { g: gn, src: null, set: null, i: -1 };
+    });
     return n;
+  }
+  /** one voice playing loop i of set at the playback rate r (a new source only when the loop changes) */
+  function recVoice(ctx, v, set, i, r, gain, t) {
+    if (v.set !== set || v.i !== i) {
+      if (v.src) v.src.stop(t + 0.05);
+      const b = ctx.createBufferSource();
+      b.buffer = set[i].buf;
+      b.loop = true;
+      b.connect(v.g);
+      b.start(t, Math.random() * set[i].buf.duration * 0.5);
+      v.src = b;
+      v.set = set;
+      v.i = i;
+    }
+    v.src.playbackRate.setTargetAtTime(Math.min(2.6, Math.max(0.45, r)), t, 0.03);
+    v.g.gain.setTargetAtTime(gain, t, 0.05);
+  }
+  function recOff(t) {
+    if (!N) return;
+    for (const v of N.rv) v.g.gain.setTargetAtTime(0, t, 0.08);
   }
   function silence(t) {
     if (N && AUDIO.ctx) N.out.gain.setTargetAtTime(0, AUDIO.ctx.currentTime, 0.1);
@@ -236,6 +297,22 @@ const ENGINE = (() => {
       return;
     }
     const f = (S.rpm / 60) * (P.cyl / 2) * ENG_PITCH; // firing frequency (×ENG_PITCH: deeper)
+    // v1.4.68: a motorbike with its recordings ready: the loops instead of the oscillators (the pops stay)
+    if (k === 'moto' && MOTOR_REC.on && MOTOR_REC.state === 0) motorRecLoad(ctx);
+    const set = k === 'moto' && MOTOR_REC.on && MOTOR_REC.state === 2 ? MOTOR_REC.sets[motoFamily(car)] : null;
+    if (set) {
+      const f0 = (P.idle / 60) * (P.cyl / 2) * ENG_PITCH,
+        hz = (f / f0) * set[0].hz; // the same rise over idle, in the scale of the recordings
+      let i = 0;
+      while (i < set.length - 2 && hz > set[i + 1].hz) i++;
+      const j = Math.min(set.length - 1, i + 1),
+        w = j === i ? 0 : Math.min(1, Math.max(0, (hz - set[i].hz) / (set[j].hz - set[i].hz)));
+      const lv = 0.55 * (0.6 + 0.4 * L) * (S.shiftT > 0.12 ? 0.7 : 1);
+      recVoice(ctx, N.rv[0], set, i, hz / set[i].hz, lv * (1 - w), t);
+      recVoice(ctx, N.rv[1], set, j, hz / set[j].hz, lv * w, t);
+      N.rlp.frequency.setTargetAtTime(1800 + 7000 * L + 3000 * rn, t, 0.05);
+      for (const q of [N.g1, N.g2, N.g3, N.gn, N.amg, N.cg, N.tg]) q.gain.setTargetAtTime(0, t, 0.05);
+    } else recOff(t);
     N.o1.frequency.setTargetAtTime(f, t, tc);
     N.o2.frequency.setTargetAtTime(f * 0.5, t, tc);
     N.o3.frequency.setTargetAtTime(f * 2, t, tc);

@@ -773,8 +773,18 @@ function buildBundles() {
   const det = buildDetailBundles(lodSwap);
   return { bundles: BUNDLES.list.length, en_bundles: n, detalle_en_bundles: det, bundles_ms: Math.round(performance.now() - t0) };
 }
+// v1.4.68 (paso 2 del orden de rendimiento; sonda_coste_grupos.py: the street's own ground —asphalt, pavements, junction
+// discs and road marks, chunk:* with renderOrder 1— was ~130 pieces drawn one by one per frame, ~1 ms): opaque, writing
+// depth and layered by their depth offset, they can go in a bundle. ?sinsuelobundle=1 to compare
+const GROUND_BUNDLE = !/[?&]sinsuelobundle=1/.test(location.search);
+// (only the pavements, paths, dirt, grass and paving: with the asphalt, its junction discs and its lines in a bundle too, the
+// road marks drawn over them —STOP, zebra crossings, arrows— vanished, as in v1.4.44: foto_webgpu.py --variante)
+const GROUND_KINDS = new Set(['chunk:sidewalk', 'chunk:footway', 'chunk:dirt', 'chunk:grass', 'chunk:paving', 'chunk:discPave']);
+const isGroundChunk = (q) =>
+  GROUND_BUNDLE && GROUND_KINDS.has(q.name) && !(Array.isArray(q.material) ? q.material : [q.material]).some((m) => m.transparent || !m.depthWrite);
 /** what can go inside a bundle: drawn in any order, opaque, writing depth, not skinned (bundles are drawn before the rest) */
 function bundleable(o, lodSwap) {
+  if (isGroundChunk(o)) return true;
   let ok = true;
   o.traverse((q) => {
     const ms = q.material ? (Array.isArray(q.material) ? q.material : [q.material]) : [];

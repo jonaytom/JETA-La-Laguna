@@ -10,6 +10,7 @@
 | **Kenney Car Kit** (kenney.nl) | Base de todos los coches | **CC0** (dominio público). Ver `LICENSE_kenney.txt`. |
 | **Quaternius** Universal Base Characters y Universal Animation Library | Personajes y animaciones | **CC0**. |
 | **Poly Haven** (polyhaven.com): white_stucco, painted_plaster_wall, worn_plaster_wall | Textura de enlucido de las fachadas | **CC0**. |
+| Grabaciones de **Freesound** (freesound.org): «Harley Davidson Sportster - Idling with Engine Revs» (demodave), «ignition, engine start, idle, stop, motorcycle, bike, CB400» (AlexanderChe), «KawasakiZX6RStart» (Sclolex), «Vespa Scooter PX 200 GS old exhaust» (druki) | Motor de las motos (bucles de `assets/motor/`, `tools/sonido/hacer_bucles.py`; lista completa en `E:/Claude/GTA La Laguna/Sonidos/freesound/fuentes.tsv`) | **CC0**; se citan igualmente (Jonay). |
 | **Three.js** r160 | Motor 3D (se carga desde cdnjs) | MIT. |
 | Fuentes Google (Oswald, Barlow, Audiowide, Russo One, Yellowtail, Press Start 2P) | Interfaz | SIL Open Font License. |
 

@@ -40,7 +40,7 @@ audita y publica. Al terminar cada encargo, dejar dicho qué archivos cambian y 
 Versión a versión, en este orden. Cada una con su rutina (pruebas, auditoría, publicar). Si algo da dudas, se salta y se apunta.
 
 1. **1.4.67**: edificios duplicados, Calle San Antonio por tramos, aparcados al revés, círculo de misión, peatones encerrados, límite de FPS con los Hz, equipos de los minijuegos como la banda, diario (J), menú del navegador.
-2. **1.4.68**: rendimiento paso 2 (suelo de la calle en bundles); motor grabado de las motos (y créditos de Freesound); tirones al empezar el baloncesto; fuga trazada de la gente.
+2. **1.4.68** (hecha: aceras en bundles, motor grabado de las motos). Pasan a la 1.4.69: tirones al empezar el baloncesto; fuga trazada de la gente.
 3. **1.4.69**: creador de personajes, fase 1: cuerpo, complexión, pelo, barba, piel, altura, ropa y nombre; guardado en la partida; los diálogos con el nombre y el género (textos a plantillas).
 4. **1.4.70**: creador, fase 2: jugadora de baloncesto (base de Guanche Warriors) y de fútbol 2D, futbolistas distintos entre sí, tonos de piel por selección en la consola; banda en femenino con los nombres ya decididos (La Papita, Ana la Rana).
 5. **1.4.71**: motor grabado de los coches (utilitario, diésel, V8, camión, guagua) y de los coches de alrededor.
@@ -59,8 +59,15 @@ Versión a versión, en este orden. Cada una con su rutina (pruebas, auditoría,
 ## Pendientes por categoría
 
 
+### Avisos de auditoría v1.4.68 (APTO CON AVISOS)
+
+- [ ] ⚡ Fútbol 2D 0,2 → 0,3 ms: probablemente los sprites nuevos (calvos y barba de la 1.4.67) hechos la primera vez en el partido: prepararlos al abrirlo, como los del baloncesto.
+- [ ] ⚡ `05w_optimiza.js` baja de nota A → B (crece con los bundles de detalle y de suelo): partir `buildDetailBundles` y lo nuevo en funciones más cortas.
+- Lógica 1,94 → 2,29 ms y arranque 36,5 → 38,8 s con el PC frenándose por carga (ver 1.4.67). Pruebas: `prueba_creador.py` es de la 1.4.69 (aún sin el creador); las 2 de siempre.
+
 ### Avisos de auditoría v1.4.67 (APTO)
 
+- (2-dic, benchmark del suelo en bundles) **El PC se frena a los pocos minutos de carga**: la misma versión dio 83 FPS en la primera pasada y 68 en las siguientes. Suena a temperatura (la CPU o la tarjeta bajando de frecuencia): mirar con Jonay las temperaturas (Adrenalin) y la ventilación.
 - APTO, pero comparada con una tanda suya contaminada (pruebas a la vez). Frente a la 1.4.66 sale más lenta (pintar 9,1 → 15,6 ms, lógica 1,55 → 1,94 ms, arranque 29,9 → 36,5 s), y el benchmark alterno con la 1.4.66 dice que no es el juego: las dos igual a pie (72,5 y 70,6 FPS) y la 1.4.67 mejor en coche (63,7 → 68 FPS, lentos 12,4 → 3,3 %). **Es el PC**: la 1.4.66 daba 88 FPS a pie por la mañana y ahora 73. Coincide con el reinicio tras el fallo del controlador de AMD (19:03): mirar con Jonay los ajustes de Adrenalin y el plan de energía de Windows.
 
 ### Avisos de auditoría v1.4.66 (APTO CON AVISOS)

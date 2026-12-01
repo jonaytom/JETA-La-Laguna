@@ -1552,7 +1552,23 @@ window.__dbg = {
   NPC,
   makeHuman,
   animHuman,
-  ...(window.__JETA_TEST ? { seatHuman, unseatHuman, animateMotoRider, humanBuild, humanLoGeo, BEACON, ringClear, spawnPed, SCREEN_HZ, gangTeam } : {}), // (v1.4.67: BEACON and ringClear for foto_baliza.py, spawnPed for sonda_peds_isla.py)
+  ...(window.__JETA_TEST
+    ? {
+        seatHuman,
+        unseatHuman,
+        animateMotoRider,
+        humanBuild,
+        humanLoGeo,
+        BEACON,
+        ringClear,
+        spawnPed,
+        SCREEN_HZ,
+        gangTeam,
+        MOTOR_REC,
+        motoFamily,
+        ENGINE
+      }
+    : {}), // (v1.4.67: BEACON and ringClear for foto_baliza.py, spawnPed for sonda_peds_isla.py)
   VMODELS,
   BUILD,
   LMQ,
