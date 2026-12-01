@@ -160,7 +160,10 @@ function putOnMotoHelmet(H, model) {
   takeOffMotoHelmet(H);
   const type = pick(model.moto.helmets);
   const helm = new THREE.Group();
-  const paint = carPaintMat({ color: pickW(CARCOL_W) });
+  // v1.4.61 (revisión 1.4.54–1.4.57: a new paint material for each helmet put on, thrown away when taken off; with WebGPU
+  // each new material builds its nodes): one per colour of the palette, shared and kept
+  const col = pickW(CARCOL_W);
+  const paint = HELMET_PAINT.get(col) || HELMET_PAINT.set(col, carPaintMat({ color: col })).get(col);
   helm.userData.paint = paint;
   helm.userData.style = type;
   for (const part of motoParts(MOTO_DATA.helmets[type])) helm.add(new THREE.Mesh(part.geometry, part.paint ? paint : part.material));
@@ -175,13 +178,13 @@ function putOnMotoHelmet(H, model) {
   H.helm = helm;
 }
 
+const HELMET_PAINT = new Map();
 function takeOffMotoHelmet(H) {
   const helm = H.helm;
   if (!helm) return;
   for (const obj of helm.userData.covered) obj.visible = true;
   helm.removeFromParent();
-  helm.userData.paint.dispose();
-  H.helm = null;
+  H.helm = null; // (v1.4.61: its paint is shared: HELMET_PAINT)
 }
 
 function createMotoRider(mesh, model) {

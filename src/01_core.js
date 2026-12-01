@@ -1,3 +1,15 @@
+// v1.4.61 (benchmark, 12z_bench.js): with ?bench=… in the address the game's random numbers have a fixed seed from the
+// very start, so the world, the traffic and the people come out the same in every run (mulberry32)
+if (/[?&]bench=/.test(location.search)) {
+  let a = 20261130;
+  Math.random = () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 const MAP_MARK = {
   food: '#e53935',
   entrance: '#3ddc97',
@@ -1152,6 +1164,24 @@ if (USE_GPU) {
     } catch (e2) {}
     renderer = null;
     USE_GPU = false;
+  }
+}
+// v1.4.61 (sonda_memoria_geo.py): the city drops the CPU copy of each attribute once it is on the graphics card
+// (onUpload: «~250 MB less», 04_world.js), but three.js only calls onUpload with WebGL: with WebGPU every copy stayed in
+// memory. Its backend calls it now too, right after creating each buffer (the same moment as WebGL)
+if (USE_GPU && renderer.backend && !/[?&]sinliberar=1/.test(location.search)) {
+  const B = renderer.backend;
+  for (const fn of ['createAttribute', 'createIndexAttribute']) {
+    const orig = B[fn];
+    if (typeof orig !== 'function') continue;
+    B[fn] = function (attr) {
+      const r = orig.apply(this, arguments);
+      const T = attr && attr.array && attr.array.constructor;
+      if (attr && typeof attr.onUploadCallback === 'function') attr.onUploadCallback();
+      // (WebGPU reads the array's type to build each pipeline's vertex format: an empty one of the same type, not null)
+      if (attr && attr.array === null && T) attr.array = new T(0);
+      return r;
+    };
   }
 }
 if (!renderer) renderer = new THREE.WebGLRenderer({ antialias: !IS_TOUCH, powerPreference: 'high-performance' });

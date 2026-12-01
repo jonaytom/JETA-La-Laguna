@@ -170,10 +170,15 @@ function actorCull(on, cam) {
       oy = o.position.y;
       oz = o.position.z;
     } else {
-      const e = o.matrixWorld.elements;
-      ox = e[12];
-      oy = e[13];
-      oz = e[14];
+      // v1.4.61 (Jonay, 1.4.60: «las motos van sin gente encima»): an actor hanging from another object (a rider on his
+      // motorbike, a driver) is placed from its parent's matrix, which is up to date, and not from its own: once hidden,
+      // its own matrix stayed where it was frozen (since 1.4.58 three.js does not walk what is frozen), far away, so it was
+      // culled and never brought up to date again
+      const e = o.parent.matrixWorld.elements,
+        q = o.position;
+      ox = e[0] * q.x + e[4] * q.y + e[8] * q.z + e[12];
+      oy = e[1] * q.x + e[5] * q.y + e[9] * q.z + e[13];
+      oz = e[2] * q.x + e[6] * q.y + e[10] * q.z + e[14];
     }
     const dx = ox - px,
       dz = oz - pz,
@@ -875,6 +880,111 @@ function precompileShadows() {
   sun.updateMatrixWorld();
   updateCityLOD(true);
   console.log('sombras precompiladas', Math.round(performance.now() - t0), 'ms');
+}
+
+// v1.4.61 (Jonay: «tirones al montarme en un coche la primera vez»; sonda_tirones_gpu.py: the 10 pipelines made then
+// were the city's, not the car's: glass houses, the airport, loose meshes, seen for the first time from the car's higher
+// camera): the loading compiled only what its camera saw. Now one piece of each kind (material, geometry attributes,
+// instanced / batched / skinned) that the camera does not see is shown for a moment, without culling, and compiled with
+// compileAsync while the loading screen is up (as precompileShadows does for the shadows)
+async function precompileCity() {
+  if (!renderer.compileAsync) return;
+  const t0 = performance.now(),
+    shown = [],
+    unculled = [];
+  const kind = (o) => {
+    const m = Array.isArray(o.material) ? o.material.map((q) => q.uuid).join('+') : o.material ? o.material.uuid : '';
+    return (
+      m +
+      '|' +
+      Object.keys(o.geometry.attributes).join(',') +
+      (o.isInstancedMesh ? 'I' : '') +
+      (o.isBatchedMesh ? 'B' : '') +
+      (o.isSkinnedMesh ? 'S' : '')
+    );
+  };
+  actorCull(false);
+  const actors = new Set(ACTORS.keys()),
+    isActor = (o) => {
+      for (let p = o; p; p = p.parent) if (actors.has(p)) return true;
+      return false;
+    };
+  const seen = new Set(),
+    proxies = [];
+  const inBundle = (o) => {
+    for (let p = o.parent; p && p !== scene; p = p.parent) if (p.isBundleGroup) return true;
+    return false;
+  };
+  scene.traverse((o) => {
+    if (!o.isMesh || !o.geometry || isActor(o)) return;
+    const k = kind(o);
+    if (seen.has(k)) return;
+    seen.add(k);
+    // (compileAsync does not go into the WebGPU bundles: a piece that lives only in a recorded cell was compiled the first
+    // time its cell was recorded. A loose copy of it, the same geometry and material, makes the same pipeline)
+    if (inBundle(o) && !o.isInstancedMesh && !o.isBatchedMesh && !o.isSkinnedMesh) {
+      const q = new THREE.Mesh(o.geometry, o.material);
+      q.matrixAutoUpdate = false;
+      q.matrix.copy(o.matrixWorld);
+      q.matrixWorld.copy(o.matrixWorld);
+      q.frustumCulled = false;
+      q.castShadow = o.castShadow;
+      q.receiveShadow = o.receiveShadow;
+      q.renderOrder = o.renderOrder;
+      scene.add(q);
+      proxies.push(q);
+      return;
+    }
+    for (let p = o; p && p !== scene; p = p.parent)
+      if (!p.visible) {
+        p.visible = true;
+        shown.push(p);
+      }
+    if (o.frustumCulled) {
+      o.frustumCulled = false;
+      unculled.push(o);
+    }
+  });
+  LOD.off = true;
+  try {
+    await renderer.compileAsync(scene, camera);
+    // the other geometry of the pieces the LOD swaps with the distance (its attributes differ: its own pipeline), one of
+    // each kind, compiled too (from the car's higher camera the far versions came up for the first time)
+    const swapped = [],
+      seenLo = new Set();
+    for (const it of LOD.items) {
+      if (!it.lo || !it.m || !it.m.isMesh) continue;
+      const other = it.m.geometry === it.lo ? it.hi : it.lo;
+      if (!other) continue;
+      const k = (it.m.material && it.m.material.uuid) + '|' + Object.keys(other.attributes).join(',');
+      if (seenLo.has(k)) continue;
+      seenLo.add(k);
+      swapped.push([it.m, it.m.geometry]);
+      it.m.geometry = other;
+      for (let p = it.m; p && p !== scene; p = p.parent)
+        if (!p.visible) {
+          p.visible = true;
+          shown.push(p);
+        }
+      if (it.m.frustumCulled) {
+        it.m.frustumCulled = false;
+        unculled.push(it.m);
+      }
+    }
+    if (swapped.length) await renderer.compileAsync(scene, camera);
+    for (const [m, g] of swapped) m.geometry = g;
+    seen.add('lod:' + swapped.length);
+  } catch (e) {
+    console.error('precompileCity', e);
+  }
+  LOD.off = false;
+  actorCull(false); // (compileAsync runs the scene's «before render», which hides the far actors, not the «after»: v1.4.46)
+  for (const q of proxies) scene.remove(q);
+  for (const o of shown) o.visible = false;
+  for (const o of unculled) o.frustumCulled = true;
+  updateCityLOD(true);
+  window.__precompCity = { copias: proxies.length, tipos: seen.size, ms: Math.round(performance.now() - t0) };
+  console.log('ciudad precompilada', seen.size, 'tipos', window.__precompCity.ms, 'ms');
 }
 
 // v1.4.44 (punto 2, BatchedMesh; Jonay: «dale caña a todo»): the trees were one InstancedMesh per kind and per 250 m cell:

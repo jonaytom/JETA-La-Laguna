@@ -146,10 +146,10 @@ let pmrem = null,
 const ENV_OPT = { size: 128 };
 // v1.4.47 (Jonay: «en la chapa brillan las estrellas»): the maps are made without the stars (they would shine on the
 // car paint, and the windows and street lamps, which are not in them, don't)
-function envFromSky() {
+function envFromSky(into = null) {
   const u = SKY.mat.uniforms;
   if (u && u.uStars) u.uStars.value = 0.9; // (only the brightest ~15 % of the stars)
-  const rt = pmrem.fromScene(bgScene, 0, 50, 90000, ENV_OPT);
+  const rt = pmrem.fromScene(bgScene, 0, 50, 90000, into ? { ...ENV_OPT, renderTarget: into } : ENV_OPT);
   if (u && u.uStars) u.uStars.value = 0;
   return rt;
 }
@@ -184,10 +184,39 @@ function setCarEnv(k) {
 // environment maps: one per 1.5 h of day (and weather), made once and reused instead of regenerating the PMREM in the
 // middle of play every time the hour changes (audit P1.6); precomputeEnv() fills the day while the game loads
 const envKey = (t) => SETTINGS.weather + '|' + (Math.round(t / 1.5) % 16);
+// v1.4.61 (Jonay: «sigue dando un tirón el paso de noche a día… el salto es muy de golpe, da un apagón de luces»;
+// sonda_tirones_gpu.py: ~310 ms each time the map changed, at 19:17 and 05:23): with WebGPU, giving the materials another
+// environment texture rebuilds them all, and the light jumped from one 1.5 h map to the next. Now there is ONE texture
+// for the sky and one for the car paint, the same objects always, drawn again in place (PMREMGenerator's renderTarget)
+// every 6 minutes of game time (~4 ms each): the light changes little by little and no material is rebuilt
+const ENV_LIVE = { sky: null, car: null, key: '' };
+function updateEnvironmentLive(force) {
+  const key = SETTINGS.weather + '|' + Math.round(GAME.tod * 10);
+  if (!force && key === ENV_LIVE.key) return;
+  ENV_LIVE.key = key;
+  ENV_LIVE.sky = envFromSky(ENV_LIVE.sky);
+  if (scene.environment !== ENV_LIVE.sky.texture) scene.environment = ENV_LIVE.sky.texture;
+  // the car paint's: the sky over a dark ground (carEnvOf)
+  if (!carEnvGround) {
+    carEnvGround = new THREE.Mesh(new THREE.CircleGeometry(60000, 24), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
+    carEnvGround.rotation.x = -Math.PI / 2;
+    carEnvGround.position.y = -80;
+  }
+  const c = carEnvGround.material.color;
+  if (scene.fog) c.copy(scene.fog.color).multiplyScalar(0.12);
+  bgScene.add(carEnvGround);
+  ENV_LIVE.car = envFromSky(ENV_LIVE.car);
+  bgScene.remove(carEnvGround);
+  if (carEnvTex !== ENV_LIVE.car.texture) {
+    carEnvTex = scene.userData.carEnv = ENV_LIVE.car.texture;
+    for (const m of CAR_PAINTS) m.envMap = carEnvTex;
+  }
+}
 function updateEnvironment(force) {
   if (!pmrem) {
     pmrem = new (USE_GPU ? THREE.GPU.PMREMGenerator : THREE.PMREMGenerator)(renderer);
   }
+  if (USE_GPU) return updateEnvironmentLive(force);
   const k = envKey(GAME.tod);
   if (!force && k === lastEnvKey) return;
   lastEnvKey = k;
@@ -207,8 +236,41 @@ function updateEnvironment(force) {
   scene.environment = rt.texture;
   setCarEnv(k);
 }
+// v1.4.61 (Jonay: «tirones al montarme en un coche la primera vez»; sonda_tirones_gpu.py: 388 + 125 + 573 + 216 ms in
+// the first frames, 11 new pipelines and the car's near parts going up to the graphics card): while the loading screen
+// is up, a car stands by the player as if he drove it (his materials: the lights on, the near detail) and a few frames
+// are drawn with the car's camera; then it goes back to the pool, where the traffic will take it. Nothing of the game
+// is touched (no enterCar: no missions, no doors, no HUD)
+function warmFirstCar() {
+  if (!VMODELS.reventon) return;
+  try {
+    const P = PLAYER,
+      keep = { car: P.car, x: P.x, z: P.z, h: P.h };
+    const c = new Car(null, 0x215e90, P.x + Math.sin(P.h) * 3, P.z + Math.cos(P.h) * 3, P.h, VMODELS.reventon);
+    c.driver = 'player';
+    c.mode = 'physics';
+    P.car = c;
+    for (let i = 0; i < 3; i++) {
+      c.sync(1 / 60);
+      updateCamera(1 / 60);
+      render();
+    }
+    P.car = keep.car;
+    c.driver = null;
+    c.remove();
+  } catch (e) {
+    console.warn('calentar el primer coche', e);
+  }
+}
 function precomputeEnv() {
+  const tEnv = performance.now();
   if (!pmrem) pmrem = new (USE_GPU ? THREE.GPU.PMREMGenerator : THREE.PMREMGenerator)(renderer);
+  if (USE_GPU) {
+    // (v1.4.61: WebGPU draws its one live map in place: nothing to make beforehand)
+    updateEnvironment(true);
+    window.__envMs = Math.round(performance.now() - tEnv);
+    return;
+  }
   const t0 = GAME.tod;
   for (let b = 0; b < 16; b++) {
     GAME.tod = b * 1.5;
@@ -220,6 +282,7 @@ function precomputeEnv() {
   GAME.tod = t0;
   updateSun();
   updateEnvironment(true);
+  window.__envMs = Math.round(performance.now() - tEnv); // (v1.4.61: what the 32 maps cost at load)
 }
 const _sunDir = new THREE.Vector3(),
   _sunCol = new THREE.Color(),
@@ -249,10 +312,13 @@ function updateSun() {
   // shadow off at dawn and dusk destroyed its shadow map, while the WebGPU render bundles (05w_optimiza.js) still drew with
   // it: every frame failed (black screen) from then on. The shadow is never switched off now: when the sun is low it is
   // made invisible (intensity 0) and not redrawn (autoUpdate false), which costs nothing either
-  const shOn = sun.intensity > 0.3;
+  // v1.4.61 (Jonay: «el salto es como muy de golpe… da un apagón de luces»): the shadow fades with the light instead of
+  // switching off from one frame to the next, and it is at nothing when the light turns from the sun to the moon (night
+  // = 0.5, updateSunPart1), so that turn does not show
+  const shK = smooth(0.22, 0.45, sun.intensity) * clamp(Math.abs(night - 0.5) / 0.12, 0, 1);
   sun.castShadow = Q.shadow > 0;
-  sun.shadow.intensity = shOn ? 1 : 0;
-  sun.shadow.autoUpdate = shOn;
+  sun.shadow.intensity = shK;
+  sun.shadow.autoUpdate = shK > 0.01;
   // street lights & car lamps
   // v1.4.22 (Jonay, 3-nov: «la luz de las ventanas y todas las fuentes de luz en general, para que compense la
   // oscuridad»): brighter signs, lamp pools and car lights at night (windows: 04_world.js; pools: 05_scenery.js)
@@ -636,21 +702,28 @@ const cityFrameDue = makeFrameGate(() => fpsCap('city')); // v1.4.44: the Opcion
 function loop(now = performance.now()) {
   requestAnimationFrame(loop);
   if (window.__manual || !cityFrameDue(now)) return;
+  const tWork = performance.now(); // (v1.4.61: the CPU of the frame from when its work starts, not from the frame's timestamp)
   updateMiniGamepad();
   let dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  if (BENCH.on) {
+    dt = 1 / 60; // v1.4.61: the benchmark's logic in fixed steps (12z_bench.js)
+    BENCH.step(dt);
+  }
   if (GAME.state === 'fight2d' || GAME.state === 'basket2d' || GAME.state === 'futbol2d' || GAME.state === 'arcade') return FPSM.frame(now, 0); // the 2D fight / basketball game draw themselves; v1.1.8 (auditor): the arcade and the console too (their screen covers everything)
   logic(dt, now);
   render();
   adaptRes(now);
-  FPSM.frame(now, performance.now() - now);
+  const work = performance.now() - tWork;
+  FPSM.frame(now, work);
+  if (BENCH.on) BENCH.frame(now, work);
 }
 // dynamic resolution: keep the frame rate playable (mainly on phones)
 const DYN = { pr: renderer.getPixelRatio(), max: renderer.getPixelRatio(), ms: 16, t: 0, min: IS_TOUCH ? 0.5 : 0.75 };
 function adaptRes(now) {
   const ft = now - (DYN.lastF || now);
   DYN.lastF = now;
-  if (ft <= 0 || ft > 200) return;
+  if (ft <= 0 || ft > 200 || BENCH.on) return; // (v1.4.61: the benchmark keeps the resolution)
   DYN.ms = DYN.ms * 0.95 + ft * 0.05;
   if (now - DYN.t < 2000 || GAME.state !== 'play') return;
   DYN.t = now;
@@ -1122,6 +1195,8 @@ async function boot() {
         else renderer.compile(scene, camera);
         renderer.compile(bgScene, bgCamera);
         precompileShadows(); // v1.4.44: the shadow shaders too (05w_optimiza.js)
+        await precompileCity(); // v1.4.61: and every kind of the city the first camera does not see
+        warmFirstCar();
         preloadDone();
       }
     ] /* async compile: the page doesn't freeze (audit P2.4) */
@@ -1346,6 +1421,7 @@ window.__dbg = {
   CONC_TOWER,
   CONC_CARVE,
   SUNK, // v1.4.59 (prueba_campos_accesos.py)
+  BENCH, // v1.4.61
   get Q() {
     return Q; // v1.4.58 (sonda_fps_trafico_gpu.py: more or fewer cars to measure what they cost)
   },

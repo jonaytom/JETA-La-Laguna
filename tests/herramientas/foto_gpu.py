@@ -15,6 +15,7 @@ async def main(url, name, x, z, up, tx, tz):
           d.GAME.state='play'; d.GAME.tod=window.__TOD||15; Object.assign(P,{x:tx,z:tz,y:d.heightAt(tx,tz)+.17}); __step(20); d.GAME.tod=window.__TOD||15;
           const g=d.heightAt(x,z); d.camera.position.set(x,g+up,z); d.camera.lookAt(tx,d.heightAt(tx,tz),tz); d.camera.updateMatrixWorld(); window.__noCam=true; __step(3);
           d.camera.position.set(x,g+up,z); d.camera.lookAt(tx,d.heightAt(tx,tz),tz); d.camera.updateMatrixWorld(); __step(0); }""", [x,z,up,tx,tz])
+        await pg.evaluate('''() => { const d=__dbg; for (let i = 0; i < 40; i++) { __step(1, 1/30); } }''')
         await pg.wait_for_timeout(500)
         await pg.screenshot(path=str(ROOT/'tests'/'shots'/('gpu_%s.jpg' % name)), type='jpeg', quality=75)
         await b.close()

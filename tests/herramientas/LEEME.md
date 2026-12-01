@@ -61,3 +61,10 @@ Pruebas completas (en `tests/`): `prueba_misiones.py [desde] [hasta]` juega sola
 - `sonda_calles_en.py x z [radio]` (v1.4.49): las calles que pasan cerca de un punto, con su ancho de ahora, `wMax`, `wMin`, `swMin` y su distancia.
 - `sonda_dep_raise.py` (v1.4.49): las calles hundidas o elevadas (DEP/RAISE) y cuántas conservan el ancho viejo.
 - `sonda_contador_fps.py` (v1.4.50): activa el contador de FPS de las opciones, deja correr el juego y dice qué pone y dónde (`shots/contador_fps.jpg`).
+- **`benchmark.py [--n 3] [--webgl] [--q alta] [--extra "&…"] [--etiqueta x]`** (v1.4.61): EL benchmark del juego (`src/12z_bench.js`): recorrido fijo a pie (Calle Obispo Rey Redondo) y en coche (Avenida de los Menceyes), misma semilla, lógica a pasos fijos, Chrome del PC con WebGPU y sin límite de FPS. Da FPS, mediana/p95/p99 del fotograma, % de lentos, CPU y memoria (tras recoger la basura), y lo guarda en `reportes/benchmark/`. Para comparar dos variantes, alternarlas pasada a pasada (`--n 1` varias veces) con el PC libre.
+- `sonda_tirones_gpu.py` (v1.4.61): la hora avanza deprisa (17→21:30 y 4→8:30) y luego se sube a un coche; apunta los fotogramas de más de 40 ms y qué cambió (mapa de reflejos, luna, pipelines nuevos y de qué objeto).
+- `perfil_cpu_gpu.py <carpeta web>` (v1.4.58): perfil de CPU de Chrome jugando con WebGPU (mejor con three sin minificar).
+- `sonda_fps_trafico_gpu.py [coches…]` (v1.4.58): FPS y coste por partes con distinto tráfico (no fija la semilla: para comparar, `benchmark.py`).
+- `sonda_llamadas_gpu.py` (v1.4.59): de qué son las llamadas de dibujo de un fotograma (pasada principal y sombra).
+- `sonda_consola_gpu.py` (v1.4.60): los avisos de la consola con WebGPU, agrupados, y las mallas con textura sin UV.
+- `sonda_memoria_geo.py` (v1.4.61): la geometría en RAM como la cuenta el auditor y la real (cada array una vez), por tipo de objeto.

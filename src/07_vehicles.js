@@ -1902,6 +1902,16 @@ function batchParked(cells, mat, geoOfModel, cc) {
     bm.sortObjects = false;
     bm.userData.noMerge = true;
     bm.matrixAutoUpdate = false;
+    // v1.4.61 (sonda_memoria_geo.py: 55 MB of geometry kept in memory): the models are copied in once here and never
+    // change (each car only picks one of them): once on the graphics card, the CPU copy goes, as the city's. Nothing casts
+    // rays at the parked cars
+    // (an empty array of the same type, not null: BatchedMesh and WebGPU read the array's type when drawing)
+    const free = function () {
+      this.array = new this.array.constructor(0);
+    };
+    for (const k in bm.geometry.attributes) bm.geometry.attributes[k].onUpload(free);
+    if (bm.geometry.index) bm.geometry.index.onUpload(free);
+    bm.raycast = () => {};
     scene.add(bm);
     return { bm, ids };
   };

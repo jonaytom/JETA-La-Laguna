@@ -24,7 +24,7 @@ MEASURE = """([x,z]) => new Promise(resolve => {
     const traffic=d.CARS.filter(c=>c.mode==='traffic'), motos=traffic.filter(c=>c.model&&c.model.moto);
     resolve({fps:+((frames.length-1)*1000/(frames.at(-1)-frames[0])).toFixed(1), ms_med:+q(.5).toFixed(1), p95:+q(.95).toFixed(1),
       llamadas:Math.round(avg(calls)), triangulos:Math.round(avg(tris)), cpu:P, trafico:traffic.length, motos:motos.length,
-      sombra_ms:+avg(sh.map(x=>x[0])).toFixed(2), sombra_llamadas:Math.round(avg(sh.map(x=>x[1]))), sombras_por_fotograma:+(sh.length/Math.max(1,frames.length)).toFixed(2), coches_cerca:traffic.filter(c=>Math.hypot(c.x-d.PLAYER.x,c.z-d.PLAYER.z)<150).length, peatones:d.PEDS.length});
+      cache_sombra:(d.SHADOW_CACHE||{}).n && [...d.SHADOW_CACHE.n], cache_on:(d.SHADOW_CACHE||{}).on, sombra_ms:+avg(sh.map(x=>x[0])).toFixed(2), sombra_llamadas:Math.round(avg(sh.map(x=>x[1]))), sombras_por_fotograma:+(sh.length/Math.max(1,frames.length)).toFixed(2), coches_cerca:traffic.filter(c=>Math.hypot(c.x-d.PLAYER.x,c.z-d.PLAYER.z)<150).length, peatones:d.PEDS.length});
   },6000); })"""
 
 async def measure(url, counts):
@@ -58,5 +58,5 @@ if __name__ == '__main__':
     h = functools.partial(Quiet, directory=str(ROOT/'dist'/'web'))
     with http.server.ThreadingHTTPServer(('127.0.0.1',0), h) as srv:
         threading.Thread(target=srv.serve_forever, daemon=True).start()
-        try: asyncio.run(measure(f'http://127.0.0.1:{srv.server_port}/?q=alta&gpu=webgpu', counts))
+        try: asyncio.run(measure(f'http://127.0.0.1:{srv.server_port}/?q=alta&gpu=webgpu' + __import__('os').environ.get('EXTRA', ''), counts))
         finally: srv.shutdown()
