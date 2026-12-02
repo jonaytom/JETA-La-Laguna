@@ -3,6 +3,15 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.80 — 2026-12-02 — Alpha 1.4.80: casas según su precio, con patio y con piscina y jacuzzi
+
+- **Las casas según su precio** (Jonay, 3-nov: «las otras casas tienen más habitaciones, patio, etc. según su calidad… la más cara debe tener una piscinita con jacuzzi»):
+  - La **casa de la Calle Viana** tiene, además, un patio de 5 m con suelo de barro, un limonero con limones, macetas y un banco. Con E en el banco, «tomar el fresco».
+  - El **ático de la Plaza del Adelantado** tiene una terraza de 7 m con piscina, un jacuzzi redondo con burbujas y dos tumbonas. Con E, «darte un chapuzón» o «meterte en el jacuzzi» (el que más salud da de la casa).
+  - El piso de San Agustín es un poco más grande y tiene estantería.
+  - El patio y la terraza se ven abiertos al cielo, y se pasa a ellos por una puerta desde el salón.
+- Prueba nueva: `prueba_casas_precio_1480.py` (se llega andando a todo en las dos casas).
+
 ## 1.4.79 — 2026-12-02 — Alpha 1.4.79: peluquerías, tiendas de ropa y gimnasios para cambiar de aspecto
 
 - **Cambiar de aspecto en la ciudad** (Jonay, 3-nov: «barberías donde cortarte el pelo a nuevo look… y gimnasios donde podrás cambiar tu cuerpo; la altura solo se elige al principio»): en la puerta de las peluquerías y barberías (pelo, color y barba, 25 €), de las tiendas de ropa (camiseta, pantalón y zapatillas, 40 €) y de los gimnasios (complexión, 120 €) sale el aviso con E. Se abre el mismo editor del personaje del principio, pero solo con lo que cambia ese local y con su precio. «Pagar» deja el cambio; «Salir sin cambiar» te deja como estabas y no cobra. Son los locales con cartel en la fachada (19 peluquerías, 69 tiendas de ropa y 6 gimnasios), con sus nombres de parodia (`12o_aspecto.js`).

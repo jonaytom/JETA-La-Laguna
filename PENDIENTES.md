@@ -56,7 +56,7 @@ Versión a versión, en este orden. Cada una con su rutina (pruebas, auditoría,
 10. **1.4.76** (hecha: muros de los solares de esquina, con fotos para Jonay; logros, primera tanda). La vida en casa y el pisito más grande pasan a la 1.4.77.
 10b. **1.4.77** (hecha: pisito con habitaciones y usar las cosas de casa).
 11. **1.4.78** (hecha: logros que faltaban, farolas que se doblan, guardar logros sin escribir en cada cuenta). Las sombras en cascada siguen el orden acordado: después de los BatchedMesh y de terminar WebGPU (pasos 1 y 2, con medidas en la tarjeta: con Jonay).
-12. **1.4.79** (hecha: cambiar de aspecto en peluquerías, tiendas de ropa y gimnasios). Después: hacer amigos y pareja; casas según su precio; física de baches y vuelcos; saltar vallas.
+12. **1.4.79** (hecha: cambiar de aspecto en peluquerías, tiendas de ropa y gimnasios). **1.4.80** (hecha: patio en Viana, piscina y jacuzzi en el ático). Después: hacer amigos y pareja; física de baches y vuelcos; saltar vallas.
 
 **Procesos del PC** (Jonay, 2-dic: «si ves algo raro de procesos que esté ralentizando la máquina, anótalo»): lo pesado eran las pruebas (`chrome-headless-shell`, ~70 % de CPU y 4,5 GB al dibujar por software, SwiftShader). Hay dos copias del conector de Blender (`blender-mcp.exe` con sus Python, desde las 19:53, sin consumo: una por sesión de Claude); se pueden cerrar si no se usa Blender. Microsoft Defender analiza lo que se genera (el juego compilado, los perfiles de Chrome de las pruebas): si se quiere, Jonay puede excluir `E:\Claude\GTA La Laguna\repo\dist` (es un ajuste de seguridad: lo decide él).
 
@@ -67,6 +67,7 @@ Versión a versión, en este orden. Cada una con su rutina (pruebas, auditoría,
 
 ### Avisos de auditoría v1.4.74–1.4.75 (APTO CON AVISOS)
 
+- 1.4.80: «`12l_casa.js` homeExtra() alloc-geo» (8): las piezas del patio y la piscina; se hacen al cargar (`CASA.build`), no al jugar. ⚡ Si molesta, juntar las cajas de cada casa en una sola geometría. Baloncesto 0,2 → 0,3 ms (la décima).
 - 1.4.79: Guanche 0,3 → 0,4 ms (la décima que va y viene); pintar 12,5 → 14,1 ms sin cambios en lo que se pinta (la 1.4.79 solo añade la tienda de aspecto, que no dibuja nada: variación de la medida).
 - 1.4.77: «`12l_casa.js` buildHome() alloc-geo»: las piezas nuevas de las casas (alfombra del dormitorio, azulejos); se hacen al cargar (`CASA.build`), no al jugar. Baloncesto y fútbol 0,2 → 0,3 ms (la décima de siempre); pintar 14,6 → 12,7 ms, lógica 1,7 → 1,95 ms.
 - 1.4.76: «`12n_logros.js` keep() json/storage»: guarda los logros en el navegador en cada cuenta (peleas, cosas rotas…; pasa pocas veces, nunca en cada fotograma). ⚡ Si molesta, guardar solo al conseguir una chapa y al guardar la partida. Pintar 13,6 → 14,6 ms (los muros nuevos de esquina: +100.000 vértices).
@@ -729,7 +730,7 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
   mañana y guarda partida), retrete, lavabo, ducha, cocinar. Compra en los supermercados (parodias que ya hay): los
   productos van a la nevera de tu casa; cocinar o comer de la nevera recupera salud (más que la comida de la calle y más
   barato). Cada acción con una animación sencilla o un fundido a negro con texto gracioso.
-- [ ] ● **Recrear todas las casas según su precio** (Jonay, 3-nov: «las otras casas tienen más habitaciones, patio, etc.
+- [~] ● v1.4.80 (la casa de Viana con patio —limonero, macetas, banco y cielo— y el ático del Adelantado con terraza, piscina, jacuzzi y tumbonas, cada uno con su E; San Agustín un poco más grande con estantería. Falta: más habitaciones en las caras, y llevar allí a los ligues cuando haya amigos y pareja) **Recrear todas las casas según su precio** (Jonay, 3-nov: «las otras casas tienen más habitaciones, patio, etc.
   según su calidad; hay que recrearlas todas; la más cara debe tener una piscinita con jacuzzi donde invitar a tus ligues»):
   cada casa de la inmobiliaria con su plano (más habitaciones, patio, terraza…), y la más cara con piscina pequeña y
   jacuzzi.

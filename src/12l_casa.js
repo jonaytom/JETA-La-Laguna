@@ -26,7 +26,7 @@ const CASA = (() => {
       f: 0.55,
       side: 1,
       price: 18000,
-      w: 11,
+      w: 12,
       d: 9,
       sub: 'En pleno casco: techos altos, balcón de madera y vecinas que lo saben todo.'
     },
@@ -37,8 +37,10 @@ const CASA = (() => {
       f: 0.5,
       side: -1,
       price: 32000,
-      w: 12,
+      w: 16,
       d: 9,
+      extra: 'patio', // v1.4.80: a patio of 5 m on the left (homeExtra)
+      extraW: 5,
       sub: 'Casa terrera de las de antes, con patio. Para la banda entera.'
     },
     {
@@ -48,8 +50,10 @@ const CASA = (() => {
       f: 0.3,
       side: 1,
       price: 55000,
-      w: 14,
+      w: 18,
       d: 10,
+      extra: 'piscina', // v1.4.80: a terrace with a little pool and a jacuzzi
+      extraW: 7,
       sub: 'Vistas al Ayuntamiento y a la plaza. Para los Defensores de La Laguna que han triunfado.'
     }
   ];
@@ -169,10 +173,18 @@ const CASA = (() => {
   // the flat: you come into the living room with the kitchen along the right wall; at the back, a partition with two
   // doorways, the bedroom (left) and the bathroom (right). Everything with collision and passages of a metre or more
   function buildHome(P, door) {
-    const w = P.w,
+    // v1.4.80 (Jonay, 3-nov: «las otras casas tienen más habitaciones, patio, etc. según su calidad… la más cara debe tener
+    // una piscinita con jacuzzi»): a home with an extra (P.extra) is wider; the usual plan goes on the right (its own
+    // group, shifted) and the extra on the left, through a doorway (homeExtra)
+    const E = P.extra ? P.extraW : 0,
+      w = P.w - E,
       d = P.d;
-    const r = roomShell(w, d, 3.2, woodTex(), 0xf0e2c8);
-    const g = r.g;
+    const R0 = roomShell(P.w, d, 3.2, woodTex(), 0xf0e2c8);
+    const gb = new THREE.Group();
+    gb.position.x = E / 2;
+    R0.g.add(gb);
+    const r = { ...R0, g: gb, x0: R0.x0 + E / 2 };
+    const g = gb;
     const { M, box, hw, hd } = buildHomePart1(w, d, g);
     const L = homeLayout(hw, hd);
     const W = (x1, z1, x2, z2) => COL.addSeg(r.x0 + x1, r.z0 + z1, r.x0 + x2, r.z0 + z2);
@@ -213,13 +225,13 @@ const CASA = (() => {
     box(0.5, 0.35, 0.5, 0xfff0c0, L.tvX - 1.9, 1.8, L.tvZ - 0.5, { emissive: 0xffd28a, emissiveIntensity: 1.2 });
     COL.addCirc(r.x0 + L.tvX - 1.9, r.z0 + L.tvZ - 0.5, 0.3);
     const post = textPlane(P.id === 'herradores' ? '¡BENCOMO!' : 'GUANCHE GUARRIORS', 1.4, 0.5, '#6b2a10', '#f2c46a', 'bold 34px Arial');
-    post.position.set(-hw + 0.05, 2.1, -hd + 3.2);
+    post.position.set(-hw + 0.05, 2.1, E ? -hd + 2.2 : -hd + 3.2);
     post.rotation.y = Math.PI / 2;
     g.add(post);
     const win = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(2.4, w * 0.22), 1.3), new THREE.MeshBasicMaterial({ color: 0x8ab8e0 }));
     win.position.set(-hw * 0.5, 1.9, -hd + 0.04);
     g.add(win);
-    if (w >= 12) {
+    if (w >= 12 && !E) {
       const bz = L.zp - 1.0;
       box(0.4, 1.9, 1.4, 0x5a3a22, -hw + 0.25, 0.95, bz);
       for (let i = 0; i < 3; i++) box(0.35, 0.04, 1.2, 0x3a2a1e, -hw + 0.25, 0.5 + i * 0.55, bz);
@@ -294,7 +306,109 @@ const CASA = (() => {
       ['toilet', at(tl.x - 0.8, tl.z), 0.8],
       ['wash', at(sk.x, sk.z - 0.75), 0.7]
     ];
+    if (E) homeExtra(P, R0, r, hw, hd, L, M, spots);
     HOMES[P.id] = { def, P, door, spots, tv: spots[0][1], bed: spots[1][1], con, led, scr };
+  }
+  /** v1.4.80: the wall between the home and its extra, with a doorway in the living room, and what the extra has: a patio
+   *  (terracotta floor, plants, a lemon tree, a bench, the sky through a skylight) or a terrace with a pool and a jacuzzi */
+  function homeExtra(P, R0, r, hw, hd, L, M, spots) {
+    const E = P.extraW,
+      g = R0.g,
+      xw = -P.w / 2 + E, // the dividing wall (in the room's own coords)
+      cx = -P.w / 2 + E / 2;
+    const box = (W, H, D, col, x, y, z, o) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), M(col, o));
+      m.position.set(x, y, z);
+      g.add(m);
+      return m;
+    };
+    const Wc = (x1, z1, x2, z2) => COL.addSeg(R0.x0 + x1, R0.z0 + z1, R0.x0 + x2, R0.z0 + z2);
+    const at = (x, z) => ({ x: R0.x0 + x, z: R0.z0 + z });
+    const d0 = L.zp - 1.7,
+      d1 = L.zp - 0.6; // the doorway (1,1 m), in the living room, clear of the dining table and the poster
+    box(0.12, 3.0, d0 + hd, 0xe9dcc2, xw, 1.6, (-hd + d0) / 2);
+    box(0.12, 3.0, hd - d1, 0xe9dcc2, xw, 1.6, (d1 + hd) / 2);
+    box(0.12, 0.9, d1 - d0, 0xe9dcc2, xw, 2.65, (d0 + d1) / 2);
+    Wc(xw, -hd, xw, d0);
+    Wc(xw, d1, xw, hd);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(E - 0.1, P.d - 0.1), M(P.extra === 'patio' ? 0xb8643c : 0xe8e2d4, { roughness: 0.6 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(cx, 0.145, 0);
+    g.add(floor);
+    // the sky over it (the ceiling of the room is closed: a light opening painted on it)
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(E - 0.8, P.d - 1.2), new THREE.MeshBasicMaterial({ color: 0xa8d4f2 }));
+    sky.rotation.x = Math.PI / 2;
+    sky.position.set(cx, 3.28, 0);
+    g.add(sky);
+    if (P.extra === 'patio') {
+      // a lemon tree in the middle, pots along the walls, a bench
+      box(0.25, 2.0, 0.25, 0x6b4a2a, cx, 1.1, 0.5);
+      const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0, 1), M(0x3f7a2c, { flatShading: true }));
+      crown.position.set(cx, 2.5, 0.5);
+      g.add(crown);
+      for (const [lx, lz] of [
+        [0.2, 0.3],
+        [-0.3, -0.2],
+        [0.35, -0.35]
+      ])
+        box(0.12, 0.12, 0.12, 0xf2d43a, cx + lx, 2.3 + lz * 0.5, 0.5 + lz);
+      COL.addCirc(R0.x0 + cx, R0.z0 + 0.5, 0.45);
+      for (const z of [-hd + 0.6, -hd + 2.2, hd - 0.6, hd - 2.2]) {
+        box(0.5, 0.45, 0.5, 0xa0522d, -P.w / 2 + 0.4, 0.37, z);
+        const pl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.4, 0), M(0x4f8a32, { flatShading: true }));
+        pl.position.set(-P.w / 2 + 0.4, 0.85, z);
+        g.add(pl);
+        COL.addCirc(R0.x0 - P.w / 2 + 0.4, R0.z0 + z, 0.35);
+      }
+      box(1.6, 0.45, 0.5, 0x8a5a32, cx + 0.6, 0.38, hd - 0.4);
+      box(1.6, 0.4, 0.08, 0x8a5a32, cx + 0.6, 0.75, hd - 0.12);
+      Wc(cx - 0.25, hd - 0.7, cx + 1.45, hd - 0.7);
+      spots.push(['patio', at(cx + 0.6, hd - 1.3), 0.9]);
+    } else {
+      // the pool: a raised basin with its water, and the round jacuzzi with bubbles
+      const px = cx,
+        pz = -hd + 2.6,
+        pw = E - 1.6,
+        pd = 3.6;
+      box(pw + 0.3, 0.6, pd + 0.3, 0xf4f1ea, px, 0.43, pz);
+      const water = new THREE.Mesh(
+        new THREE.PlaneGeometry(pw, pd),
+        new THREE.MeshStandardMaterial({ color: 0x2aa7d8, roughness: 0.05, metalness: 0.1, emissive: 0x0a3a55, emissiveIntensity: 0.4 })
+      );
+      water.rotation.x = -Math.PI / 2;
+      water.position.set(px, 0.74, pz);
+      g.add(water);
+      Wc(px - pw / 2 - 0.15, pz - pd / 2 - 0.15, px + pw / 2 + 0.15, pz - pd / 2 - 0.15);
+      Wc(px - pw / 2 - 0.15, pz + pd / 2 + 0.15, px + pw / 2 + 0.15, pz + pd / 2 + 0.15);
+      Wc(px - pw / 2 - 0.15, pz - pd / 2 - 0.15, px - pw / 2 - 0.15, pz + pd / 2 + 0.15);
+      Wc(px + pw / 2 + 0.15, pz - pd / 2 - 0.15, px + pw / 2 + 0.15, pz + pd / 2 + 0.15);
+      const jx = cx - 0.8,
+        jz = hd - 1.6;
+      const tub = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.7, 20), M(0xf4f1ea));
+      tub.position.set(jx, 0.48, jz);
+      g.add(tub);
+      const jw = new THREE.Mesh(
+        new THREE.CircleGeometry(0.9, 20),
+        new THREE.MeshStandardMaterial({ color: 0x6fd0ee, roughness: 0.1, emissive: 0x1a6a8a, emissiveIntensity: 0.5 })
+      );
+      jw.rotation.x = -Math.PI / 2;
+      jw.position.set(jx, 0.84, jz);
+      g.add(jw);
+      for (let i = 0; i < 9; i++) {
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), M(0xffffff, { roughness: 0.2 }));
+        const a = i * 2.4;
+        b.position.set(jx + Math.cos(a) * 0.55 * ((i % 3) / 3 + 0.3), 0.86, jz + Math.sin(a) * 0.55 * ((i % 3) / 3 + 0.3));
+        g.add(b);
+      }
+      COL.addCirc(R0.x0 + jx, R0.z0 + jz, 1.1);
+      // two sun loungers
+      // (on the far side from the doorway)
+      for (const lz of [0.75, 1.95]) {
+        box(1.8, 0.3, 0.7, 0xf2f2f2, cx - 2.4, 0.3, lz);
+        COL.addCirc(R0.x0 + cx - 2.4, R0.z0 + lz, 0.5);
+      }
+      spots.push(['pool', at(px, pz + pd / 2 + 0.85), 0.9], ['jacuzzi', at(jx + 1.75, jz), 0.8]);
+    }
   }
   /** v1.4.77: where everything goes in a home of half-width hw and half-depth hd (local coords, the door at z = −hd) */
   function homeLayout(hw, hd) {
@@ -509,7 +623,11 @@ const CASA = (() => {
     sofa: ['Tirarte un rato en el sofá', 'Te echas una siestita en el sofá con el telediario de fondo.', 15, 1],
     shower: ['Darte una ducha', 'Ducha de agua fría a lo bestia: ¡como nuevo, mi niño!', 10, 0.25],
     toilet: ['Ir al baño', 'Un rato en el trono leyendo el periódico de la semana pasada. Ahora sí.', 5, 0.25],
-    wash: ['Lavarte la cara', 'Te lavas la cara y te miras al espejo: el más guapo de Aguere.', 2, 0.05]
+    wash: ['Lavarte la cara', 'Te lavas la cara y te miras al espejo: el más guapo de Aguere.', 2, 0.05],
+    // v1.4.80: the patio and the terrace of the dearer homes
+    patio: ['Tomar el fresco en el patio', 'Un ratito al fresco bajo el limonero, oyendo a los vecinos discutir.', 8, 0.5],
+    pool: ['Darte un chapuzón en la piscina', '¡Al agua! Diez largos y una bomba que salpica hasta el Ayuntamiento.', 20, 0.5],
+    jacuzzi: ['Meterte en el jacuzzi', 'Burbujas, vistas a la plaza y relax: ni el Mencey vivía así.', 30, 1]
   };
   // the nearest thing you can use, standing at its spot
   function which(H) {

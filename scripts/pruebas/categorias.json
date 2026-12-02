@@ -379,6 +379,12 @@
     "prueba_aspecto_1478.py",
     "prueba_creador.py"
    ]
+  ],
+  [
+   "^src/12l_casa",
+   [
+    "prueba_casas_precio_1480.py"
+   ]
   ]
  ]
 }
