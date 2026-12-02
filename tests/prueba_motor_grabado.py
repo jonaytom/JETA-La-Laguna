@@ -24,14 +24,22 @@ async def run(pg) -> None:
       for (let i = 0; i < 40; i++) { d.ENGINE.update(1 / 30, c, d.AUDIO.ctx ? d.AUDIO.ctx.currentTime : 0); await new Promise((r) => setTimeout(r, 20)); }
       out.estado = d.MOTOR_REC.state;
       out.voces = d.ENGINE.state ? d.ENGINE.state.label : null;
+      out.oye = d.ENGINE.state.rec;
       d.exitCar(); c.remove();
+      // v1.4.71: a car too, with its own family
+      const c2 = new d.Car(null, 0x215e90, P.x + 3, P.z, 0, d.VMODELS.troceen);
+      d.enterCar(c2); c2.ctl.thr = 1;
+      for (let i = 0; i < 20; i++) { d.ENGINE.update(1 / 30, c2, d.AUDIO.ctx ? d.AUDIO.ctx.currentTime : 0); await new Promise((r) => setTimeout(r, 20)); }
+      out.oyeCoche = d.ENGINE.state.rec;
+      d.exitCar(); c2.remove();
       return JSON.stringify(out); }"""))
     print('motor', r)
     fam = r['familias']
-    ok1 = all(len(v) >= 2 and all(h > 0 and dur > 1 for h, dur in v) for v in fam.values()) and set(fam) == {'scooter', 'moto_v2', 'moto_4c'}
+    ok1 = all(len(v) >= 2 and all(h > 0 and dur > 1 for h, dur in v) for v in fam.values()) and {'scooter', 'moto_v2', 'moto_4c'} <= set(fam)
     m = r['motos']
     ok2 = m.get('fredom50') == 'scooter' and m.get('pci125') == 'scooter' and m.get('zyp750') == 'moto_4c' and m.get('np750z') == 'moto_v2'
-    ok3 = r['estado'] == 2
+    # (the family really heard: in v1.4.68 the oscillators were turned up again over the recording)
+    ok3 = r['estado'] == 2 and r['oye'] == 'moto_4c' and r['oyeCoche'] in fam
     print('BUCLES', 'OK' if ok1 else 'FALLA', '· FAMILIAS', 'OK' if ok2 else 'FALLA', '· CARGADOS EN EL JUEGO', 'OK' if ok3 else 'FALLA')
     if not (ok1 and ok2 and ok3):
         raise SystemExit('FALLA: motor grabado de las motos')

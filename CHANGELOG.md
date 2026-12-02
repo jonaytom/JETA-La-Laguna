@@ -3,6 +3,11 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.70 — 2026-12-02 — Alpha 1.4.70: motor grabado también en los coches
+
+- **Arreglo: la moto sonaba grabada y sintetizada a la vez** (fallo de la 1.4.68): con la grabación sonando, los osciladores se callaban y las líneas siguientes los volvían a subir. Ahora el motor sintetizado solo suena cuando no hay grabación. La prueba comprueba qué familia se oye de verdad (`ENGINE.state.rec`).
+- **Los coches también suenan con grabaciones** (Jonay: «sonido a coches y motos»): coche de gasolina (Renault 19 al ralentí y a ~2.500 rpm, y otro a vueltas medias), V8 (Mustang de 1985 al ralentí, acelerones de un superdeportivo), diésel para todoterrenos y furgonetas (un 4x4 al ralentí y alto) y camión y guagua (bucles de qubodup); los eléctricos siguen con su silbido. Se quedan del sintetizador el turbo y los petardeos. 281 KB de bucles. `?motorsintetico=1`: el de antes. Créditos al día.
+
 ## 1.4.69 — 2026-12-02 — Alpha 1.4.69: crea tu personaje
 
 - **Creador de personaje al empezar** (Jonay, 3-nov y 1-dic): NUEVA PARTIDA abre «Tu personaje» (`08c_creador.js`) con lo que el juego ya tiene: hombre o mujer, las 7 complexiones de Blender, los 6 tonos de piel, los peinados (corto, rapado, largo, moño, corto de chica o calvo), 10 colores de pelo, barba, altura de 1,46 a 1,98 m y los colores de camiseta, pantalón y zapatillas; nombre y apodo («Ayoze» y «El Chopa»; si es mujer, «Nayra» —provisional— y «La Chopa»). ALEATORIO y EL CHOPA (lo de por defecto). La cámara se pone delante del personaje, mirando al lado más despejado; cada cambio rehace el cuerpo al momento.

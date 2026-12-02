@@ -85,6 +85,11 @@ function motoFamily(car) {
   const cat = (car.model && car.model.cat) || '';
   return /Ciclomotor|Scooter/i.test(cat) ? 'scooter' : /Deportiva/i.test(cat) ? 'moto_4c' : 'moto_v2';
 }
+// v1.4.71: the cars too, by the kind of engine of their profile (the electric one keeps its synthesized whine)
+const REC_FAMILY = { gas: 'gasolina', v8: 'v8', diesel: 'diesel', bigdiesel: 'camion' };
+function recFamily(car, P) {
+  return P.kind === 'moto' ? motoFamily(car) : REC_FAMILY[P.kind] || null;
+}
 /** loads the loops once (the first time a motorbike is ridden); never throws */
 async function motorRecLoad(ctx) {
   MOTOR_REC.state = 1;
@@ -297,9 +302,12 @@ const ENGINE = (() => {
       return;
     }
     const f = (S.rpm / 60) * (P.cyl / 2) * ENG_PITCH; // firing frequency (×ENG_PITCH: deeper)
-    // v1.4.68: a motorbike with its recordings ready: the loops instead of the oscillators (the pops stay)
-    if (k === 'moto' && MOTOR_REC.on && MOTOR_REC.state === 0) motorRecLoad(ctx);
-    const set = k === 'moto' && MOTOR_REC.on && MOTOR_REC.state === 2 ? MOTOR_REC.sets[motoFamily(car)] : null;
+    // v1.4.68: with its recordings ready, the loops instead of the oscillators (the pops and the turbo stay); v1.4.71: every
+    // vehicle with a recorded family, not only the motorbikes
+    const fam = MOTOR_REC.on ? recFamily(car, P) : null;
+    if (fam && MOTOR_REC.state === 0) motorRecLoad(ctx);
+    const set = fam && MOTOR_REC.state === 2 ? MOTOR_REC.sets[fam] : null;
+    S.rec = set ? fam : ''; // (the family heard, for the tests: prueba_motor_grabado.py)
     if (set) {
       const f0 = (P.idle / 60) * (P.cyl / 2) * ENG_PITCH,
         hz = (f / f0) * set[0].hz; // the same rise over idle, in the scale of the recordings
@@ -307,28 +315,31 @@ const ENGINE = (() => {
       while (i < set.length - 2 && hz > set[i + 1].hz) i++;
       const j = Math.min(set.length - 1, i + 1),
         w = j === i ? 0 : Math.min(1, Math.max(0, (hz - set[i].hz) / (set[j].hz - set[i].hz)));
-      const lv = 0.55 * (0.6 + 0.4 * L) * (S.shiftT > 0.12 ? 0.7 : 1);
+      const lv = (k === 'moto' ? 0.55 : k === 'bigdiesel' ? 0.6 : 0.45) * (0.6 + 0.4 * L) * (S.shiftT > 0.12 ? 0.7 : 1);
       recVoice(ctx, N.rv[0], set, i, hz / set[i].hz, lv * (1 - w), t);
       recVoice(ctx, N.rv[1], set, j, hz / set[j].hz, lv * w, t);
       N.rlp.frequency.setTargetAtTime(1800 + 7000 * L + 3000 * rn, t, 0.05);
-      for (const q of [N.g1, N.g2, N.g3, N.gn, N.amg, N.cg, N.tg]) q.gain.setTargetAtTime(0, t, 0.05);
+      for (const q of [N.g1, N.g2, N.g3, N.gn, N.amg, N.cg]) q.gain.setTargetAtTime(0, t, 0.05);
     } else recOff(t);
     N.o1.frequency.setTargetAtTime(f, t, tc);
     N.o2.frequency.setTargetAtTime(f * 0.5, t, tc);
     N.o3.frequency.setTargetAtTime(f * 2, t, tc);
     const heavy = k === 'v8' || k === 'bigdiesel' || k === 'diesel';
-    N.g1.gain.setTargetAtTime(0.5 + 0.25 * L, t, tc);
-    N.g2.gain.setTargetAtTime(heavy ? 0.55 + 0.25 * L : 0.18, t, tc);
-    N.g3.gain.setTargetAtTime((k === 'moto' ? 0.45 : k === 'gas' ? 0.22 : 0.08) * P.bright * (0.5 + rn), t, tc);
-    N.bp.frequency.setTargetAtTime(f * 3 + 200, t, tc);
-    N.gn.gain.setTargetAtTime((0.15 + 0.6 * L) * (k === 'moto' ? 1.4 : 1), t, tc);
-    N.drive.gain.setTargetAtTime(0.6 + 1.6 * L * (k === 'v8' || k === 'moto' ? 1.3 : 1), t, tc);
-    N.lp.frequency.setTargetAtTime((250 + 2200 * rn * P.bright + 1400 * L) * (k === 'bigdiesel' ? 0.6 : 1), t, tc);
-    // diesel clatter
-    const dz = k === 'diesel' ? 0.05 : k === 'bigdiesel' ? 0.08 : 0;
-    N.am.frequency.setTargetAtTime(f, t, tc);
-    N.amg.gain.setTargetAtTime(dz, t, tc);
-    N.cg.gain.setTargetAtTime(dz * (0.6 + 0.4 * (1 - rn)), t, tc);
+    // (v1.4.70: only without a recording: before, these turned the muted oscillators up again, both sounded at once)
+    if (!set) {
+      N.g1.gain.setTargetAtTime(0.5 + 0.25 * L, t, tc);
+      N.g2.gain.setTargetAtTime(heavy ? 0.55 + 0.25 * L : 0.18, t, tc);
+      N.g3.gain.setTargetAtTime((k === 'moto' ? 0.45 : k === 'gas' ? 0.22 : 0.08) * P.bright * (0.5 + rn), t, tc);
+      N.bp.frequency.setTargetAtTime(f * 3 + 200, t, tc);
+      N.gn.gain.setTargetAtTime((0.15 + 0.6 * L) * (k === 'moto' ? 1.4 : 1), t, tc);
+      N.drive.gain.setTargetAtTime(0.6 + 1.6 * L * (k === 'v8' || k === 'moto' ? 1.3 : 1), t, tc);
+      N.lp.frequency.setTargetAtTime((250 + 2200 * rn * P.bright + 1400 * L) * (k === 'bigdiesel' ? 0.6 : 1), t, tc);
+      // diesel clatter
+      const dz = k === 'diesel' ? 0.05 : k === 'bigdiesel' ? 0.08 : 0;
+      N.am.frequency.setTargetAtTime(f, t, tc);
+      N.amg.gain.setTargetAtTime(dz, t, tc);
+      N.cg.gain.setTargetAtTime(dz * (0.6 + 0.4 * (1 - rn)), t, tc);
+    }
     // turbo
     const boost = P.turbo * Math.max(0, rn - 0.2) * L;
     N.tw.frequency.setTargetAtTime(1600 + 4200 * rn, t, 0.15);
