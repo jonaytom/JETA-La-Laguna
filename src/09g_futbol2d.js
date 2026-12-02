@@ -110,8 +110,58 @@ const FUTBOL2D = (() => {
       dive: 0,
       think: 0,
       tx: 0,
-      ty: 0
+      ty: 0,
+      chase: 0, // v1.4.72: beaten by the man with the ball, chasing him at full speed
+      cards: 0, // v1.4.72: yellow cards (two: sent off)
+      stats: { tiros: 0, goles: 0, asist: 0, robos: 0 } // v1.4.72: for the end screen and the player of the match
     };
+  }
+  // v1.4.72 (Jonay, 3-nov: «al principio del partido te dirá quién es el árbitro y su nivel de rigurosidad; el más riguroso
+  // pita el 90 % de las entradas por detrás como falta y saca más tarjetas»): a referee per match (invented names); his
+  // strictness 0–1 decides how often a tackle from behind is a foul (up to 90 %), the cards and the sending-offs (Jonay:
+  // the tackles from the front are never a foul; two cards can be a sending-off). The same for you and for the rivals
+  const REFS = [
+    'Pitagorín Pérez',
+    'Don Silbato Ramírez',
+    'Mateo Lahozno',
+    'Gil Manzanal',
+    'Tete Tarjetas',
+    'Undiano del Pito',
+    'Paco Ojoavizor',
+    'Chema Ciego'
+  ];
+  const REF_KIND = ['deja jugar', 'permisivo', 'normal', 'estricto', 'muy estricto'];
+  function pickReferee() {
+    const rigor = Math.random();
+    return { name: pick(REFS), rigor, kind: REF_KIND[Math.min(4, Math.floor(rigor * 5))] };
+  }
+  /** is p coming at v from behind? (from where v is not looking: the back half, with a margin) */
+  function fromBehind(p, v) {
+    const dx = p.x - v.x,
+      dy = p.y - v.y,
+      L = Math.hypot(dx, dy) || 1;
+    return (dx * Math.cos(v.dir) + dy * Math.sin(v.dir)) / L < -0.35;
+  }
+  /** a tackle from behind the referee whistles: free kick, maybe a card; a second one sends the player off */
+  function foulBehind(p, v) {
+    const R = st.ref;
+    if (!st.sp) st.sp = { p: v, kind: 'banda', t: 0 };
+    foul(p, v);
+    if (Math.random() < 0.15 + 0.6 * R.rigor) {
+      p.cards++;
+      if (p.cards >= 2) {
+        banner('¡EXPULSADO! ' + p.name, '#ff4b4b', 1.8);
+        const i = st.p.indexOf(p);
+        if (i >= 0) st.p.splice(i, 1);
+        if (st.ctl === p) st.ctl = null;
+      } else banner('¡AMARILLA! ' + p.name, '#ffd400', 1.4);
+    }
+  }
+  /** v1.4.72: the last touch and the last pass of a mate before it (for the goals and their assists) */
+  function noteTouch(p) {
+    const T = st.touch;
+    if (T && T.p !== p) st.passFrom = T.p.team === p.team ? { p: T.p, t: st.time0 } : null;
+    st.touch = { p, t: st.time0 };
   }
   function kickoff(team) {
     // everybody in his own half, the ball on the spot for «team»
@@ -137,6 +187,7 @@ const FUTBOL2D = (() => {
   }
   function give(p) {
     const b = st.ball;
+    noteTouch(p);
     b.owner = p;
     b.x = p.x;
     b.y = p.y;
@@ -178,6 +229,7 @@ const FUTBOL2D = (() => {
     const gy = goalY(p.team);
     b.shot =
       p.role !== 'gk' && Math.abs(gy - p.y) < 30 && Math.sign(gy - p.y) === Math.sign(b.vy) && speed > 11 ? { team: p.team, saved: false } : null;
+    if (b.shot) p.stats.tiros++;
   }
   function shootAI(p) {
     const gy = goalY(p.team),
@@ -245,8 +297,19 @@ const FUTBOL2D = (() => {
       tx = PW / 2 + (p.x - PW / 2) * 0.6 + Math.sin(st.time0 * 1.3 + p.idx) * 3;
       ty = gy;
       run = dg > 14 && p.turbo > 0.3;
-      let press = 99;
-      for (const r of rivals(p)) press = Math.min(press, D(p, r));
+      let press = 99,
+        pr = null;
+      for (const r of rivals(p))
+        if (D(p, r) < press) {
+          press = D(p, r);
+          pr = r;
+        }
+      // v1.4.72 (Jonay: «los enemigos también deben hacer regates más a menudo, que evitan las entradas»): pressed, the rival
+      // with the ball swerves away from the man coming at him, more often on the higher levels
+      if (p.team === 1 && pr && press < 1.6 && !(p.drib > 0) && p.turbo > 0.15 && Math.random() < dt * (0.5 + 2.5 * p.lv)) {
+        const away = Math.atan2(p.y - pr.y, p.x - pr.x);
+        dribble(p, away + (Math.random() < 0.5 ? 0.9 : -0.9));
+      }
       if (p.think <= 0) {
         p.think = 0.25;
         if (dg < 15 + 6 * p.lv && Math.abs(p.x - PW / 2) < 13 && Math.random() < 0.35 + 0.4 * p.lv) shootAI(p);
@@ -273,6 +336,11 @@ const FUTBOL2D = (() => {
         tx = b.x + b.vx * 0.25;
         ty = b.y + b.vy * 0.25;
         run = D(p, b) > 3;
+        // v1.4.72 (Jonay: «los defensores deberían usar más el turbo, especialmente si los rebasas y corren por detrás… y
+        // más en niveles más altos»): beaten (the man with the ball nearer their goal), they run flat out to catch him
+        const og = ownY(p.team);
+        p.chase = own === false && Math.abs(b.owner.y - og) < Math.abs(p.y - og) - 0.5 ? 1 : 0;
+        if (p.chase) run = true;
       } else if (own === false && rank <= 2 && Math.abs(goalY(1 - p.team) - b.owner.y) < 18) {
         // v0.89 (Jonay): help defence: one more closes the way to goal
         const gy = goalY(1 - p.team);
@@ -296,7 +364,12 @@ const FUTBOL2D = (() => {
   function tackle(p, v, chance) {
     if (!v || v.down > 0 || st.sp || v.drib > 0) return;
     p.kickCD = 0.6;
+    if (st.ref && fromBehind(p, v) && Math.random() < 0.9 * st.ref.rigor) {
+      foulBehind(p, v);
+      return;
+    }
     if (Math.random() < chance) {
+      p.stats.robos++;
       const b = st.ball;
       b.owner = null;
       b.vx = (b.x - v.x) * 3 + (p.x < v.x ? 2 : -2);
@@ -498,6 +571,12 @@ const FUTBOL2D = (() => {
       }
       if (!st.sp && !(b.owner && b.owner.drib > 0) && hyp(b.x - p.x, b.y - p.y) < 0.95 && b.z < 0.8) {
         const v = b.owner;
+        // (v1.4.72: a slide from behind, whistled by the referee as strict as he is)
+        if (v && v.team !== p.team && st.ref && fromBehind(p, v) && Math.random() < 0.9 * st.ref.rigor) {
+          foulBehind(p, v);
+          return;
+        }
+        if (v && v.team !== p.team) p.stats.robos++;
         if (v && v.team !== p.team) {
           v.down = 0.8;
           v.kickCD = 0.8;
@@ -562,7 +641,7 @@ const FUTBOL2D = (() => {
         mx = dx / L;
         my = dy / L;
       }
-      run = a.run && p.turbo > 0.2;
+      run = a.run && p.turbo > (p.chase ? 0.02 + 0.15 * (1 - p.lv) : 0.2); // (v1.4.72: chasing a man who beat them, down to the last drop)
     }
     if (p.role !== 'gk') sp = (run ? 7.6 : 5.6) * (p.team === 1 ? 0.78 + 0.25 * p.lv : 1) * (st.ball.owner === p ? 0.9 : 1);
     p.vx = lerp(p.vx, mx * sp, 0.2);
@@ -607,7 +686,7 @@ const FUTBOL2D = (() => {
           if (Math.abs(da) < 0.7) a += da * 0.6;
         }
         kick(p, a, 11 + pw * 9, pw < 0.35 ? 0.6 : 0.6 + ((pw - 0.35) / 0.65) * 7.2);
-        st.aft = 0.6;
+        st.aft = 0.9; // (v1.4.72, Jonay: «el efecto al chutar es difícil»: more time to bend it after the kick)
         if (st.ev) st.ev.shot = true;
       } // v0.79: full power rises over the bar near the goal and dips under it from ~22 m
       if (hit('vP')) st.pcharge = 0.001;
@@ -916,6 +995,13 @@ const FUTBOL2D = (() => {
   function goal(t) {
     st.sp = null;
     st.score[t]++;
+    // (v1.4.72: the scorer and the last pass of a mate, for the stats)
+    const k = st.ball.kicker;
+    if (k && k.team === t) {
+      k.stats.goles++;
+      const A = st.passFrom;
+      if (A && A.p !== k && A.p.team === t && st.time0 - A.t < 3) A.p.stats.asist++;
+    }
     st.phase = 'goal';
     st.pt = 2.4;
     st.next = 1 - t;
@@ -942,6 +1028,7 @@ const FUTBOL2D = (() => {
     if (st.phase === 'ready') {
       if (hit('vS') || hit('vP') || st.auto) {
         st.phase = 'play';
+        if (st.ref && !st.tut) banner(`ÁRBITRO: ${st.ref.name.toUpperCase()} (${st.ref.kind.toUpperCase()})`, '#fff', 2.5);
         snd('whistle');
       }
       return;
@@ -1604,7 +1691,29 @@ const FUTBOL2D = (() => {
       MINI.rows(cx, W, rows, 74);
       if (Math.floor(st.time0 * 2) % 2 === 0) txt(`${miniActionLabel('f_punch', 'clic izq.').toUpperCase()} PARA EMPEZAR`, W / 2, 184, 7, '#7fe08a');
     }
-    if (st.phase === 'end') MINI.endScreen(cx, W, st.score);
+    if (st.phase === 'end') {
+      MINI.endScreen(cx, W, st.score);
+      // v1.4.72 (Jonay, 3-nov: «estadísticas… robos, tiros, goles, pases de gol y el mejor jugador»)
+      const sum = (t, k) => st.p.reduce((a, q) => a + (q.team === t ? q.stats[k] : 0), 0);
+      let best = null,
+        bv = 0;
+      for (const q of st.p) {
+        const v = q.stats.goles * 3 + q.stats.asist * 2 + q.stats.robos + q.stats.tiros * 0.5;
+        if (v > bv) ((bv = v), (best = q));
+      }
+      txt(
+        `TIROS ${sum(0, 'tiros')}-${sum(1, 'tiros')} · ROBOS ${sum(0, 'robos')}-${sum(1, 'robos')} · PASES DE GOL ${sum(0, 'asist')}-${sum(1, 'asist')}`,
+        W / 2,
+        146,
+        6,
+        '#ddd'
+      );
+      if (best) {
+        const S = best.stats;
+        txt(`JUGADOR DEL PARTIDO: ${best.name}`, W / 2, 160, 7, '#ffd400');
+        txt(`${S.goles} goles · ${S.asist} pases de gol · ${S.robos} robos · ${S.tiros} tiros`, W / 2, 172, 6, '#ddd');
+      }
+    }
     if (st.fade > 0) {
       cx.fillStyle = `rgba(0,0,0,${st.fade})`;
       cx.fillRect(0, 0, W, H);
@@ -1764,6 +1873,7 @@ const FUTBOL2D = (() => {
     for (let i = 0; i < FORM.length; i++) st.p.push(mkPlayer(t0[i] || { name: 'JUG ' + (i + 1) }, 0, i, k0));
     for (let i = 0; i < FORM.length; i++) st.p.push(mkPlayer(t1[i] || { name: 'RIV ' + (i + 1) }, 1, i, k1));
     for (const q of st.p) q.lv = q.team === 1 ? (opt.lv ?? 0.5) : (opt.mateLv ?? 0.6);
+    st.ref = pickReferee();
     prewarmSprites(); // v1.2.4 (auditor: «futbol prepara dibujos mientras se juega»): every sprite drawn before the first frame
     kickoff(0);
     st.ctl = st.p.find((q) => q.team === 0 && q.role === 'fwd');

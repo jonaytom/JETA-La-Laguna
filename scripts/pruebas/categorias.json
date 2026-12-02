@@ -310,6 +310,24 @@
    [
     "prueba_motor_grabado.py"
    ]
+  ],
+  [
+   "^src/09g_futbol2d",
+   [
+    "prueba_futbol_arbitro.py"
+   ]
+  ],
+  [
+   "^src/07c_danos|^src/07_vehicles",
+   [
+    "prueba_danos_coche.py"
+   ]
+  ],
+  [
+   "^src/08c_creador|^src/12e_save|^src/11_hud",
+   [
+    "prueba_creador.py"
+   ]
   ]
  ]
 }

@@ -223,25 +223,9 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
 
 - [x] v1.4.60 **Piernas desplazadas al saltar en el baloncesto** (Jonay, 30-nov, capturas en pausa del tapón): la fila de saltos del pack traía la parte de abajo 3 px a la izquierda; corregido al montar la hoja y las animaciones.
 
-- [ ] ◐ **Estadísticas al acabar el partido y jugador del partido** (Jonay, 3-nov): basket: tiros intentados y anotados,
+- [~] ◐ v1.4.72 (fútbol: tiros, robos, pases de gol y jugador del partido; falta el baloncesto) **Estadísticas al acabar el partido y jugador del partido** (Jonay, 3-nov): basket: tiros intentados y anotados,
   triples, robos, tapones, rebotes y el MVP; fútbol: robos, tiros, goles, pases de gol (el último pase de un compañero 2–3 s
   antes del gol) y el mejor jugador. Pantalla al final, por equipos y por jugador, con los nombres y dorsales de arriba.
-- [ ] ◐ **Fútbol: los defensas usan el turbo y hacen entradas por detrás** (Jonay, 3-nov: «los defensores deberían usar
-  más el turbo, especialmente si los rebasas y corren por detrás… y más en niveles más altos; si es necesario, gastarlo
-  para tratar de evitar el gol; y también entradas por detrás, que pueden pitar como falta»): cuando el delantero les
-  supera y van detrás, turbo hasta alcanzarle (más ganas en los niveles altos y si va solo hacia la portería); entrada por
-  detrás: si llega, puede quitar el balón o hacer falta (tiro libre, tarjeta si es muy clara).
-  - Jonay (3-nov): las entradas por delante nunca son falta. Dos faltas con tarjeta pueden acabar en expulsión según el
-    árbitro.
-- [ ] ◐ **Fútbol: árbitros con su manera de pitar** (Jonay, 3-nov: «al principio del partido te dirá quién es el árbitro y su
-  nivel de rigurosidad; el más riguroso pita el 90 % de las entradas por detrás como falta y saca más tarjetas»): cada
-  partido sale un árbitro inventado (nombre parodia) con su rigurosidad (de «deja jugar» a «muy estricto»), que se anuncia
-  al empezar. Según ella: probabilidad de pitar una entrada por detrás (hasta el 90 %), de sacar tarjeta y de expulsar con
-  la segunda. Vale para ti y para el rival.
-- [ ] ◐ **Fútbol: el rival regatea más y el efecto del tiro es difícil** (Jonay, 3-nov: «el efecto al chutar es difícil; los
-  enemigos también deben hacer regates más a menudo, que evitan las entradas»): los rivales con balón amagan y regatean
-  (quiebro o caño) cuando les entras, más en los niveles altos; y repasar cómo se da efecto al tiro para que sea más fácil
-  (más margen al girar mientras cargas, o con una tecla), con una línea que enseñe la curva.
 
 - [ ] ● **Baloncesto con el kit de personajes de GandalfHardcore** (Jonay, 27-oct, pregunta): diseñar camisetas de
   tirantes por capas y hacer nosotros los combos de mates con las mismas piezas.
@@ -1068,6 +1052,22 @@ En cada paso: interruptor para medirlo, benchmark alterno, prueba con `?gpu=webg
   - Pasos: probar 2 o 3 frases de El Blanco con cada modelo (normal, gritando, riendo) y que Jonay elija; luego una herramienta que lea los diálogos de `12_*.js`, genere los audios por personaje y emoción y los deje junto a la radio; el juego los reproduce con el subtítulo.
 ## Hecho
 
+- [x] v1.4.72 (regates del rival; efecto con más margen tras chutar; falta la línea que enseñe la curva) **Fútbol: el rival regatea más y el efecto del tiro es difícil** (Jonay, 3-nov: «el efecto al chutar es difícil; los
+  enemigos también deben hacer regates más a menudo, que evitan las entradas»): los rivales con balón amagan y regatean
+  (quiebro o caño) cuando les entras, más en los niveles altos; y repasar cómo se da efecto al tiro para que sea más fácil
+  (más margen al girar mientras cargas, o con una tecla), con una línea que enseñe la curva.
+- [x] v1.4.72 **Fútbol: árbitros con su manera de pitar** (Jonay, 3-nov: «al principio del partido te dirá quién es el árbitro y su
+  nivel de rigurosidad; el más riguroso pita el 90 % de las entradas por detrás como falta y saca más tarjetas»): cada
+  partido sale un árbitro inventado (nombre parodia) con su rigurosidad (de «deja jugar» a «muy estricto»), que se anuncia
+  al empezar. Según ella: probabilidad de pitar una entrada por detrás (hasta el 90 %), de sacar tarjeta y de expulsar con
+  la segunda. Vale para ti y para el rival.
+- [x] v1.4.72 **Fútbol: los defensas usan el turbo y hacen entradas por detrás** (Jonay, 3-nov: «los defensores deberían usar
+  más el turbo, especialmente si los rebasas y corren por detrás… y más en niveles más altos; si es necesario, gastarlo
+  para tratar de evitar el gol; y también entradas por detrás, que pueden pitar como falta»): cuando el delantero les
+  supera y van detrás, turbo hasta alcanzarle (más ganas en los niveles altos y si va solo hacia la portería); entrada por
+  detrás: si llega, puede quitar el balón o hacer falta (tiro libre, tarjeta si es muy clara).
+  - Jonay (3-nov): las entradas por delante nunca son falta. Dos faltas con tarjeta pueden acabar en expulsión según el
+    árbitro.
 - [x] v1.4.71 **Coches que se van rompiendo: humo, menos potencia y fuego** (Jonay, 23-nov: «los coches también tienen durabilidad, ¿no? Cuando estén a punto de romperse deberían soltar humo y correr menos cada vez según el % que les falte por debajo del 50 %, hasta pararse… cuanto más cerca del 0, más humo y más oscuro, hasta llegar a pegarse fuego»). Hoy (`07_vehicles.js`): `car.health` baja con los golpes y a 0 el motor deja de tirar; `smokeT` existe pero no se usa.
   - Por debajo del 50 %: potencia y velocidad punta bajando con lo que falte (al 0 %, parado); humo del capó con partículas que van de gris claro a negro y salen más cuanto menos vida; cerca del 0, fuego en el motor (y quizá explosión a los pocos segundos, con aviso para salir).
   - Que se vea la vida del coche en el velocímetro (una barrita) y que suene el motor cada vez más «tocado» (10e_motor.js).

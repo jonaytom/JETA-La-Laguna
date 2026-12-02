@@ -3,6 +3,15 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.72 — 2026-12-02 — Alpha 1.4.72: fútbol con árbitro, tarjetas y estadísticas
+
+- **Árbitros con su manera de pitar** (Jonay, 3-nov): cada partido sale un árbitro inventado (Pitagorín Pérez, Don Silbato Ramírez, Tete Tarjetas…) con su rigor, de «deja jugar» a «muy estricto», que se anuncia al empezar.
+- **Entradas por detrás y tarjetas**: una entrada (de pie o en plancha) por la espalda del que lleva el balón puede ser falta según el árbitro, hasta el 90 % con el más estricto; puede caer amarilla y con la segunda, expulsión (el equipo sigue con uno menos). Las entradas por delante nunca son falta (Jonay). Vale para ti y para el rival.
+- **Los defensas usan el turbo cuando los rebasas** (Jonay: «especialmente si los rebasas y corren por detrás… y más en niveles más altos»): corren a tope hasta alcanzarte, gastando el turbo hasta el final cuanto más alto es el nivel.
+- **El rival regatea más** (Jonay: «los enemigos también deben hacer regates más a menudo, que evitan las entradas»): cuando le entras, se va hacia un lado, más a menudo en los niveles altos.
+- **Efecto del tiro más fácil** (Jonay: «el efecto al chutar es difícil»): más tiempo para darle efecto después de chutar (0,6 → 0,9 s).
+- **Estadísticas al acabar el partido** (Jonay, 3-nov): tiros, robos y pases de gol de cada equipo y el jugador del partido con sus goles, pases de gol, robos y tiros. Prueba nueva: `prueba_futbol_arbitro.py`.
+
 ## 1.4.71 — 2026-12-02 — Alpha 1.4.71: los coches se van rompiendo
 
 - **Coches que se rompen: menos potencia, humo y fuego** (Jonay, 23-nov: «cuando estén a punto de romperse deberían soltar humo y correr menos cada vez según el % que les falte por debajo del 50 %, hasta pararse… cuanto más cerca del 0, más humo y más oscuro, hasta llegar a pegarse fuego»; `07c_danos.js`):
