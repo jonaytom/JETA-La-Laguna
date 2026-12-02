@@ -3,6 +3,12 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.84 — 2026-12-02 — Alpha 1.4.84: el tranvía por el centro, fanfarria de logro y tonos de móvil
+
+- **El tranvía, por el centro de la avenida** (Jonay: «el tranvía va descentrado… está desplazado a un lado»): la línea del tranvía del mapa iba un par de metros fuera del centro de las dos calzadas que la flanquean; ahora, allí donde tiene una calzada a cada lado, va justo por el medio, con el cambio suavizado al entrar y salir de la avenida.
+- **Una musiquita para los logros** (Jonay: «me gustaría más una musiquita estilo la de misión completada pero distinta»): una fanfarria corta, alegre y en tono mayor (la de misión es menor y funky), que para la radio un momento.
+- **Tonos de móvil para elegir** (Jonay: «el ruido del móvil no me gusta, sugiéreme varios y elegimos»): en Opciones, «Tono del móvil»: Clásico, Marimba, Timple o Vibración; al pulsar uno suena de muestra.
+
 ## 1.4.83 — 2026-12-02 — Alpha 1.4.83: motores sintetizados para cada coche, soportales de la Trinidad y su señalización
 
 - **Motores hechos por nosotros, uno por tipo de coche** (Jonay: «los ruidos de coche son una birria… haz los sonidos tú mismo… haz más versiones para que cubran más variantes»): los bucles del motor ya no son grabaciones, se generan al cargar a partir de cómo suena un motor de verdad:

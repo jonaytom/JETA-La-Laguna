@@ -44,6 +44,17 @@ audita y publica. Al terminar cada encargo, dejar dicho qué archivos cambian y 
    pretil o un banco y pasarlo por encima. Con ella, Claude hace la parte del juego (ver la altura de lo que hay delante
    y pasar al otro lado). Puede salir de Mixamo («Jump Over», «Vault») o hacerse a mano.
 
+<!-- ENTREGA_CODEX_BLENDER -->
+### Entrega de Codex · 2-dic
+
+- **[Índice para el programador](../Blender/Encargos%20para%20programador/LEEME.md)** en la carpeta local Blender/Encargos para programador. Ahí están las rutas, notas de exportación, los .blend y los datos de faros, collar, tacones, falda sentada, motos lejanas, gorras, cuerpo infantil y salto de valla.
+- El índice identifica los assets 2D existentes de Boca Papa y el resultado del muestreo de falda. En 28 de las 90 poses aún quedan cruces puntuales. Los estados de integración y publicación los actualiza el programador.
+- **[Top y camisa](../Blender/ropa/Top%20palabra%20de%20honor%20y%20camisa/LEEME.md)** con las siete tallas, láminas y notas para su revisión.
+
+- **[Ropa de verano y ajuste de gorras](../Blender/Encargos%20para%20programador/Ropa%20de%20verano/LEEME.md)** con el bikini en dos piezas, el kilt, las cadenas y las variantes de pelo para la gorra.
+
+<!-- /ENTREGA_CODEX_BLENDER -->
+
 ## Plan de trabajo autónomo (Jonay, 2-dic: «un plan que tenga todo lo pendiente… lo que requiera mi ayuda lo dejas para mi vuelta»)
 
 Versión a versión, en este orden. Cada una con su rutina (pruebas, auditoría, publicar). Si algo da dudas, se salta y se apunta.
@@ -460,6 +471,8 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
 
 ### Calles, túneles, puentes, enlaces y aeropuerto
 
+- [x] v1.4.84 (`tramCentre`: centrado entre las dos calzadas de un sentido que lo flanquean, en todo el recorrido, con el paso suavizado) **El tranvía va descentrado en la Trinidad** (Jonay, 2-dic, foto de la Av. de La Trinidad: «no debería ir por el medio, quedando espacios a sus lados correctos… está desplazado a un lado»).
+
 - [ ] ◐ **El coche se hunde sobre el aparcamiento de la Trinidad** (Jonay, 2-dic, X −97, Y 74, captura: «aquí el coche se hunde, seguramente por algo del parking de debajo»): el coche baja de nivel (`lowAt` / `carSurfAt` de capas) sobre el techo del aparcamiento subterráneo.
 - [x] v1.4.82 (barandilla a los dos lados de la zanja de cada rampa, además de la del fondo) **Barandilla en las bajadas de los aparcamientos** (Jonay, 2-dic, X −86, Y 48, captura: «pon barandilla o algo para evitar que te tires a las bajadas de los parking»): la boca de la rampa no tiene pretil por los lados ni por detrás: te caes con el coche o andando. `05m_parking.js`.
 - [~] ◐ v1.4.83 (la galería baja, tan ancha como el pasaje: 7,6 m; falta el hueco entre la escalera y el suelo de la entrada) **Pasaje Aguere: hueco entre la escalera y el suelo, y te cuelas por las paredes al final** (Jonay, 2-dic, X −178, Y −38 y X −213, Y 57, capturas): justo al entrar se ve un hueco entre la escalera y el suelo por el que se ve el fondo; y la parte final del túnel es más estrecha que el recorte del edificio: le falta ancho y te puedes meter detrás del edificio por las paredes (`05x_pasajes.js`).
@@ -726,7 +739,7 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
 ### Sonido de los vehículos
 
 - [ ] ⚡ **No se oyen los coches** (Jonay, 2-dic, 1.4.80: «creo que no se oyen los coches ahora»): comprobar el motor del coche que conduces y el de los de alrededor (`10e_motor.js`, grabaciones de `assets/motor/` en la versión de Cloudflare). Va con el sonido de motor hecho por Claude.
-- [ ] ◐ **Sonido de los logros y del móvil** (Jonay, 2-dic: «el sonido de los logros es parecido al del móvil, un pitido; me gustaría más una musiquita estilo la de misión completada pero distinta; y el ruido del móvil no me gusta: sugiéreme varios y elegimos»): una fanfarria corta propia para el logro, y 3–4 tonos de móvil para elegir.
+- [~] ◐ v1.4.84 (fanfarria propia de logro; tonos de móvil a elegir en Opciones: clásico, marimba, timple y vibración; falta que Jonay elija) **Sonido de los logros y del móvil** (Jonay, 2-dic: «el sonido de los logros es parecido al del móvil, un pitido; me gustaría más una musiquita estilo la de misión completada pero distinta; y el ruido del móvil no me gusta: sugiéreme varios y elegimos»): una fanfarria corta propia para el logro, y 3–4 tonos de móvil para elegir.
 - [~] ● v1.4.83 (14 motores sintetizados en bucles —gasolina 4, 3 cil., GTI turbo, 6 en línea, V6, V8, V8 plano, V12, diésel, camión, scooter 2T, bicilíndrica en V, moto de 4— y eléctrico propio; cada modelo el suyo por categoría; Freesound fuera; falta que Jonay los oiga jugando y retocar) **Sonido de motor hecho por Claude, por modelo** (Jonay, 2-dic, 1.4.80: «los ruidos de coche son una birria… tanto trabajo para nada… haz los sonidos tú mismo para coches y motos, tú eres capaz, no es un sonido tan difícil; haz varios según modelos para que se acerquen a la realidad»): dejar las grabaciones de Freesound (`assets/motor/`, `MOTOR_REC`) y sintetizar cada motor (explosiones por cilindro según el régimen, número de cilindros y su orden, escape, admisión y carga; ralentí irregular; cambio de marcha): utilitario de 3–4 cilindros, diésel, deportivo de 4 en línea, V8, guagua y camión diésel, scooter de 2 tiempos, moto de 2 cilindros y de 4. Hacerlos como bucles generados al cargar (o en tiempo real con Web Audio) y probarlos con Jonay uno a uno. `10e_motor.js`.
 
 - [~] ● v1.4.68–1.4.70 (motos y coches con grabaciones; falta que Jonay lo escuche y diga, y los coches de alrededor —NEAR_ENGINES— siguen sintetizados) **Motor con grabaciones reales (bucles por régimen de giro)** (Jonay, 1-dic: «me gustaría incorporar sonido a coches y motos, original de motos reales… o al menos que se acerque; el actual no me gusta mucho»): hoy el motor es sintético (`10e_motor.js`: osciladores a la frecuencia de encendido y ruido filtrado). Plan: por cada tipo de motor, bucles cortos grabados a revoluciones fijas (ralentí, ~2.000, ~4.000, ~6.000, corte), con gas y sin gas; el juego mezcla los dos más cercanos a las rpm de la caja de cambios que ya hay y ajusta el tono. Se quedan del sintetizador el turbo, los petardeos y las ruedas.

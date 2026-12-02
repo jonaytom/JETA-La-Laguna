@@ -1,0 +1,1 @@
+herramientas/foto_vista.py tri_tranvia -112 100 6 -120 140

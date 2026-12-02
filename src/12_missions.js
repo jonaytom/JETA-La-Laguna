@@ -16,6 +16,15 @@ const BEACON = (() => {
   ring.rotateX(-Math.PI / 2);
   return {
     make(x, z, r, h, color = 0xf5b72e) {
+      // v1.4.84 (Jonay, 2-dic, X −780, Y −272: «no se ve bien la zona roja, es raro todo»): a 6 m circle in a 4 m street was
+      // cut by the walls into a strip. The circle drawn reaches no further than the walls round it (at least 1,2 m); the
+      // distance to arrive (data.goal) is still r
+      const r0 = r;
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2,
+          t = COL.raycast(x, z, x + Math.cos(a) * r0, z + Math.sin(a) * r0);
+        r = Math.min(r, Math.max(1.2, t * r0 - 0.3));
+      }
       const grp = new THREE.Group();
       const m = new THREE.Mesh(g, mat.clone());
       m.material.color.set(color);

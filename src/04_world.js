@@ -4524,7 +4524,11 @@ function lowAt(x, z, py, acceptsRoad = null) {
       const g = heightAt(x, z);
       if (y > g - 0.2 || py > y + 2.9 || py < y - 2.5) continue;
       if (g - y < 1.6 && !d.ceil && TCUTS_READY && !inCut(x, z, 0.3)) continue;
-      if (!d.hall && TCUTS_READY && py > g - 0.4 && g - y > 1.0 && !inCut(x, z, 0.3)) continue; // v0.78: from the street you only drop into a tunnel where its hole is (a service road over a tube near the HUC dropped cars 2 m into it)
+      // v0.78: from the street you only drop into a tunnel where its hole is (a service road over a tube near the HUC dropped
+      // cars 2 m into it). v1.4.84 (Jonay, 2-dic, X −97, Y 74, junto a la rampa del aparcamiento de la Trinidad: «aquí el coche
+      // se hunde»): from 0,25 m down, not 1 m: beside the mouth of a ramp, where it is still shallow, a car on the street took
+      // the ramp's height and sank into the road
+      if (!d.hall && TCUTS_READY && py > g - 0.4 && g - y > 0.25 && !inCut(x, z, 0.3)) continue;
       if (d.ceil && !d.hall && g - y > 0.25 && dd > d.hw - 0.1) continue; // v0.76 (Jonay): beside a car park ramp, under the pavement (the deck is wider than the hole): you sank to the waist and an invisible wall stopped you
       if (g - y < 1.0 && !d.ceil && ROADS_INDEXED && onSurfaceRoad(x, z, d.ri === undefined ? -1 : d.ri)) continue; // a street at ground level covers the shallow trench here: stand on it // shallow end with no hole in the terrain: walk/drive on the ground (no sinking)
       const k = Math.abs(py - y),
