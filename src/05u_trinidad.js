@@ -718,14 +718,17 @@ function trinidadArcadeEdges(pts, cx, cz) {
       oz = -(q[0] - p[0]) / L; // outward normal of a counter-clockwise footprint
     if (ox * (r.px - mx) + oz * (r.pz - mz) <= 0) continue; // it must face the avenue
     if (![0.15, 0.5, 0.85].every((t) => !onCarriagewayEarly(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, 0.3))) continue;
-    // v1.4.48: only where the building is deep enough for the 5.6 m arcade and 2 m of shop behind it
+    // v1.4.48: only where the building is deep enough for the arcade and 0,8 m of shop behind it. v1.4.82 (Jonay, 2-dic,
+    // X −102, Y 116: «sigue teniendo muros en los voladizos que lo dividen»): a shallower house of the row got no arcade,
+    // and its front closed the corridor: now it gets one as deep as it can (3 m or more of building), ARC.D
     let deep = 0;
     for (const v of pts) deep = Math.max(deep, -(ox * (v[0] - p[0]) + oz * (v[1] - p[1])));
-    if (deep < TRI_ARC.D + 0.8) {
+    if (deep < 3.0) {
       TRI_ARC.shallow = (TRI_ARC.shallow || 0) + 1;
       continue;
     }
     (set || (set = new Set())).add(i);
+    set.D = Math.min(set.D || TRI_ARC.D, Math.max(2.2, deep - 0.8));
   }
   return set;
 }
@@ -735,13 +738,13 @@ function trinidadArcadeTop(p, q, y0, fh) {
   return y0 + Math.ceil((g + 3.4 - y0) / fh) * fh;
 }
 /** the collisions of an arcade edge: the shop fronts at the back, the two ends and the pillars */
-function trinidadArcadeCol(p, q) {
+function trinidadArcadeCol(p, q, D = TRI_ARC.D) {
   const L = hyp(q[0] - p[0], q[1] - p[1]),
     ux = (q[0] - p[0]) / L,
     uz = (q[1] - p[1]) / L;
   // inward = minus the outward normal (uz, −ux) of a counter-clockwise footprint
-  const a = [p[0] - uz * TRI_ARC.D, p[1] + ux * TRI_ARC.D],
-    b = [q[0] - uz * TRI_ARC.D, q[1] + ux * TRI_ARC.D];
+  const a = [p[0] - uz * D, p[1] + ux * D],
+    b = [q[0] - uz * D, q[1] + ux * D];
   COL.addSeg(a[0], a[1], b[0], b[1]); // (the shop fronts; v1.4.48: no walls at the two ends)
   for (const t of trinidadArcadePillars(L)) COL.addCirc(p[0] + ux * t - uz * 0.3, p[1] + uz * t + ux * 0.3, 0.32);
 }
@@ -752,11 +755,10 @@ const trinidadArcadePillars = (L) => {
   return out;
 };
 /** draws an arcade edge: the facade from the arcade's top up, the shop fronts at the back, the ceiling, the ends and the pillars */
-function trinidadArcadeEdge(A, T0, p, q, nb, fh, y0, bot, wallTop, col, tl, out, cx, cz) {
+function trinidadArcadeEdge(A, T0, p, q, nb, fh, y0, bot, wallTop, col, tl, out, cx, cz, D = TRI_ARC.D) {
   const L = hyp(q[0] - p[0], q[1] - p[1]),
     ux = (q[0] - p[0]) / L,
-    uz = (q[1] - p[1]) / L,
-    D = TRI_ARC.D;
+    uz = (q[1] - p[1]) / L;
   const a = [p[0] - uz * D, p[1] + ux * D],
     b = [q[0] - uz * D, q[1] + ux * D];
   const top = Math.min(trinidadArcadeTop(p, q, y0, fh), wallTop - 0.5);

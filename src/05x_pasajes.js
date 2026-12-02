@@ -693,6 +693,7 @@ function inAtrio(x, z, m = 0) {
 }
 // geometry of the patio: U points to Herradores (the upper side), psi = angle from U towards +N; the lower gallery
 // leaves by the mouth at psi = π and follows the Aguere pieces down to Calle El Juego
+const AGUERE_LOW_HW = 3.8;
 function atrioFrame(a) {
   if (a.F) return a.F;
   let ux = a.ux,
@@ -730,7 +731,10 @@ function atrioFrame(a) {
     const p = line[i],
       q = line[i + 1],
       L = hyp(q[0] - p[0], q[1] - p[1]);
-    if (L > 0.3) segs.push({ ax: p[0], az: p[1], bx: q[0], bz: q[1], L, hw: 1.9, name: 'Pasaje Aguere', low: true });
+    // v1.4.82 (Jonay, 2-dic, X −213, Y 57: «la parte final del túnel es más estrecha que el recorte, le falta ancho, y te
+    // puedes colar por las paredes»): the lower gallery was 3,8 m wide and the opening of the facade, the passage's own
+    // 7,6 m (v1.4.52): 1,9 m on each side to slip behind the building. As wide as the passage (AGUERE_LOW_HW)
+    if (L > 0.3) segs.push({ ax: p[0], az: p[1], bx: q[0], bz: q[1], L, hw: AGUERE_LOW_HW, name: 'Pasaje Aguere', low: true });
   }
   return (a.F = {
     ux,
@@ -746,7 +750,7 @@ function atrioFrame(a) {
     yL,
     yU,
     C,
-    hw: 1.9,
+    hw: AGUERE_LOW_HW,
     phi0: 1.08,
     phi1: 2.7,
     rs: 5.3,

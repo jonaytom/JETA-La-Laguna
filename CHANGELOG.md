@@ -3,6 +3,14 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.82 — 2026-12-02 — Alpha 1.4.82: menos distancia de dibujo, casetas de aparcamiento cerradas y muros que respetan las casas
+
+- **Distancia de dibujo −10 %** (Jonay, 2-dic: «sigue habiendo demasiada carga al procesador, bajemos la distancia de dibujado un 10 %»): la vista de la ciudad, los detalles y la distancia a la que se ve la gente y los coches en marcha, todo ×0,9 (`DRAW_K`). La que coloca el tráfico sigue igual.
+- **Casetas de las escaleras de los aparcamientos** (Jonay: «ciérralas, que parece que te puedes colar por detrás… cuando bajas te tocas la cabeza… y se ve el subsuelo desde arriba»): ahora son una caseta cerrada, con paredes, fondo y techo sobre todo el hueco y la entrada con la «P» encima. El hueco llega hasta 0,5 m del pie de la escalera; antes acababa 2,2 m antes y la losa quedaba a menos de 2 m de los escalones.
+- **Barandillas en las rampas de los aparcamientos** (Jonay: «para evitar que te tires a las bajadas»): a los dos lados de la zanja, además de la del fondo.
+- **La gente ya no anda sobre los huecos** (Jonay: «otro caminante sobre la nada»): nadie pisa la boca de una rampa ni el hueco de una escalera.
+- **Muros de los solares** (Jonay: «¿aquí por qué hay muro? Ahí hay casas detrás… los muros deberían ir a ras con la casa»): una casa hasta 4 m por detrás de la línea del muro es una casa retranqueada, no un solar, y ya no se tapia por delante (Calle Adelantado). Además, el muro que acaba junto a una casa retranqueada sigue hasta su fachada, sin dejar hueco para pasar.
+
 ## 1.4.81 — 2026-12-02 — Alpha 1.4.81: la brújula y los círculos sobre el adoquín, el creador a media pantalla y el personaje en femenino
 
 - **Brújula y círculos de misión que no se veían** (Jonay, 2-dic): en las calles adoquinadas el adoquín está pintado unos 10 cm por encima del terreno, y el jugador, la gente, la brújula de los pies y los círculos de misión iban a la altura del terreno: quedaban debajo. Ahora todos pisan el suelo pintado. Además, el círculo se pone a la altura más alta del suelo bajo su borde (en el andén del tranvía o junto a un bordillo se veía cortado).

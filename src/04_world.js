@@ -704,7 +704,11 @@ const ROADCLASS = (rd) => {
   if (paved === 2 || t === 'track' || t === 'path') return 'dirt';
   if (t === 'footway' || t === 'steps' || t === 'cycleway') return 'footway';
   if (t === 'pedestrian' || paved === 1) return 'paving';
-  if (rd[0] <= 8 && rd[2] >= 6.5) return 'asphaltLines'; // v0.99.5: every lined road with its own lanes (laneMk); a one-way slip road with its edge lines only
+  // v0.99.5: every lined road with its own lanes (laneMk); a one-way slip road with its edge lines only. v1.4.82 (Jonay, 2-dic:
+  // «la Trinidad quedó muy estrecha, no sé por qué no tiene marcas viales»): each carriageway of the Trinidad is 6 m (two
+  // lanes of 3 m, measured by Jonay) and only 6,5 m or more had lines: a one-way street with room for two lanes of 2,8 m
+  // has its lines too
+  if (rd[0] <= 8 && (rd[2] >= 6.5 || (rd[3] & 1 && rd[2] >= 5.6))) return 'asphaltLines';
   return 'asphalt';
 };
 const YOFF = {
@@ -4881,7 +4885,7 @@ function buildBuildingsEach(bi) {
       q = pts[(i + 1) % n];
     const cu = PS ? pasajeCuts(p, q, PS) : null;
     if (cu) pasajeCol(p, q, cu);
-    else if (ARC && ARC.has(i)) trinidadArcadeCol(p, q);
+    else if (ARC && ARC.has(i)) trinidadArcadeCol(p, q, ARC.D);
     else if (ARC && arcadeSide(pts, i, ARC, 0, 3, 99)) {
       // (v1.4.48: no collision on the stretch under the arcade)
       const sd = arcadeSide(pts, i, ARC, 0, 3, 99),
@@ -5205,7 +5209,7 @@ function arcadeSide(pts, i, ARC, y0, fh, wallTop) {
     q = pts[(i + 1) % n],
     len = hyp(q[0] - p[0], q[1] - p[1]);
   if (len < 0.05) return null;
-  const D = TRI_ARC.D;
+  const D = ARC.D || TRI_ARC.D; // (v1.4.82: the depth of this building's arcade)
   const nx = (i + 1) % n,
     pv = (i - 1 + n) % n;
   if (ARC.has(nx)) {
@@ -5230,7 +5234,7 @@ function buildBuildingWalls({ n, pts, bay, bot, bmin, fh, wallTop, ARC, PS, LM, 
     const v0 = (bot - bmin) / fh,
       v1 = (wallTop - bmin) / fh;
     if (ARC && ARC.has(i)) {
-      trinidadArcadeEdge(A, T0, p, q, nb, fh, y0, bot, wallTop, col, [atlas, bi % 97], out, cx, cz);
+      trinidadArcadeEdge(A, T0, p, q, nb, fh, y0, bot, wallTop, col, [atlas, bi % 97], out, cx, cz, ARC.D);
       continue;
     }
     // v1.4.48: a side wall next to an arcade edge: the stretch under the arcade starts at its ceiling (arcadeSide)
