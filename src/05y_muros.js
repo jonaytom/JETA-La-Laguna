@@ -317,10 +317,20 @@ function solarCtx() {
 }
 /** v1.4.76 (sonda_muros_calle.py): why a point of a street's front (x, z, on the side n of the way ri) gets no wall:
  *  D not in town, B a building, C the carriageway, P paving behind, O a square, park… behind, N another way; '' a wall */
+// v1.4.82 (Jonay, 2-dic, Calle Adelantado X −746, Y −363: «¿y aquí por qué hay muro? Ahí hay casas detrás; los muros eran
+// para tapar huecos»; Calle San Antonio X −632, Y −243: «los muros deberían ir a ras con la casa, no dejar eso entre la casa
+// y el muro»): a house up to 4 m behind the wall's line is a house set back, not a plot; SOLAR_BK says how far behind it
+// stands, so the wall that ends beside it goes on back to its facade (no gap to walk through)
+let SOLAR_BK = 0;
 function solarWhy(x, z, nx, nz, ri) {
   const S = solarCtx();
   if (!denseTown(x, z)) return 'D';
-  if (inAnyBuilding(x, z) || inAnyBuilding(x + nx * 1.2, z + nz * 1.2)) return 'B';
+  for (const k of [0, 1.2, 2.4, 3.2, 4]) {
+    if (inAnyBuilding(x + nx * k, z + nz * k)) {
+      SOLAR_BK = k;
+      return 'B';
+    }
+  }
   if (onCarriagewayEarly(x, z, 0.2)) return 'C';
   if (onAnyPaved(x + nx * 1.5, z + nz * 1.5, 0.3)) return 'P';
   if (S.inOpen(x + nx * 2, z + nz * 2)) return 'O';
@@ -385,7 +395,11 @@ function cascoSolares() {
           // drawn a little short and the corner, and 34 km of them came out: they wait for Jonay, foto_muros_esquina.py)
           const cn = a.corner || b.corner;
           if (L >= (cn ? 15 : 3) && L <= (cn ? 80 : 120) && (a.b || a.corner) && (b.b || b.corner) && (a.b || b.b)) {
-            out.push(['tapia', 2.5, '', run.flatMap((p) => [p[0], p[1]])]);
+            // (v1.4.82: an end beside a house set back goes on to its facade, 0,5 m into it)
+            const pts = run.flatMap((p) => [p[0], p[1]]);
+            if (a.b && a.bk > 0.5) pts.unshift(a[0] + a.nx * (a.bk + 0.5), a[1] + a.nz * (a.bk + 0.5));
+            if (b.b && b.bk > 0.5) pts.push(b[0] + b.nx * (b.bk + 0.5), b[1] + b.nz * (b.bk + 0.5));
+            out.push(['tapia', 2.5, '', pts]);
             if (window.__JETA_TEST && (a.corner || b.corner))
               (window.__solaresEsquina = window.__solaresEsquina || []).push([ri, a[0], a[1], b[0], b[1], L]);
           }
@@ -410,12 +424,13 @@ function cascoSolares() {
           }
           if (why === 'B') {
             if (run.length) {
-              run.push([x, z]);
-              run[run.length - 1].b = true;
+              const q = [x, z];
+              Object.assign(q, { b: true, bk: SOLAR_BK, nx, nz });
+              run.push(q);
               flush();
             }
             const p = [x, z];
-            p.b = true;
+            Object.assign(p, { b: true, bk: SOLAR_BK, nx, nz });
             run = [p];
             corner = false;
             continue;

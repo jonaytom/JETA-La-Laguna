@@ -27,6 +27,37 @@ function inCut(x, z, m = 1.5) {
   }
   return false;
 }
+// v1.4.82 (Jonay, 2-dic, X −98, Y 49: «otro caminante sobre la nada»): people walked over the mouth of a car park ramp, at
+// street level, over the hole. A person never steps into a hole of the ground (the cuttings of TCUTS: ramps, stairwells,
+// trenches), except the passages' own (Aguere, 9600–9699), which are walked down by their stairs. Looked up in 20 m cells
+let PED_HOLES = null;
+function pedInHole(x, z) {
+  if (!PED_HOLES) {
+    PED_HOLES = new Map();
+    TCUTS.forEach((c, i) => {
+      if (c[5] >= 9600 && c[5] < 9700) return;
+      const r = c[4] + 0.3;
+      for (let gx = Math.floor((Math.min(c[0], c[2]) - r) / 20); gx <= Math.floor((Math.max(c[0], c[2]) + r) / 20); gx++)
+        for (let gz = Math.floor((Math.min(c[1], c[3]) - r) / 20); gz <= Math.floor((Math.max(c[1], c[3]) + r) / 20); gz++) {
+          const k = gx * 100003 + gz;
+          let l = PED_HOLES.get(k);
+          if (!l) PED_HOLES.set(k, (l = []));
+          l.push(i);
+        }
+    });
+  }
+  const l = PED_HOLES.get(Math.floor(x / 20) * 100003 + Math.floor(z / 20));
+  if (!l) return false;
+  for (const i of l) {
+    const c = TCUTS[i],
+      dx = c[2] - c[0],
+      dz = c[3] - c[1],
+      L2 = dx * dx + dz * dz || 1,
+      t = clamp(((x - c[0]) * dx + (z - c[1]) * dz) / L2, 0, 1);
+    if (hyp(x - c[0] - dx * t, z - c[1] - dz * t) < c[4] + 0.2) return true;
+  }
+  return false;
+}
 const CARPARK_SRC = {};
 const CARPARKS = [];
 // before the terrain splat is painted: the car park polygon of the Plaza del Cristo is really a big paved square on top
@@ -445,6 +476,51 @@ function buildRamp(x0, z0, x1, z1, yF, label, o = {}) {
       COL.addSeg(ax, az, bx, bz, g - 0.3, g + 1.2, 'barandilla de rampa');
     }
   }
+  // v1.4.82 (Jonay, 2-dic, X −86, Y 48: «pon barandilla o algo para evitar que te tires a las bajadas de los parking»): a
+  // railing along each side of the open cutting, from where it is 0,6 m deep to where the covered mouth starts
+  {
+    const hw = (o.w || 6.8) / 2 + 0.2;
+    let sA = -1,
+      sB = -1;
+    for (let s = 0; s <= Lr; s += 0.5) {
+      const px = x0 + dx * s,
+        pz = z0 + dz * s,
+        dep = heightAt(px, pz) - prof(s, px, pz);
+      if (sA < 0 && dep > 0.6) sA = s;
+      if (dep > 4.3) {
+        sB = s;
+        break;
+      }
+    }
+    if (sA >= 0 && sB > sA + 1)
+      for (const sd of [-1, 1]) {
+        const ax = x0 + dx * sA - dz * hw * sd,
+          az = z0 + dz * sA + dx * hw * sd,
+          bx = x0 + dx * sB - dz * hw * sd,
+          bz = z0 + dz * sB + dx * hw * sd;
+        if (typeof roadBarrierHit === 'function' && roadBarrierHit(ax, az, bx, bz, heightAt(ax, az) - 0.65, heightAt(ax, az) + 1.0, -0.5)) continue;
+        const len = hyp(bx - ax, bz - az),
+          rail = new THREE.Group();
+        for (const y of [0.55, 1.05]) {
+          const r = new THREE.Mesh(new THREE.BoxGeometry(len, 0.05, 0.05), M_.steel);
+          r.position.y = y;
+          rail.add(r);
+        }
+        const np = Math.max(2, Math.round(len / 1.3) + 1);
+        for (let k = 0; k < np; k++) {
+          const p = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.1, 0.06), M_.steel);
+          p.position.set(-len / 2 + (len * k) / (np - 1), 0.55, 0);
+          rail.add(p);
+        }
+        const mx = (ax + bx) / 2,
+          mz = (az + bz) / 2;
+        rail.position.set(mx, Math.min(heightAt(ax, az), heightAt(bx, bz)), mz);
+        rail.rotation.y = Math.atan2(-dx, -dz) + Math.PI / 2;
+        rail.traverse((m) => m.isMesh && (m.castShadow = true));
+        scene.add(rail);
+        COL.addSeg(ax, az, bx, bz, heightAt(mx, mz) - 0.3, heightAt(mx, mz) + 1.2, 'barandilla de rampa');
+      }
+  }
   const so = (o.w || 6.8) / 2 + 0.8;
   let px = x0 - dz * so,
     pz = z0 + dx * so;
@@ -475,7 +551,10 @@ function buildRamp(x0, z0, x1, z1, yF, label, o = {}) {
   } // v0.62: readable from both sides (DoubleSide showed it mirrored)
   COL.addCirc(px, pz, 0.12);
 }
-const STAIR_OPEN = 0.78; // fraction of the stair under the open shaft (the terrain hole stops 2.5 m before the foot: TCUTS)
+// v1.4.82 (Jonay, 2-dic, X −121, Y 91 y X −124, Y 99: «cuando bajas te tocas la cabeza con la pared aunque pasa»): the
+// shaft stopped 2,2 m before the foot of the stairs, and there the slab was under 2 m over the steps. Now it is open to
+// 0,5 m from the foot (the terrain hole too, TCUTS)
+const STAIR_OPEN = 0.95; // fraction of the stair under the open shaft
 // the ceiling hole of a stairwell, in a hall frame F (u along the hall, uc its centre): [u0, u1, v0, v1]
 function stairHole(F, uc, x0, z0, ux, uz) {
   const L = 10,
@@ -520,25 +599,35 @@ function buildStairwell(x0, z0, ux, uz, yF, corr) {
       g.add(ln);
     }
   }
-  // pavilion: glass box with a steel roof and a «P» sign
-  const gy = g0;
-  const pav = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.5, L * 0.55), M_.glass);
-  pav.position.set(0, gy + 1.25, -L * 0.2);
-  g.add(pav);
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.15, L * 0.6), M_.steel);
-  roof.position.set(0, gy + 2.55, -L * 0.2);
+  // v1.4.82 (Jonay: «las casetas de parking ciérralas, que parece que te puedes colar por detrás… y se ve el subsuelo desde
+  // arriba; haz una caseta con una entrada y su escalera»): a closed hut over the whole shaft: walls on both sides and at
+  // the back, a roof, the entrance at the top of the stairs with the «P» over it. (Before: a glass box over half of it)
+  const gy = g0,
+    z0L = -L / 2 - 0.3, // the front (entrance) and the back of the hut, local
+    z1L = L / 2 - 0.2,
+    hl = z1L - z0L,
+    zc = (z0L + z1L) / 2,
+    H = 2.6;
+  for (const sd of [-1, 1]) {
+    const wl = new THREE.Mesh(new THREE.BoxGeometry(0.15, H, hl), M_.wall);
+    wl.position.set(sd * 1.42, gy + H / 2, zc);
+    g.add(wl);
+  }
+  const back = new THREE.Mesh(new THREE.BoxGeometry(3.0, H, 0.15), M_.wall);
+  back.position.set(0, gy + H / 2, z1L);
+  g.add(back);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.15, hl + 0.4), M_.steel);
+  roof.position.set(0, gy + H + 0.08, zc);
   g.add(roof);
   const sg = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: pkSignTex('P', '#1d4f9c', '#fff', 128, 128) }));
-  sg.position.set(0, gy + 2.1, -L * 0.2 - L * 0.275 - 0.01);
+  sg.position.set(0, gy + H - 0.55, z0L - 0.01);
   sg.rotation.y = Math.PI;
   g.add(sg);
   scene.add(g);
-  // the pavilion's side walls stop people walking into the hole from the sides
-  for (const s of [-1, 1]) {
-    const ax = x0 + uz * s * 1.5,
-      az = z0 - ux * s * 1.5;
-    COL.addSeg(ax, az, ax + ux * L * 0.75, az + uz * L * 0.75);
-  }
+  // the hut's walls: nobody walks into the hole from the sides or the back
+  const wx = (lx, lz) => [(x0 + x1) / 2 + ux * lz + uz * lx, (z0 + z1) / 2 + uz * lz - ux * lx];
+  for (const sd of [-1, 1]) COL.addSeg(...wx(sd * 1.42, z0L), ...wx(sd * 1.42, z1L));
+  COL.addSeg(...wx(-1.42, z1L), ...wx(1.42, z1L));
 }
 /** (v1.1.7, code quality) part of buildStairwell: keep the foot of the stairs clear: no parked cars under / in front of the stairwell */
 function buildStairwellPart2(x0, ux, z0, uz, x1, z1, ang, yF) {
@@ -555,7 +644,7 @@ function buildStairwellPart2(x0, ux, z0, uz, x1, z1, ang, yF) {
       if (hyp(slot.x - sx - (ex - sx) * t, slot.z - sz - (ez - sz) * t) < 4) slot.alive = false;
     }
   }
-  TCUTS.push([x0 - ux * 0.3, z0 - uz * 0.3, x1 - ux * 2.5, z1 - uz * 2.5, 1.35, 9000 + TCUTS.length]);
+  TCUTS.push([x0 - ux * 0.3, z0 - uz * 0.3, x1 - ux * 0.5, z1 - uz * 0.5, 1.35, 9000 + TCUTS.length]);
   const g = new THREE.Group();
   g.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
   g.rotation.y = ang;

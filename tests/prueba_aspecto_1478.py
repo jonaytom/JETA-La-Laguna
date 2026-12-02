@@ -23,7 +23,7 @@ async def run(pg) -> None:
       out.pagado = { dinero: d.PLAYER.money, pelo_cambia: d.PLAYER_CHAR.hairStyle !== h0, estado: d.GAME.state };
       // 2) the clothes shop: leave without paying
       if (A.shops.some((q) => q.cat === 'V')) { go('V'); const s0 = d.PLAYER_CHAR.shirt, m0 = d.PLAYER.money; A.use(); out.filas_ropa = vis();
-        const sb = [...document.querySelectorAll('#creator .chRows > .opt')].find((r) => r.querySelector('label').textContent === 'Camiseta');
+        const sb = [...document.querySelectorAll('#creator .chRows > .opt')].find((r) => r.querySelector('label').textContent === 'Color de arriba');
         [...sb.querySelectorAll('button')].find((b) => !b.classList.contains('on')).click();
         document.getElementById('chNo').click();
         out.sin_pagar = { igual: d.PLAYER_CHAR.shirt === s0, dinero_igual: d.PLAYER.money === m0, estado: d.GAME.state }; }
@@ -31,7 +31,7 @@ async def run(pg) -> None:
     print('aspecto', json.dumps(r, ensure_ascii=False))
     ok1 = r['tiendas'].get('E', 0) >= 1 and 'Cortarte el pelo' in r['aviso'] and r['abre'] and set(r['filas']) <= {'Pelo', 'Color de pelo', 'Barba'}
     ok2 = r['pagado']['dinero'] == 975 and r['pagado']['pelo_cambia'] and r['pagado']['estado'] == 'play'
-    ok3 = 'sin_pagar' not in r or (set(r['filas_ropa']) <= {'Camiseta', 'Pantalón', 'Zapatillas'} and r['sin_pagar']['igual'] and r['sin_pagar']['dinero_igual'] and r['sin_pagar']['estado'] == 'play')
+    ok3 = 'sin_pagar' not in r or (set(r['filas_ropa']) <= {'Arriba', 'Color de arriba', 'Abajo', 'Color de abajo', 'Calzado', 'Color del calzado'} and r['sin_pagar']['igual'] and r['sin_pagar']['dinero_igual'] and r['sin_pagar']['estado'] == 'play')
     print('BARBERÍA', 'OK' if ok1 and ok2 else 'FALLA', '· ROPA SIN PAGAR', 'OK' if ok3 else 'FALLA', '· errores', errs[:3])
     if not (ok1 and ok2 and ok3 and not errs):
         raise SystemExit('FALLA: aspecto 1.4.78')

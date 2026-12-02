@@ -135,15 +135,22 @@ body.touchmode #speed .reading{font-size:7px}
 kbd{display:inline-block;background:#f4f1ea;color:#111;border-radius:4px;padding:1px 7px;font:700 14px Barlow,sans-serif;margin:0 3px;box-shadow:0 2px 0 #888}
 #big{position:fixed;left:0;right:0;top:18%;display:flex;justify-content:center;text-align:center;z-index:8;pointer-events:none;opacity:0;transition:opacity .6s}
 #big div{font:700 clamp(40px,6vw,76px)/1 Oswald,Impact,sans-serif;letter-spacing:4px;-webkit-text-stroke:3px #000;text-shadow:0 6px 0 #000}
-#creator{position:fixed;right:24px;top:50%;transform:translateY(-50%);width:min(470px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;background:rgba(12,15,16,.88);border:1px solid rgba(245,183,46,.5);border-radius:12px;padding:16px 18px;z-index:30;display:none;flex-direction:column;gap:6px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
-#creator h2{font:700 26px Oswald,sans-serif;color:var(--acc);letter-spacing:2px;margin:0 0 4px}
-#creator .opt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:2px 0}
-#creator .opt label{font:600 14px Barlow,sans-serif;color:#ddd;min-width:96px}
-#creator .seg{display:flex;flex-wrap:wrap;gap:3px}
-#creator .seg button{font:600 13px Barlow,sans-serif;padding:4px 8px;border-radius:6px;border:1px solid #444;background:#222;color:#ddd;cursor:pointer;min-width:24px;min-height:24px}
+/* v1.4.81 (Jonay: «queda todo muy apelotonado… usa la mitad de la pantalla»): the right half of the screen, everything
+   sized with the screen (vw/vh with limits), the options in two columns */
+#creator{position:fixed;right:0;top:0;bottom:0;width:max(50vw,min(460px,100vw));overflow:auto;background:rgba(12,15,16,.9);border-left:1px solid rgba(245,183,46,.5);padding:clamp(14px,2.2vh,32px) clamp(16px,2vw,40px);z-index:30;display:none;flex-direction:column;gap:clamp(6px,1.2vh,16px);box-shadow:-12px 0 40px rgba(0,0,0,.6)}
+#creator h2{font:700 clamp(24px,2.4vw,44px) Oswald,sans-serif;color:var(--acc);letter-spacing:2px;margin:0 0 4px}
+#creator .chRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.6vh,20px) clamp(14px,1.6vw,32px)}
+#creator .opt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0}
+#creator .opt label{font:600 clamp(13px,1vw,19px) Barlow,sans-serif;color:#ddd}
+#creator #chHrow,#creator #chNrow{grid-column:1/-1}
+#creator #chHrow input{width:100%}
+#creator .seg{display:flex;flex-wrap:wrap;gap:4px}
+#creator .seg button{font:600 clamp(13px,0.95vw,18px) Barlow,sans-serif;padding:clamp(4px,0.6vh,9px) clamp(8px,0.8vw,14px);border-radius:6px;border:1px solid #444;background:#222;color:#ddd;cursor:pointer;min-width:clamp(24px,2vw,38px);min-height:clamp(24px,2vw,38px)}
+@media (max-width:820px){#creator .chRows{grid-template-columns:1fr}}
 #creator .seg button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset;color:#fff}
 #creator input[type=range]{flex:1}
-#creator .chNames input{font:600 15px Barlow,sans-serif;padding:5px 8px;border-radius:6px;border:1px solid #555;background:#111;color:#fff;width:150px}
+#creator .chNames{flex-direction:row;flex-wrap:wrap;align-items:center}
+#creator .chNames input{font:600 clamp(15px,1vw,20px) Barlow,sans-serif;padding:5px 8px;border-radius:6px;border:1px solid #555;background:#111;color:#fff;width:clamp(150px,11vw,240px)}
 #creator .chBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 #dlg{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);width:min(720px,calc(100vw - 32px));background:rgba(12,15,16,.9);border:1px solid rgba(245,183,46,.5);border-radius:12px;padding:18px 22px;z-index:12;display:none;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 #dlg h4{font:700 22px Oswald,sans-serif;color:var(--acc);letter-spacing:1px;margin-bottom:6px}

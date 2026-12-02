@@ -1143,22 +1143,26 @@ try {
   const m = /[?&]far=(\d+)/.exec(location.search);
   if (m) Q.view = +m[1];
 }
+// v1.4.82 (Jonay, 2-dic: «sigue habiendo demasiada carga al procesador, bajemos la distancia de dibujado un 10 % a ver si
+// así baja»): every draw distance ×0,9 (the view of the city, the detail, people and moving cars); the forced ones (?far,
+// ?dist, ?vis, to measure) as given. Q.far, which places the traffic, stays
+const DRAW_K = 0.9;
 function viewFar() {
-  return Q.view || Q.far;
+  return /[?&]far=/.test(location.search) ? Q.view : (Q.view || Q.far) * DRAW_K;
 }
 const VIS_URL = (() => {
   const m = /[?&]vis=([\d.]+)/.exec(location.search);
   return m ? +m[1] : null;
 })();
 function visK() {
-  return VIS_URL ?? (Q.vis || 1);
+  return VIS_URL ?? (Q.vis || 1) * DRAW_K;
 }
 const DIST_URL = (() => {
   const m = /[?&]dist=([\d.]+)/.exec(location.search);
   return m ? +m[1] : null;
 })();
 function distK() {
-  return DIST_URL ?? (Q.dist || 1);
+  return DIST_URL ?? (Q.dist || 1) * DRAW_K;
 }
 // ---------- renderer
 // v1.4.44 (Jonay, 23-nov: «sigamos con webgpu a ver si lo adaptamos y rinde mejor»): with ?gpu=webgpu the game runs on

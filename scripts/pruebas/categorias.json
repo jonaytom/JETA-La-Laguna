@@ -385,6 +385,12 @@
    [
     "prueba_casas_precio_1480.py"
    ]
+  ],
+  [
+   "^src/(08c_creador|04_world|08_player|12_missions)",
+   [
+    "prueba_suelo_genero_1481.py"
+   ]
   ]
  ]
 }

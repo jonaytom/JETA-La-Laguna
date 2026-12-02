@@ -25,7 +25,18 @@ const BEACON = (() => {
       rg.scale.setScalar(r);
       rg.position.y = 0.25;
       grp.add(rg);
-      grp.position.set(x, heightAt(x, z) + 0.1, z);
+      // v1.4.81 (Jonay, 2-dic: «el círculo de misión no se ve… el del Canarión sí se ve pero sale cortado»): on the drawn
+      // paving (paintedGround, 04_world.js), and at the highest ground under its edge (a tram platform or a kerb on one side
+      // hid half of it)
+      let gy = paintedGround(x, z, heightAt(x, z));
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2,
+          px = x + Math.cos(a) * r,
+          pz = z + Math.sin(a) * r,
+          h = heightAt(px, pz);
+        gy = Math.max(gy, Math.min(paintedGround(px, pz, h), gy + 0.6));
+      }
+      grp.position.set(x, gy + 0.1, z);
       scene.add(grp);
       grp.userData.t = Math.random() * 6;
       return grp;
@@ -1861,7 +1872,7 @@ const MISSIONS = (() => {
             'Don Celestino, párroco de La Concepción (por el móvil)',
             'Pasaos por el Obispado, en la Casa Salazar de la calle San Agustín. Os lo marco en el mapa. ¡Y portaos, que os conozco!'
           ],
-          [CH, 'Un obispo pidiéndonos favores... Esto se pone serio, mi niño.']
+          [CH, 'Un obispo pidiéndonos favores... Esto se pone serio, Blanco.']
         ],
         () => {
           const o = NPC.obispo;

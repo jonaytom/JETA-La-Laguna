@@ -438,7 +438,7 @@ function updatePlayer(dt) {
     ? PLAYER.interior.floor + 0.02
     : lw
       ? lw.y
-      : Math.max(heightAt(nx, nz) + 0.17, dk, sf - heightAt(nx, nz) < 1.6 ? sf + 0.07 : -1e9); // v0.73: the visible path over a hollow
+      : Math.max(paintedGround(nx, nz, heightAt(nx, nz), PLAYER.y) + 0.17, dk, sf - heightAt(nx, nz) < 1.6 ? sf + 0.07 : -1e9); // v0.73: the visible path over a hollow; v1.4.81: the drawn paving (paintedGround, 04_world.js)
   updatePlayerPart2(gp, dt, gy);
 }
 /** (v1.1.7, code quality) part of updatePlayer: ground surface + acoustic space (used by footsteps and landing) */
@@ -559,7 +559,9 @@ function updateCamera(dt) {
 function updateCameraPart2(cp, tx, tz, dist, ty, sp, dt) {
   let bx = -Math.sin(CAM.yaw) * cp,
     bz = -Math.cos(CAM.yaw) * cp;
-  const shoulder = PLAYER.car ? 0 : WEAPON.aiming ? 0.75 : 0.45;
+  // (v1.4.81, Jonay: «al apuntar se desplaza demasiado la cámara y el personaje al lado izquierdo, lo quiero más centrado
+  // pero que no tape la mira»: 0,75 m to the side at 1,9 m → 0,5 m at 2,3 m)
+  const shoulder = PLAYER.car ? 0 : WEAPON.aiming ? 0.5 : 0.45;
   const rx = -Math.cos(CAM.yaw),
     rz = Math.sin(CAM.yaw);
   const ox = tx + rx * shoulder,
@@ -658,7 +660,7 @@ function updateCameraPart1(dt) {
     tx = PLAYER.x;
     ty = PLAYER.y + 1.55;
     tz = PLAYER.z;
-    dist = WEAPON.aiming ? 1.9 : CAM.dist;
+    dist = WEAPON.aiming ? 2.3 : CAM.dist;
     CAM.fov = lerp(CAM.fov, WEAPON.aiming ? 48 : 60, dt * 6);
   }
   {

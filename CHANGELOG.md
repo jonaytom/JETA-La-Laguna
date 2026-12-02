@@ -3,6 +3,16 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.81 — 2026-12-02 — Alpha 1.4.81: la brújula y los círculos sobre el adoquín, el creador a media pantalla y el personaje en femenino
+
+- **Brújula y círculos de misión que no se veían** (Jonay, 2-dic): en las calles adoquinadas el adoquín está pintado unos 10 cm por encima del terreno, y el jugador, la gente, la brújula de los pies y los círculos de misión iban a la altura del terreno: quedaban debajo. Ahora todos pisan el suelo pintado. Además, el círculo se pone a la altura más alta del suelo bajo su borde (en el andén del tranvía o junto a un bordillo se veía cortado).
+- **El creador del personaje** (Jonay: «queda todo muy apelotonado… que se pueda cambiar también la ropa entre camisetas y faldas según si es chica o chico, y los zapatos o tacones»):
+  - Ocupa la mitad derecha de la pantalla, con las opciones en dos columnas y tamaños que crecen con la pantalla; el personaje se ve en el centro de la mitad izquierda.
+  - Además de los colores, se elige la prenda: camiseta, de tirantes o sin mangas; pantalón largo, falda o pantalón corto; zapatillas, tacones o zapatos. Cada uno, según sea chica o chico. Lo mismo en las tiendas de ropa.
+- **El personaje en femenino y con su nombre** (Jonay: «hay que ver el género en los diálogos si elegiste mujer, y que se use el nombre y apodo elegidos»): con una protagonista, los diálogos dicen «mi niña», «la jefa», «la de la nariz», «chicharrera», «como nueva»… (una lista revisada texto a texto, sin tocar lo que se dice de otros personajes); y el rótulo del principio lleva el nombre y el apodo elegidos.
+- **Al apuntar, el personaje más centrado** (Jonay: «se desplaza demasiado la cámara y el personaje al lado izquierdo… que no tape la mira»): la cámara se aparta 0,5 m en vez de 0,75 y se queda a 2,3 m.
+- Prueba nueva: `prueba_suelo_genero_1481.py`; sondas `sonda_suelo_aros.py`, `sonda_calle_tramos.py`.
+
 ## 1.4.80 — 2026-12-02 — Alpha 1.4.80: casas según su precio, con patio y con piscina y jacuzzi
 
 - **Las casas según su precio** (Jonay, 3-nov: «las otras casas tienen más habitaciones, patio, etc. según su calidad… la más cara debe tener una piscinita con jacuzzi»):

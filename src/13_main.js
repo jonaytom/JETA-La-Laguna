@@ -631,7 +631,8 @@ $('bPlay').addEventListener('click', () => {
 function startNewGame() {
   GAME.state = 'play';
   GAME.lock();
-  HUD.big('AYOZE «EL CHOPA»', '#f5b72e', 4);
+  // (v1.4.81, Jonay: «revisa que se use el nombre y apodo elegido en la creación»)
+  HUD.big(charText('AYOZE «EL CHOPA»'), '#f5b72e', 4);
   /* the intro stays until you press the button (it went by too fast) */ setTimeout(() => {
     if (GAME.state === 'play' && !DLG.open)
       DLG.show(
@@ -1593,7 +1594,10 @@ window.__dbg = {
         pedGroundY,
         solaresWhy,
         LOGROS,
-        ASPECTO
+        ASPECTO,
+        handPick,
+        ROAD_LANES,
+        charHumanOpts
       }
     : {}), // (only for the tests: foto_baliza.py, sonda_peds_isla.py, prueba_motor_grabado.py, prueba_danos_coche.py…)
   VMODELS,

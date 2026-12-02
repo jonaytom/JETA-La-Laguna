@@ -18,8 +18,39 @@ const CHAR_DEFAULT = {
   height: 1.83,
   shirt: 0x1f4d2b,
   pants: 0x2b3a55,
-  shoes: 0xf2f2f2
+  shoes: 0xf2f2f2,
+  top: 'Camisa', // v1.4.81: the garments (models of the wardrobe, 06aa_ropa.js), not only their colours
+  bottom: 'Vaqueros',
+  feet: 'Running'
 };
+// v1.4.81 (Jonay, 2-dic: «que se pueda cambiar también la ropa entre camisetas y faldas según si es chica o chico, y los
+// zapatos o tacones… en las tiendas lo mismo: se podrá elegir modelos de ropa que iremos creando, no solo colores»): the
+// garments of the wardrobe, each with who wears it (f: only her, m: only him, '': both) and the one that takes its place
+// when the body changes. New garments made by Codex go in this list
+const CHAR_GARMENTS = {
+  top: [
+    ['Camisa', 'Camiseta', ''],
+    ['Tirantes', 'De tirantes', 'f', 'Baloncesto'],
+    ['Baloncesto', 'Sin mangas', 'm', 'Tirantes']
+  ],
+  bottom: [
+    ['Vaqueros', 'Pantalón largo', ''],
+    ['Falda', 'Falda', 'f', 'Corto'],
+    ['Corto', 'Pantalón corto', 'm', 'Falda']
+  ],
+  feet: [
+    ['Running', 'Zapatillas', ''],
+    ['Tacón', 'Tacones', 'f', 'Diario'],
+    ['Diario', 'Zapatos', 'm', 'Tacón']
+  ]
+};
+/** the garment of slot k that this body can wear (the other body's one, swapped for its equivalent) */
+function charGarment(c, k) {
+  const v = c[k] || CHAR_DEFAULT[k],
+    g = CHAR_GARMENTS[k].find((q) => q[0] === v);
+  if (!g || !g[2] || g[2] === (c.female ? 'f' : 'm')) return v;
+  return g[3] || CHAR_DEFAULT[k];
+}
 let PLAYER_CHAR = { ...CHAR_DEFAULT };
 const CHAR_FEMALE_NAME = 'Nayra'; // (provisional: Jonay chooses)
 const CHAR_SIZES = [
@@ -50,10 +81,10 @@ function charHumanOpts(c) {
     sole: 0xd62828,
     height: c.height,
     female: c.female,
-    shoeStyle: 'Running',
+    shoeStyle: charGarment(c, 'feet'),
     beard: !c.female && c.beard,
-    sleeve: true,
-    longPants: true,
+    sleeve: charGarment(c, 'top') === 'Camisa',
+    longPants: charGarment(c, 'bottom') === 'Vaqueros',
     hairStyle: c.hairStyle,
     hd: true,
     watch: 0xc9c9c9,
@@ -65,10 +96,45 @@ function charNick(c = PLAYER_CHAR) {
   const m = /^(El|La|Los|Las)\s+(.+)$/i.exec((c.apodo || '').trim());
   return m ? [m[1], m[2]] : ['', (c.apodo || '').trim() || 'Chopa'];
 }
-/** a text written for the Chopa, said for the character chosen (the name, the nickname with and without its article) */
+// v1.4.81 (Jonay, 2-dic: «hay que ver el género en los diálogos si elegiste mujer»): what is said TO the player (or by the
+// player about themself) in the masculine, and its feminine. A closed list, looked through text by text: «el jefe» of the
+// gofio gang, «el hermano Tomás» or what the player says to someone else stay as they are
+const CHAR_FEM = [
+  [/\bmi niño\b/g, 'mi niña'],
+  [/\bMi niño\b/g, 'Mi niña'],
+  [/\bchacho\b/g, 'chacha'],
+  [/\bchaval\b/g, 'chavala'],
+  [/\bpibe\b/g, 'piba'],
+  [/\bchicharrero\b/g, 'chicharrera'],
+  [/Tú eres el jefe/g, 'Tú eres la jefa'],
+  [/cabeza de jefe/g, 'cabeza de jefa'],
+  [/y el jefe: /g, 'y la jefa: '],
+  [/jefe\.\.\. psss\.\.\. ¡jefe!/g, 'jefa... psss... ¡jefa!'],
+  [/Venga, jefe\b/g, 'Venga, jefa'],
+  [/A ver, jefe\b/g, 'A ver, jefa'],
+  [/jefe contento/g, 'jefa contenta'],
+  [/un jefe tiene que comer/g, 'una jefa tiene que comer'],
+  [/el jefe de los Defensores/g, 'la jefa de los Defensores'],
+  [/te veo flojo/g, 'te veo floja'],
+  [/eres listo/g, 'eres lista'],
+  [/por listo\b/g, 'por lista'],
+  [/de listo\b/g, 'de lista'],
+  [/como nuevo\b/g, 'como nueva'],
+  [/el más guapo de/g, 'la más guapa de'],
+  [/\bel de la nariz\b/g, 'la de la nariz'],
+  [/\bel de la banda\b/g, 'la de la banda'],
+  [/¿El amigo de El Blanco\?/g, '¿La amiga de El Blanco?'],
+  [/tú solo contra/g, 'tú sola contra'],
+  [/recién salido/g, 'recién salida'],
+  [/qué valiente el chicharrero este/g, 'qué valiente la chicharrera esta'],
+  [/Has dormido como un mencey/g, 'Has dormido como una princesa guanche']
+];
+/** a text written for the Chopa, said for the character chosen (the name, the nickname with and without its article; and in
+ *  the feminine for her, CHAR_FEM) */
 function charText(s) {
   if (typeof s !== 'string' || !s) return s;
   const c = PLAYER_CHAR;
+  if (c.female) for (const [re, to] of CHAR_FEM) s = s.replace(re, to);
   if (c.nombre === CHAR_DEFAULT.nombre && c.apodo === CHAR_DEFAULT.apodo) return s;
   const [art, bare] = charNick(c),
     full = (art ? art + ' ' : '') + bare;
@@ -108,8 +174,8 @@ const CREATOR = (() => {
     onDone = null,
     shopMode = null,
     before = null;
-  // (the field each row changes: in a shop only its rows are shown)
-  const ROW_FIELD = ['female', 'size', 'skin', 'hairStyle', 'hair', 'beard', 'shirt', 'pants', 'shoes'];
+  // (the field each row changes, row._f: in a shop only its rows are shown)
+  const tagged = (row, f) => Object.assign(row, { _f: f });
   const hex = (n) => '#' + (n >>> 0).toString(16).padStart(6, '0');
   const refresh = () => {
     clearTimeout(tm);
@@ -147,6 +213,17 @@ const CREATOR = (() => {
     );
   }
   let rows = [];
+  /** v1.4.81: a row to choose the garment of slot k (its buttons for the other body hidden in paint) */
+  function garment(label, k) {
+    const r = seg(
+      label,
+      CHAR_GARMENTS[k].map((q) => [q[0], q[1]]),
+      () => charGarment(draft, k),
+      (v) => (draft[k] = v)
+    );
+    r._g = k;
+    return r;
+  }
   function paint() {
     for (const r of rows) r._paint && r._paint();
     el.querySelectorAll('.seg button').forEach((b) => {
@@ -154,6 +231,13 @@ const CREATOR = (() => {
     });
     const beard = rows.find((r) => r._beard);
     if (beard) beard.style.display = draft.female || (shopMode && !shopMode.fields.includes('beard')) ? 'none' : '';
+    // v1.4.81: the garments of the other body are hidden (and the one worn swapped, charGarment)
+    for (const r of rows)
+      if (r._g)
+        r.querySelectorAll('button').forEach((b) => {
+          const g = CHAR_GARMENTS[r._g].find((q) => q[0] === b._v);
+          b.style.display = g && g[2] && g[2] !== (draft.female ? 'f' : 'm') ? 'none' : '';
+        });
     el.querySelector('#chH').value = Math.round(draft.height * 100);
     el.querySelector('#chHv').textContent = (draft.height * 100).toFixed(0) + ' cm';
     el.querySelector('#chNombre').value = draft.nombre;
@@ -181,6 +265,7 @@ const CREATOR = (() => {
           if (v && draft.height > 1.75) draft.height = 1.66;
           if (!v && draft.height < 1.7) draft.height = 1.8;
           draft.female = v;
+          for (const k of ['top', 'bottom', 'feet']) draft[k] = charGarment(draft, k);
         }
       ),
       seg(
@@ -209,12 +294,16 @@ const CREATOR = (() => {
         ),
         { _beard: true }
       ),
-      swatches('Camiseta', HCOL.shirt, 'shirt'),
-      swatches('Pantalón', HCOL.pants, 'pants'),
-      swatches('Zapatillas', HCOL.shoes, 'shoes')
+      garment('Arriba', 'top'),
+      swatches('Color de arriba', HCOL.shirt, 'shirt'),
+      garment('Abajo', 'bottom'),
+      swatches('Color de abajo', HCOL.pants, 'pants'),
+      garment('Calzado', 'feet'),
+      swatches('Color del calzado', HCOL.shoes, 'shoes')
     ];
+    const FIELDS = ['female', 'size', 'skin', 'hairStyle', 'hair', 'beard', 'top', 'shirt', 'bottom', 'pants', 'feet', 'shoes'];
     rows.forEach((r, i) => {
-      r._f = ROW_FIELD[i];
+      tagged(r, FIELDS[i]);
       box.appendChild(r);
     });
     const h = document.createElement('div');
@@ -271,7 +360,10 @@ const CREATOR = (() => {
         height: Math.round(realHeight(female) * 100) / 100,
         shirt: pick(HCOL.shirt),
         pants: pick(HCOL.pants),
-        shoes: pick(HCOL.shoes)
+        shoes: pick(HCOL.shoes),
+        top: pick(['Camisa', 'Camisa', female ? 'Tirantes' : 'Baloncesto']),
+        bottom: pick(['Vaqueros', 'Vaqueros', female ? 'Falda' : 'Corto']),
+        feet: pick(['Running', 'Running', female ? 'Tacón' : 'Diario'])
       };
       paint();
       refresh();
@@ -354,8 +446,12 @@ function creatorCamera(dt) {
   animHuman(playerHuman, dt, 0);
   const rx = Math.cos(h),
     rz = -Math.sin(h); // (his right)
-  camera.position.set(x + Math.sin(h) * 3.6 + rx * 0.9, y + 1.5, z + Math.cos(h) * 3.6 + rz * 0.9);
-  camera.lookAt(x + rx * 0.9, y + 1.0, z + rz * 0.9);
+  // v1.4.81 (Jonay: «usa más espacio, la mitad de la pantalla, y a la izquierda se vea el PJ»): the panel takes the right
+  // half of the screen, so the camera looks a quarter of the screen to his right (whatever the screen and its shape)
+  const D = 3.4,
+    side = D * Math.tan(((camera.fov / 2) * Math.PI) / 180) * camera.aspect * 0.5;
+  camera.position.set(x + Math.sin(h) * D + rx * side, y + 1.25, z + Math.cos(h) * D + rz * side);
+  camera.lookAt(x + rx * side, y + 0.95, z + rz * side);
   bgCamera.position.copy(camera.position);
   bgCamera.quaternion.copy(camera.quaternion);
 }

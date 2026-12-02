@@ -1080,11 +1080,19 @@ function surfAt(x, z) {
 // apart); the people keep the tunnel part a few frames (pedGroundY, 09_peds.js)
 function walkGroundY(x, z, py) {
   const h = heightAt(x, z),
-    g = h + 0.17,
-    lw = lowAt(x, z, py === undefined ? g : py);
+    lw = lowAt(x, z, py === undefined ? h + 0.17 : py);
   if (lw) return lw.y;
+  const g = paintedGround(x, z, h, py) + 0.17;
   const sf = surfAt(x, z);
   return sf - h < 1.6 && sf + 0.07 > g ? sf + 0.07 : g;
+}
+// v1.4.81 (Jonay, 2-dic: «se ha perdido el hud de dirección a las misiones… tampoco veo círculo de misión»): on the paved
+// streets and squares the paving is drawn ~10 cm above the terrain (carSurfAt), and the player, the people, the compass
+// ring at their feet (player + 4 cm) and the mission circles stood at the terrain: under the paving, unseen. The ground
+// is the drawn surface where it is a little above the terrain (up to 0,6 m: higher is a bridge or a deck, deckAt)
+function paintedGround(x, z, h, py) {
+  const c = carSurfAt(x, z, py);
+  return c !== null && c > h && c < h + 0.6 ? c : h;
 }
 function ribbon(pts, w, mk, yoff, tileLen, uSpan = 1, hf = null, blend = false, shoulder = 0) {
   /* blend: a sunk road near grade follows the ground across its width (flat on a cross slope it floated ~1 m over the road beside it) */

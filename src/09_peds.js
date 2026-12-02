@@ -107,7 +107,7 @@ const PEDS = [];
  *  floors (lowAt, a walk over a list) are looked up every 6 frames while the person is out of them, every frame inside */
 function pedGroundY(p) {
   const h = heightAt(p.x, p.z),
-    g = h + 0.17;
+    g = paintedGround(p.x, p.z, h, p._gy) + 0.17; // (v1.4.81: the drawn paving, 04_world.js)
   if (!(p._lwT > 0) || p._lwy === p._lwy) {
     p._lwT = 6;
     const lw = lowAt(p.x, p.z, p._gy === undefined ? g : p._gy);
@@ -387,6 +387,12 @@ function updatePedsEach(p, dt) {
     pedOnRoad(p.x, p.z, pedestrianFastRoad) &&
     !pedOnRoad(ox, oz, pedestrianFastRoad)
   ) {
+    p.x = ox;
+    p.z = oz;
+    p.leg = null;
+  }
+  // v1.4.82: nor into a hole of the ground (a ramp's mouth, a stairwell: pedInHole, 05m_parking.js)
+  if (pedInHole(p.x, p.z) && !pedInHole(ox, oz)) {
     p.x = ox;
     p.z = oz;
     p.leg = null;
