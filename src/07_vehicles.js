@@ -509,6 +509,8 @@ class Car {
     this.onDeck = false;
     this.prevV = null;
     this.rearRot = null;
+    this.burnT = 0; // v1.4.71: how long its engine has been on fire, and whether it blew up (07c_danos.js)
+    this.blown = false;
     CARS.push(this);
     this.sync();
   }
@@ -541,13 +543,16 @@ class Car {
     let vf = this.vx * fx + this.vz * fz,
       vr = this.vx * rx + this.vz * rz;
     const broken = this.health <= 0;
-    const thr = broken ? 0 : c.thr,
+    // v1.4.71 (Jonay: «correr menos cada vez según el % que les falte por debajo del 50 %, hasta pararse»): below half of its
+    // health the car pulls less and tops out lower (07c_danos.js)
+    const dk = carDamageK(this);
+    const thr = broken ? 0 : c.thr * (0.3 + 0.7 * dk),
       brk = c.brk;
     const bike = this.model?.moto;
     const vk = T.maxV * 0.22; // grip-limited launch, then power-limited (a ~ P / v)
     if (thr > 0) {
       if (vf < -0.5) vf += 18 * thr * dt;
-      else vf += Math.min(T.acc, (T.acc * vk) / Math.max(vf, 0.1)) * thr * (1 - clamp(vf / T.maxV, 0, 1) ** 2) * dt;
+      else vf += Math.min(T.acc, (T.acc * vk) / Math.max(vf, 0.1)) * thr * (1 - clamp(vf / (T.maxV * (0.35 + 0.65 * dk)), 0, 1) ** 2) * dt;
     }
     // v1.4.51 (Jonay: «el coche al frenar, si dejas apretado el freno, debería clavar como hace un coche, y si vas muy rápido
     // incluso patinar, y si al patinar suelta humillo ya sería brutal»): held down, the brake bites harder (up to +70 % in

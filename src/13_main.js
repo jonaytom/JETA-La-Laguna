@@ -879,6 +879,7 @@ window.__step = (n, dt = 1 / 30, keys = []) => {
 window.__press = (k) => PRESSED.add(k);
 function logic(dt, now) {
   if (typeof brakeSmokeTick === 'function') brakeSmokeTick(dt); // v1.4.51 (07_vehicles.js)
+  carDamageTick(dt); // v1.4.71: smoke and fire of the hurt cars (07c_danos.js)
   thawStep(); // v1.4.44: frozen city objects that something moved (05w_optimiza.js)
   const { T0 } = logicPart1();
   let tt;
@@ -1578,9 +1579,12 @@ window.__dbg = {
         gangTeam,
         MOTOR_REC,
         motoFamily,
-        ENGINE
+        ENGINE,
+        DMG,
+        carDamageTick,
+        carDamageK
       }
-    : {}), // (v1.4.67: BEACON and ringClear for foto_baliza.py, spawnPed for sonda_peds_isla.py)
+    : {}), // (only for the tests: foto_baliza.py, sonda_peds_isla.py, prueba_motor_grabado.py, prueba_danos_coche.py…)
   VMODELS,
   BUILD,
   LMQ,

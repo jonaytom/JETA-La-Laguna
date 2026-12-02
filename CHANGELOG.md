@@ -3,6 +3,15 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.71 — 2026-12-02 — Alpha 1.4.71: los coches se van rompiendo
+
+- **Coches que se rompen: menos potencia, humo y fuego** (Jonay, 23-nov: «cuando estén a punto de romperse deberían soltar humo y correr menos cada vez según el % que les falte por debajo del 50 %, hasta pararse… cuanto más cerca del 0, más humo y más oscuro, hasta llegar a pegarse fuego»; `07c_danos.js`):
+  - Por debajo de la mitad de vida el coche tira menos y llega a menos velocidad punta (al 40 %, el 80 %; al 5 %, el 10 %; a 0, parado).
+  - Humo del capó, más y más oscuro cuanta menos vida (de gris claro a negro), en los coches dañados a menos de 60 m.
+  - Por debajo del 10 %, fuego en el motor y aviso («¡El motor está ardiendo! Sal del coche»); quemado sin vida más de 7 s, explota y hace daño a quien esté dentro o a menos de 5 m.
+  - La vida del coche se ve en el velocímetro (barrita verde, ámbar por debajo de la mitad y roja por debajo de un quinto), y el motor muy tocado (menos del 30 %) falla de vez en cuando.
+  - Prueba nueva: `prueba_danos_coche.py`.
+
 ## 1.4.70 — 2026-12-02 — Alpha 1.4.70: motor grabado también en los coches
 
 - **Arreglo: la moto sonaba grabada y sintetizada a la vez** (fallo de la 1.4.68): con la grabación sonando, los osciladores se callaban y las líneas siguientes los volvían a subir. Ahora el motor sintetizado solo suena cuando no hay grabación. La prueba comprueba qué familia se oye de verdad (`ENGINE.state.rec`).

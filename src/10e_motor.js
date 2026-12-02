@@ -354,7 +354,9 @@ const ENGINE = (() => {
     // (×0.825: Jonay, «que no sea muy exagerado, que deje oír bien la música» → 0.75; luego «sube un 10 %»)
     const lvl =
       0.825 * (k === 'bigdiesel' ? 0.075 : k === 'v8' ? 0.07 : k === 'moto' ? 0.065 : 0.055) * (0.55 + 0.45 * L) * (S.shiftT > 0.12 ? 0.75 : 1);
-    N.out.gain.setTargetAtTime(lvl, t, 0.06);
+    // v1.4.71: a badly hurt engine (under 30 % health) misfires: the sound drops for a moment now and then
+    const miss = car.health < 30 && Math.random() < dt * (2 + (30 - Math.max(0, car.health)) * 0.25);
+    N.out.gain.setTargetAtTime(miss ? lvl * 0.15 : lvl, t, miss ? 0.01 : 0.06);
   }
   return {
     update,

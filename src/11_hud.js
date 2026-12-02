@@ -841,6 +841,10 @@ const HUD = (() => {
             P = E.P,
             rn = P && P.red ? clamp(E.rpm / P.red, 0, 1) : 0;
           setT('gear', E.label ? (/^\d$/.test(E.label) ? E.label + 'ª' : E.label) : '');
+          // v1.4.71: the car's health (07c_danos.js), green → amber under half → red under a fifth
+          const hp = clamp(PLAYER.car.health / 100, 0, 1);
+          setS('carHpFill', 'transform', `scaleX(${hp.toFixed(2)})`);
+          setS('carHpFill', 'background', hp > 0.5 ? '#7fe08a' : hp > 0.2 ? '#ffb54d' : '#ff5a5a');
           setS('rpmFill', 'transform', `scaleX(${rn.toFixed(3)})`);
           const red = rn > 0.9 && P.kind !== 'ev';
           if (red !== lastRpmRed) {
