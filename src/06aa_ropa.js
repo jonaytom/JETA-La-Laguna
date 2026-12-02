@@ -94,6 +94,8 @@ function humanAtlas(sex, size) {
   const W = humanWardrobeData();
   const asset = W.bodies[sex][size];
   if (asset.atlas) return asset;
+  asset._sex = sex; // (v1.4.87: for the heels' body, humanAtlasHeels)
+  asset._size = size;
   const base = HUM.bodies[sex].parts.find((p) => p.k === 'body').geo;
   const body = base.clone();
   const p = body.attributes.position.array;
@@ -143,18 +145,40 @@ function humanAtlas(sex, size) {
   asset.hidden = {};
   return asset;
 }
-/** the atlas with the feet raised for the heels (positions and normals of the body; the rest shared) */
+/** the atlas with the feet raised for the heels (positions and normals of the body; the rest shared). v1.4.87: the body
+ *  with the foot for heels made by Codex in Blender (DATA.TACON: every vertex of the body of each woman's size, int16 at
+ *  1/4000 m, same order); it is used if it matches this body (same count, and the same shape above the ankles, 1 cm),
+ *  else the feet are raised by hand as before */
 function humanAtlasHeels(asset) {
   const A = asset.atlas;
   if (A.heels) return A.heels;
   const feet = A.attrs.position.clone();
-  for (let i = 0; i < A.nb; i++) {
-    const y = feet.getY(i);
-    if (y < 0.155) {
-      const lift = (0.011 + 0.42 * Math.max(0, 0.079 - feet.getZ(i))) * (1 - THREE.MathUtils.smoothstep(y, 0.06, 0.155));
-      feet.setY(i, y + lift);
+  const T = DATA.TACON && asset._sex === 'f' && DATA.TACON.bodies && DATA.TACON.bodies[asset._size];
+  if (T && T.vertices === A.nb) {
+    const v = new Int16Array(HUM.bin(T.p)),
+      k = 1 / (DATA.TACON.positionScale || 4000);
+    let off = 0,
+      n = 0;
+    for (let i = 0; i < A.nb; i++)
+      if (feet.getY(i) > 0.3) {
+        off += Math.abs(v[i * 3] * k - feet.getX(i)) + Math.abs(v[i * 3 + 1] * k - feet.getY(i)) + Math.abs(v[i * 3 + 2] * k - feet.getZ(i));
+        n++;
+      }
+    if (n && off / n < 0.01) {
+      for (let i = 0; i < A.nb; i++) feet.setXYZ(i, v[i * 3] * k, v[i * 3 + 1] * k, v[i * 3 + 2] * k);
+      A.heelsFrom = 'codex';
+    } else {
+      A.heelsFrom = 'mano (' + (n ? (off / n).toFixed(3) : '-') + ')';
     }
   }
+  if (A.heelsFrom !== 'codex')
+    for (let i = 0; i < A.nb; i++) {
+      const y = feet.getY(i);
+      if (y < 0.155) {
+        const lift = (0.011 + 0.42 * Math.max(0, 0.079 - feet.getZ(i))) * (1 - THREE.MathUtils.smoothstep(y, 0.06, 0.155));
+        feet.setY(i, y + lift);
+      }
+    }
   const tmp = new THREE.BufferGeometry();
   tmp.setAttribute('position', feet);
   tmp.setIndex(asset.geometry.index);

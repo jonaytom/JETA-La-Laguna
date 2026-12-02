@@ -3,6 +3,10 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.86 — 2026-12-02 — Alpha 1.4.86: los faros de 22 coches, de Codex
+
+- **Faros de 22 coches** (encargo de Codex, Blender): los modelos reexportados en la 1.4.55–1.4.56 no traían marcadas las caras de los cristales de los faros, así que de noche no se encendían. Codex los ha marcado en los 44 modelos (cerca y lejos) del Troceen C44, el Totuya Yaiza, el Beluga, el Raul Cactus, el DYC Tonina, el Linguini Reventón, el Cassi, el Seta 128, el Chayan, el Mocco, el Vivita, el Clip, el Torson, el Queguay, el Ficus, el Mepierdo, el Padel GTI, el Pantera, el Compi, el Triplon, el Olé Corsa y el LTG. La prueba de faros (`prueba_luces_pasos_1437_gpu.py`) vuelve a pasar.
+
 ## 1.4.85 — 2026-12-02 — Alpha 1.4.85: el coche no se hunde junto a las rampas y círculos de misión a la medida de la calle
 
 - **El coche ya no se hunde junto a la rampa de la Trinidad** (Jonay: «aquí el coche se hunde, seguramente por algo del parking de debajo»): junto a la boca de una rampa, donde aún es poco honda, un coche en la calle tomaba la altura de la rampa y se metía en el asfalto. Ahora solo se baja a la rampa estando dentro de su hueco desde 25 cm de profundidad (antes, 1 m).

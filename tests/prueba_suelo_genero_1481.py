@@ -17,6 +17,8 @@ async def run(pg) -> None:
       d.rebuildPlayer({ ...keep, female: true, nombre: 'Nayra', apodo: 'La Chopa', top: 'Tirantes', bottom: 'Falda', feet: 'Tacón' });
       out.ella = [d.charText('¡Mi niño! ¿Tú eres el Chopa, el de la banda nueva? Tú eres el jefe, Chopa.'), d.charText('AYOZE «EL CHOPA»'), d.charText('Venga, jefe. El jefe se ha escapado.')];
       out.ropa = d.charHumanOpts ? d.charHumanOpts(d.PLAYER_CHAR) : null;
+      // (v1.4.87: the heels' body is the one made by Codex, DATA.TACON, for every woman's size)
+      out.tacon = ['superSlim', 'extraSlim', 'normal', 'athletic', 'fat', 'extraFat', 'superFat'].map((sz) => { try { const A = d.humanAtlas('f', sz); d.humanAtlasHeels(A); return [sz, A.atlas.heelsFrom || '']; } catch (e) { return [sz, 'error ' + e.message]; } });
       d.rebuildPlayer(keep);
       out.el = d.charText('¡Mi niño! Tú eres el jefe, Chopa.');
       return JSON.stringify(out); }"""))
@@ -27,7 +29,8 @@ async def run(pg) -> None:
     ok2 = ('¡Mi niña!' in e[0] and 'la Chopa' in e[0] and 'la de la banda' in e[0] and 'Tú eres la jefa' in e[0] and e[1] == 'NAYRA «LA CHOPA»'
            and 'Venga, jefa' in e[2] and 'El jefe se ha escapado' in e[2] and r['el'] == '¡Mi niño! Tú eres el jefe, Chopa.')
     o = r['ropa'] or {}
+    ok4 = all(q[1] == 'codex' for q in r.get('tacon', []))
     ok3 = o.get('sleeve') is False and o.get('longPants') is False and o.get('shoeStyle') == 'Tacón'
-    print('SUELO PINTADO', 'OK' if ok1 else 'FALLA', '· FEMENINO', 'OK' if ok2 else 'FALLA', '· PRENDAS', 'OK' if ok3 else 'FALLA', '· errores', errs[:3])
-    if not (ok1 and ok2 and ok3 and not errs):
+    print('SUELO PINTADO', 'OK' if ok1 else 'FALLA', '· FEMENINO', 'OK' if ok2 else 'FALLA', '· PRENDAS', 'OK' if ok3 else 'FALLA', '· PIE DE TACÓN DE CODEX', 'OK' if ok4 else 'FALLA', '· errores', errs[:3])
+    if not (ok1 and ok2 and ok3 and ok4 and not errs):
         raise SystemExit('FALLA: suelo y género 1.4.81')

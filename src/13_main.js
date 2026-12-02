@@ -1613,7 +1613,9 @@ window.__dbg = {
         ROAD_LANES,
         charHumanOpts,
         motorSynthSets,
-        handMade
+        handMade,
+        humanAtlas,
+        humanAtlasHeels
       }
     : {}), // (only for the tests: foto_baliza.py, sonda_peds_isla.py, prueba_motor_grabado.py, prueba_danos_coche.py…)
   VMODELS,

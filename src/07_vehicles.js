@@ -1513,7 +1513,7 @@ function buildParkedPart2() {
     };
     if (model.moto) {
       const asset = MOTO_DATA.bikes[model.base || model.id];
-      for (const part of motoParts(asset.parked)) {
+      for (const part of motoParts(model.far && asset.parkedFar ? asset.parkedFar : asset.parked)) {
         const g = part.geometry.toNonIndexed();
         g.scale(CAR_SCALE, CAR_SCALE, CAR_SCALE);
         const color = part.paint ? cc.setRGB(1, 1, 1) : part.material.transparent ? glassC : part.material.color;

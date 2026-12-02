@@ -20,6 +20,12 @@ for (const [id, name, cat, top, acc, steer, posture, helmets, weight] of MOTO_SP
   const model = { id, name, cat, base: id, phys: 'moto', L, W, H, w: weight, moto: { top, acc, steer, posture, helmets, anchors } };
   VMODELS[id] = model;
   STREET_MOTOS.push([model, weight]);
+  // v1.4.87 (Codex, Blender: «Motos aparcadas muy lejanas»): the parked bike far away is a lighter model (1.634–3.741
+  // triangles instead of 5.449–12.488), as the parked cars: its far version «<id>L» (not listed: no traffic picks it)
+  if (data.parkedFar) {
+    model.lod = id + 'L';
+    Object.defineProperty(VMODELS, id + 'L', { value: Object.assign({}, model, { id: id + 'L', lod: null, far: true }), enumerable: false });
+  }
 }
 const MOTORWAY_MOTOS = STREET_MOTOS.filter(([m]) => m.cat !== 'Ciclomotor');
 // v1.4.57 (Jonay: «en el garaje del Gold pon también una Wasakaka Gold»): the ZYP 750 in polished gold, only in the garage

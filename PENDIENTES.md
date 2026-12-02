@@ -13,7 +13,7 @@ largo: ⚡ rápido (una tanda corta) · ◐ medio (una versión) · ● largo (v
 Reparto (CLAUDE.md): Codex hace en Blender los modelos y animaciones y los documenta; Claude los integra, prueba,
 audita y publica. Al terminar cada encargo, dejar dicho qué archivos cambian y cómo se exportan, para integrarlo.
 
-1. **Faros de 22 coches** (urgente; hace fallar 2 pruebas desde la 1.4.55). Los coches reexportados en la 1.4.55–1.4.56
+1. ✅ (v1.4.86, integrado: `coches faros - modelos.json`, 44 modelos; `prueba_luces_pasos_1437_gpu.py` pasa) **Faros de 22 coches** (urgente; hace fallar 2 pruebas desde la 1.4.55). Los coches reexportados en la 1.4.55–1.4.56
    no traen marcadas las caras de los cristales de los faros, así que de noche no se encienden. Hay que reexportarlos
    con la marca: lista `lamps` por pieza en `data/coches.json`, o el color 61341 en el cristal. Coches: Troceen C44,
    Totuya Yaiza, Beluga, Raul Cactus, DYC Tonina, Linguini Reventón, Cassi, Seta 128, Chayan, Mocco, Vivita, Clip,
@@ -951,6 +951,8 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
         X 243 Z −352, X −291 Z 2699), un servicio del aeropuerto en una ladera de pendiente imposible (X −3247 Z −359).
 
 ### Rendimiento, auditorías y código
+
+- [ ] ⚡ **`prueba_mapa_reventon_1439_gpu.py` sigue fallando, ya no por el Reventón** (2-dic, v1.4.86, con los faros de Codex: el Reventón pasa): fallan `barrierScan` (un muro de campo cruza una calle con coches en X 2390, Y 1390 —14 trozos— y en X 449, Y 741: `sonda_barreras_calle.py`) y `sanAntonioPaint` (espera dos carriles al final de la Calle San Antonio, X −839, Y −41; desde la 1.4.67 los carriles a mano van por tramos y ese no tiene entrada: depende de lo que diga Jonay del tramo tras la Calle Maya).
 
 - [ ] ◐ **Pruebas viejas que fallan con `pruebas todas`** (2-dic, v1.4.75; comprobado que fallan igual en la 1.4.73, así que no son de esta versión): `prueba_misiones.py` («El rifle de agua» se queda esperando a llenar el rifle en la fuente), `prueba_campos_accesos.py` (un campo reubicado en X 3431, Y 2110), `prueba_120.py` (SAN_HONORATO), `prueba_121.py` (TF5_RECTA), `prueba_1426_gpu.py`, `prueba_horizonte_1428_gpu.py`, `prueba_pinos_1430_gpu.py` (color de la copa o la corteza). No entran en la tanda de cada versión; mirar una a una si es la prueba o el juego. `prueba_controles_1435_gpu.py` falló en la carga compartida y pasa aparte.
 

@@ -44,6 +44,8 @@ D['BRAND']=BRAND
 D['CM']=json.load(open('data/coches.json',encoding='utf-8'))['m']
 moto_data=json.load(open('data/motos.json',encoding='utf-8'))
 D['MOTO']=moto_data
+# v1.4.87: the body of each woman's size with the foot for heels (Codex, Blender: data/pie_tacon.json; 06aa_ropa.js)
+D['TACON']=json.load(open('data/pie_tacon.json',encoding='utf-8')) if os.path.exists('data/pie_tacon.json') else None
 # v1.0.4: buildings of the Catastro missing in the OSM, and the walls and fences of the OSM (tools/catastro_add.py)
 D['CB']=json.load(open('data/catastro_add.json',encoding='utf-8')) if os.path.exists('data/catastro_add.json') else []
 # v1.4.48: the buildings of the Catastro the game still lacked (tools/catastro_vs_juego.py, against the final footprints)
