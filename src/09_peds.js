@@ -103,6 +103,26 @@ function pedCrossingRoute(x, z, tx, tz) {
   window.__pedIslas = n; // (tests)
 })();
 const PEDS = [];
+/** v1.4.75: the height a person stands at, by the same rule as the player (walkGroundY, 04_world.js). The tunnels and low
+ *  floors (lowAt, a walk over a list) are looked up every 6 frames while the person is out of them, every frame inside */
+function pedGroundY(p) {
+  const h = heightAt(p.x, p.z),
+    g = h + 0.17;
+  if (!(p._lwT > 0) || p._lwy === p._lwy) {
+    p._lwT = 6;
+    const lw = lowAt(p.x, p.z, p._gy === undefined ? g : p._gy);
+    p._lwy = lw ? lw.y : NaN;
+  }
+  p._lwT--;
+  let y = g;
+  if (p._lwy === p._lwy) y = p._lwy;
+  else {
+    const sf = surfAt(p.x, p.z);
+    if (sf - h < 1.6 && sf + 0.07 > g) y = sf + 0.07;
+  }
+  p._gy = y;
+  return y;
+}
 function newPedHuman(can, long = Math.random() < 0.45) {
   return can
     ? makeHuman({ random: true, shirt: 0xffd400, pants: 0x1f4ea8, female: false, sleeve: false, cap: Math.random() < 0.5 ? 0xffd400 : undefined })
@@ -277,7 +297,7 @@ function updatePedsEach(p, dt) {
       p.flee = 10;
       p.fleeFrom = [PLAYER.x, PLAYER.z];
     }
-    p.H.root.position.set(p.x, heightAt(p.x, p.z) + 0.17, p.z);
+    p.H.root.position.set(p.x, pedGroundY(p), p.z);
     return;
   }
   updatePedsEachPart1(p, dp);
@@ -400,7 +420,7 @@ function updatePedsEach(p, dt) {
     }
   } else if (mv > 0 && (p.stuck || 0) === 0 && p.strikes) p.strikes = Math.max(0, p.strikes - dt * 0.2);
   animHuman(p.H, dt, mv);
-  p.H.root.position.set(p.x, heightAt(p.x, p.z) + 0.17, p.z);
+  p.H.root.position.set(p.x, pedGroundY(p), p.z);
   p.H.root.rotation.y = p.h;
   p.H.root.visible = dp < 110;
 }

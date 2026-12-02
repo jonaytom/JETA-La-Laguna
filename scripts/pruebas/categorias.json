@@ -334,6 +334,12 @@
    [
     "prueba_recreativas_1473.py"
    ]
+  ],
+  [
+   "^src/07_vehicles|^src/12f_story2",
+   [
+    "prueba_trafico_1474.py"
+   ]
   ]
  ]
 }

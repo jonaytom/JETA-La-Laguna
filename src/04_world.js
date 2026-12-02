@@ -1073,6 +1073,19 @@ function surfAt(x, z) {
   const v = SURF.get(Math.floor(x / 3) * 100003 + Math.floor(z / 3));
   return v === undefined ? -1e9 : v;
 }
+// v1.4.75 (Jonay, 25-nov, X −210, Y 39: «gente andando en el aire contra la pared», en un pasaje cubierto): the player
+// stands on the floor under its feet (the low floor of a passage, a tunnel, a ramp: lowAt; a path drawn over a hollow:
+// surfAt), but the people and the mission characters were put at the terrain's height (heightAt), which in those places
+// is the street above or the hollow below. Everyone who walks uses this rule (py: where they stood, to tell the levels
+// apart); the people keep the tunnel part a few frames (pedGroundY, 09_peds.js)
+function walkGroundY(x, z, py) {
+  const h = heightAt(x, z),
+    g = h + 0.17,
+    lw = lowAt(x, z, py === undefined ? g : py);
+  if (lw) return lw.y;
+  const sf = surfAt(x, z);
+  return sf - h < 1.6 && sf + 0.07 > g ? sf + 0.07 : g;
+}
 function ribbon(pts, w, mk, yoff, tileLen, uSpan = 1, hf = null, blend = false, shoulder = 0) {
   /* blend: a sunk road near grade follows the ground across its width (flat on a cross slope it floated ~1 m over the road beside it) */
   // pts: flat [x,z,...]; subdivide to max 5m

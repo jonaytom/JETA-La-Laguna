@@ -327,7 +327,7 @@ function buildMilagrosa() {
       im.castShadow = true;
       root.add(im);
     }
-    for (const [x, z] of benches) COL.addCirc(x, z, 0.55);
+    for (const [x, z, a] of benches) breakableAdd('banco', x, z, COL.addBar(x, z, a, 1.9, 0.32)); // v1.4.75: all its length, and it breaks
   }
   // the oval flower bed in front of the Virgin (towards the lower end), with its stone kerb
   {

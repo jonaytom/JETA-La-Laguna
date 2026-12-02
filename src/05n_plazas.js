@@ -668,6 +668,7 @@ function buildParkPropsPart2(inst, bin, hedge, bed, flower, o) {
     M(0x2f5d3a, 0.5, 0.3),
     bin
   );
+  bin.forEach((p) => breakableAdd('papelera', p[0], p[1], [COL.addCirc(p[0], p[1], 0.26)])); // v1.4.75: they had no collision (sonda_choque_mobiliario.py)
   // flower beds (v1.4.47, Jonay: «¿qué se supone que es eso de colores sobre una caja verde?»): a low stone kerb with dark
   // soil and a row or two of the shrubs made in Blender (bougainvillea, yellow flowers or boxwood: DATA.ARB.seto, the
   // same as the street planters), one kind per bed. Before, a green box with a flattened one-colour ball on top
@@ -781,7 +782,7 @@ function buildParkPropsPart1(bench) {
   const [slatsG, sideG] = parkBenchGeos();
   inst(slatsG, wood, bench);
   inst(sideG, iron, bench);
-  bench.forEach((p) => COL.addCirc(p[0], p[1], 0.55));
+  bench.forEach((p) => breakableAdd('banco', p[0], p[1], COL.addBar(p[0], p[1], p[2], 1.9, 0.32))); // v1.4.75: all its length, and it breaks (03b_rompibles.js)
   return { o, inst, hedge, flower };
 }
 // ---- neoclassical marble fountain (Plaza del Adelantado, Genoa marble, 1870): octagonal basin, pedestal, two bowls and a finial

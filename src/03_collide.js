@@ -49,12 +49,33 @@ const COL = (() => {
       j0 = Math.floor((z - r - gz0) / CS),
       j1 = Math.floor((z + r - gz0) / CS);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) addTo(circCells, i, j, id);
+    return id;
+  }
+  // v1.4.75 (Jonay, 3-nov: el coche atravesaba un banco): a bench 1,8 m long had one circle of 0,5 m in its middle, so a car
+  // went through both ends. Something long (along its own x axis, turned by ang like the mesh) gets a row of circles that
+  // covers all of it; returns their ids
+  function addBar(x, z, ang, len, r) {
+    const ux = Math.cos(ang),
+      uz = -Math.sin(ang),
+      n = Math.max(1, Math.ceil((len - 2 * r) / (1.6 * r)) + 1),
+      ids = [];
+    for (let k = 0; k < n; k++) {
+      const s = n === 1 ? 0 : (k / (n - 1) - 0.5) * (len - 2 * r);
+      ids.push(addCirc(x + ux * s, z + uz * s, r));
+    }
+    return ids;
+  }
+  // v1.4.75: a circle taken away (a broken bench) or put back: moved far away and back, the cells keep it
+  function moveCirc(id, x, z) {
+    circs[id * 3] = x;
+    circs[id * 3 + 1] = z;
   }
   const seen = new Set();
   // resolve circle; returns {x,z,nx,nz,hit,depth}
-  const res = { x: 0, z: 0, nx: 0, nz: 0, hit: false, depth: 0 };
+  const res = { x: 0, z: 0, nx: 0, nz: 0, hit: false, depth: 0, cid: -1 };
   function resolve(x, z, r, withCircles = true) {
     res.hit = false;
+    res.cid = -1; // (v1.4.75: the last circle hit, for the things that break: 07d_rompibles.js)
     res.nx = 0;
     res.nz = 0;
     res.depth = 0;
@@ -128,6 +149,7 @@ const COL = (() => {
                 res.nz += (ez / d) * pen;
                 res.depth = Math.max(res.depth, pen);
                 res.hit = true;
+                res.cid = id;
                 moved = true;
               }
             }
@@ -192,6 +214,8 @@ const COL = (() => {
   return {
     addSeg,
     addCirc,
+    addBar,
+    moveCirc,
     resolve,
     raycast,
     nearSeg,

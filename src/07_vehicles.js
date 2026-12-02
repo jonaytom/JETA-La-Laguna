@@ -511,6 +511,8 @@ class Car {
     this.rearRot = null;
     this.burnT = 0; // v1.4.71: how long its engine has been on fire, and whether it blew up (07c_danos.js)
     this.blown = false;
+    this._lnT = 0; // v1.4.74: the lane offset of a mission car and when it is looked up again (missionLaneOff, 12f_story2.js)
+    this._lnOff = -1;
     CARS.push(this);
     this.sync();
   }
@@ -760,10 +762,14 @@ class Car {
       impact = 0;
     const under = this.low && underground(this.x, this.z, this.y);
     COL.qy = this.y;
+    const v0x = this.vx,
+      v0z = this.vz;
     if (!under)
       for (let iter = 0; iter < 2; iter++)
         for (const [cx, cz, r] of cs) {
           const res = COL.resolve(cx, cz, r * 0.95);
+          // v1.4.75: a bench, bin, terrace table or sign hit fast breaks and the car goes on (03b_rompibles.js)
+          if (res.hit && res.cid >= 0 && breakTry(res.cid, this, v0x, v0z)) continue;
           if (res.hit) {
             const px = res.x - cx,
               pz = res.z - cz;
@@ -1167,7 +1173,11 @@ function updateTraffic(car, dt) {
   car.x = lerp(car.x, tmpS.x, clamp(dt * 6, 0, 1));
   car.z = lerp(car.z, tmpS.z, clamp(dt * 6, 0, 1));
   const dh = angDiff(car.h, th);
-  car.h += dh * clamp(dt * 5, 0, 1);
+  // v1.4.74 (Jonay: «los coches que circulan deberían girar como hacen ya los coches perseguidos, no en giros de 90 grados
+  // sobre sí mismos»): the heading turns at most as fast as a car can at that speed (a turning radius that grows with the
+  // speed), so a corner is an arc and not a pivot on the spot
+  const maxTurn = (0.45 + 0.3 * Math.min(tr.v, 12)) * dt;
+  car.h += clamp(dh * clamp(dt * 5, 0, 1), -maxTurn, maxTurn);
   car.yawRate = dh * 3;
   car.fwdV = tr.v;
   car.vx = Math.sin(car.h) * tr.v;

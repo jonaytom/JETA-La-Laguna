@@ -62,7 +62,7 @@ function buildStreetPropsPart4(mk, white, lists, iron) {
     })
   );
   mk(chairs, M(0x2b2b2b, 0.6, 0.3), lists.table);
-  lists.table.forEach((p) => COL.addCirc(p[0], p[1], 0.9));
+  lists.table.forEach((p) => breakableAdd('terraza', p[0], p[1], [COL.addCirc(p[0], p[1], 0.9)])); // (v1.4.75: they break, 03b_rompibles.js)
   const para = new THREE.ConeGeometry(1.5, 0.5, 8, 1, true);
   para.translate(0, 2.45, 0);
   mk(
@@ -100,7 +100,9 @@ function buildStreetPropsPart3(mk, wood, lists, iron, stoneL) {
   );
   mk(bench, wood, lists.bench);
   mk(benchLegs, iron, lists.bench);
-  lists.bench.forEach((p) => COL.addCirc(p[0], p[1], 0.5));
+  // v1.4.75 (Jonay: el coche atravesaba un banco): the whole length of the bench collides (it had one circle of 0,5 m in
+  // its middle, 1,8 m long), and it breaks if you go fast (03b_rompibles.js)
+  lists.bench.forEach((p) => breakableAdd('banco', p[0], p[1], COL.addBar(p[0], p[1], p[2], 1.8, 0.3)));
   // planters: stone box with a rim and dark soil, and a shrub made in Blender (v1.4.47: boxwood, bougainvillea or
   // yellow flowers, tools/blender/arboles_calle_v2.py, DATA.ARB.seto; before, a one-colour ball)
   const pl = new THREE.BoxGeometry(1.0, 0.52, 1.0);

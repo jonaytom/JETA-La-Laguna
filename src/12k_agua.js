@@ -385,7 +385,7 @@ function secretaInit() {
   const mo = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.016, 0.02), M(0x1c1712, 0.9));
   mo.position.set(0, 0.056, 0.12);
   H.head.add(mo); // the big moustache
-  H.root.position.set(x, heightAt(x, z) + 0.17, z);
+  H.root.position.set(x, walkGroundY(x, z), z);
   scene.add(H.root);
   NPC.secreta = { x, z, H, home: [x, z], name: SECRETA };
   COL.addCirc(x, z, 0.4);

@@ -213,7 +213,7 @@ function combatPed(p, dt) {
   p.z = r.z;
   animHuman(p.H, dt, mv);
   animPunch(p.H, dt);
-  p.H.root.position.set(p.x, heightAt(p.x, p.z) + 0.17, p.z);
+  p.H.root.position.set(p.x, pedGroundY(p), p.z); // (v1.4.75: the floor they stand on, 09_peds.js)
   p.H.root.rotation.y = p.h;
   return true;
 }

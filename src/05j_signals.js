@@ -323,6 +323,8 @@ function buildTrafficSignsPart4(inc, place, paint) {
     o.scale.set(1, 1, 1);
     o.updateMatrix();
     pole.setMatrixAt(i, o.matrix);
+    // v1.4.75 (Jonay: «elementos rompibles… señales de tráfico»): the pole collides, and a car going fast knocks it down
+    breakableAdd('senal', sg[1], sg[2], [COL.addCirc(sg[1], sg[2], 0.12)]);
   });
   pole.count = TSIGN.list.length;
   pole.castShadow = true;

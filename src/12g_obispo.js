@@ -415,7 +415,7 @@ function obispoInit() {
   cr.position.set(0, -0.32, 0.13);
   H.head.add(cr); // pectoral cross
   const [x, z] = OBISPADO.front;
-  H.root.position.set(x, heightAt(x, z) + 0.17, z);
+  H.root.position.set(x, walkGroundY(x, z), z);
   H.root.rotation.y = Math.atan2(OBISPADO.nx, OBISPADO.nz);
   scene.add(H.root);
   NPC.obispo = { x, z, H, home: [x, z], name: OBISPO };

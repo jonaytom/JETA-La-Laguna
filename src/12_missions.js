@@ -803,7 +803,7 @@ const MISSIONS = (() => {
     const [a, b] = safeSpot(x, z, 0.6);
     n.x = a;
     n.z = b;
-    n.H.root.position.set(a, heightAt(a, b) + 0.17, b);
+    n.H.root.position.set(a, walkGroundY(a, b), b);
     if (face) n.H.root.rotation.y = Math.atan2(face[0] - a, face[1] - b);
   }
   // dialogue chain with the DLG box (one "Seguir" button per line): [[who, text], ...]
@@ -1937,7 +1937,7 @@ const MISSIONS = (() => {
         if (ok) break;
       }
     const r = COL.resolve(a, b, 0.6);
-    h.root.position.set(r.x, heightAt(r.x, r.z) + 0.17, r.z);
+    h.root.position.set(r.x, walkGroundY(r.x, r.z), r.z);
     h.root.rotation.y = Math.random() * 6;
     scene.add(h.root);
     if (extra) extra(h);
@@ -2042,7 +2042,7 @@ const MISSIONS = (() => {
         let p = reachNear(PLAYER.x, PLAYER.z) || safeSpot(PLAYER.x + 4, PLAYER.z + 1.5);
         const r = COL.resolve(p[0], p[1], 0.5);
         NPC.blanco = { x: r.x, z: r.z, H: b, home: [r.x, r.z], from: [PLAYER.x, PLAYER.z] };
-        b.root.position.set(r.x, heightAt(r.x, r.z) + 0.17, r.z);
+        b.root.position.set(r.x, walkGroundY(r.x, r.z), r.z);
         b.root.rotation.y = Math.atan2(PLAYER.x - r.x, PLAYER.z - r.z);
         scene.add(b.root);
       }
@@ -2102,7 +2102,7 @@ const MISSIONS = (() => {
         const r = COL.resolve(sp0[0], sp0[1], 0.6);
         NPC.boca = { x: r.x, z: r.z, H: h, home: [r.x, r.z] };
         NPC.boca.start = openSpotNear(r.x, r.z, tw ? Math.atan2(r.x - tw.x, r.z - tw.z) : 0);
-        h.root.position.set(r.x, heightAt(r.x, r.z) + 0.17, r.z);
+        h.root.position.set(r.x, walkGroundY(r.x, r.z), r.z);
         h.root.add(box);
         h.root.add(crate);
         h.root.rotation.y = face;

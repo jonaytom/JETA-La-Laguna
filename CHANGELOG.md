@@ -3,6 +3,12 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.74 — 2026-12-02 — Alpha 1.4.74: persecuciones por el centro de la calzada y tráfico que gira en arco
+
+- **El coche perseguido va por el centro de la calzada** (Jonay, 23-nov: «estuve persiguiendo uno que iba casi todo el rato por la acera pegado a las farolas atropellando a la gente»): la ruta de las misiones va por el eje de la calle y cada coche se apartaba 1,6 m a su derecha; en una calle de un sentido de 3,2 m eso es el bordillo. Ahora el que huye va por el eje, y los demás coches de misión se apartan como mucho la mitad de la calzada menos 1,2 m (se mira cada medio segundo).
+- **El tráfico gira en arco, no pivotando** (Jonay: «deberían girar como hacen ya los coches perseguidos, no en giros de 90 grados sobre sí mismos»): el coche gira como mucho lo que deja su velocidad (de 0,45 rad/s parado a 4 rad/s a 12 m/s), así una esquina es una curva.
+- Prueba nueva: `prueba_trafico_1474.py`.
+
 ## 1.4.73 — 2026-12-02 — Alpha 1.4.73: patada en el aire en Guanche Guarriors y listón de pértiga en Bencomo
 
 - **Guanche Guarriors: golpe en el aire con la patada** (Jonay, 3-nov: «debería hacer un golpe en salto tanto con la patada como con el mazo… la patada… no derriba, solo golpea; y lo mismo con el arma… la patada pega algo más lejos por delante»): en el salto, el botón de patada da una patada voladora (con los fotogramas de la patada en carrera) que llega más lejos por delante. Los golpes en el aire, con patada o con el arma, ya no derriban; solo el golpe cayendo desde la vara del Mencey.

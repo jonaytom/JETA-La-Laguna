@@ -77,7 +77,7 @@ function wetChasePed(p, dt) {
   p.x = r.x;
   p.z = r.z;
   animHuman(p.H, dt, mv);
-  p.H.root.position.set(p.x, heightAt(p.x, p.z) + 0.17, p.z);
+  p.H.root.position.set(p.x, pedGroundY(p), p.z); // (v1.4.75: the floor they stand on, 09_peds.js)
   p.H.root.rotation.y = p.h;
   if (
     hyp(PLAYER.x - p.x, PLAYER.z - p.z) < 1.25 &&

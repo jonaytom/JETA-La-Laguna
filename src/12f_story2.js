@@ -10,7 +10,7 @@ const b2 = (s) => `<b>${s}</b>`;
 function s2Human(o, x, z, face) {
   const H = makeHuman(o);
   const [a, b] = safeSpot(x, z, 0.6);
-  H.root.position.set(a, heightAt(a, b) + 0.17, b);
+  H.root.position.set(a, walkGroundY(a, b), b);
   H.root.rotation.y = face ? Math.atan2(face[0] - a, face[1] - b) : Math.random() * 6;
   scene.add(H.root);
   const n = { H, x: a, z: b };
@@ -342,8 +342,23 @@ function s2DriveCar(c, P, dt, top, gapRule, chase = false) {
   const D = s2Plan(P, pf);
   let vt = top;
   if (gapRule) vt *= gapRule(hyp(PLAYER.x - c.x, PLAYER.z - c.z));
-  driveOnPlan(c, D, P, dt, vt, 1.6);
+  driveOnPlan(c, D, P, dt, vt, chase ? 0 : missionLaneOff(c));
   return P.s >= P.tot - 1;
+}
+// v1.4.74 (Jonay, 23-nov: «en las persecuciones el coche perseguido debe tratar de ir por el centro de la carretera; estuve
+// persiguiendo uno que iba casi todo el rato por la acera pegado a las farolas atropellando a la gente»): the plan runs on
+// the street's axis and every car was put 1,6 m to its right; on a 3,2 m one-way street that is the kerb, two wheels on
+// the pavement. The one running away goes down the middle; the others keep to their lane, but never further from the axis
+// than half the carriageway less 1,2 m (looked up every half second)
+function missionLaneOff(c) {
+  c._lnT = (c._lnT || 0) - 1 / 60;
+  if (c._lnT <= 0 || c._lnOff < 0) {
+    c._lnT = 0.5;
+    const rd = ROADSEG.nearest(c.x, c.z, (r) => r[0] <= 12);
+    const w = rd ? DATA.R[rd.ri][2] : 7;
+    c._lnOff = clamp(w / 2 - 1.2, 0, 1.6);
+  }
+  return c._lnOff;
 }
 function s2Runner(n, P, dt, speed, off = 0) {
   // a person running away along the path (off: metres to the side of the road axis)
@@ -371,7 +386,7 @@ function s2Runner(n, P, dt, speed, off = 0) {
   }
   /* never a sudden jump */ n.x += mx;
   n.z += mz;
-  n.H.root.position.set(n.x, heightAt(n.x, n.z) + 0.17, n.z);
+  n.H.root.position.set(n.x, walkGroundY(n.x, n.z), n.z);
   n.H.root.rotation.y = q[2];
   animHuman(n.H, dt, v);
   return P.s >= P.tot - 1;
@@ -737,7 +752,7 @@ const M_FARMACIA = {
         S.t2.x = a;
         S.t2.z = bb;
         S.t2.H.root.visible = true;
-        S.t2.H.root.position.set(a, heightAt(a, bb) + 0.17, bb);
+        S.t2.H.root.position.set(a, walkGroundY(a, bb), bb);
         S.P2 = s2Path(S.walk);
         S.hits = 0;
         S.trk = 0;
