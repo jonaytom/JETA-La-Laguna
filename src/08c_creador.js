@@ -1,0 +1,313 @@
+// ============ Creador de personaje (v1.4.69) ============
+// Jonay (3-nov y 1-dic: «con los cuerpos que tenemos, más los pelos, barba, femenino o masculino… al empezar una partida
+// nueva un selector para elegir… incluso poner nombre… el Chopa es por defecto si no cambias nada… y al cargar partida
+// sea ese personaje»): NUEVA PARTIDA opens this screen. What can be chosen is what the game already has: the body of a man
+// or a woman, the seven Blender sizes, the six skin tones of the people, the hairstyles, the beard, the hair colours, the
+// height (between the real limits of the people, 1,46–1,98 m) and the colours of the T-shirt, the jeans and the trainers;
+// and the name and nickname. The character is kept in the saved game (12e_save.js) and every text that names him goes
+// through charText (the dialogues, the subtitles, the objectives, the notices and the 2D games).
+const CHAR_DEFAULT = {
+  nombre: 'Ayoze',
+  apodo: 'El Chopa',
+  female: false,
+  size: 'normal',
+  skin: 0xd9a47c,
+  hair: 0x1a1410,
+  hairStyle: 'Hair_SimpleParted',
+  beard: false,
+  height: 1.83,
+  shirt: 0x1f4d2b,
+  pants: 0x2b3a55,
+  shoes: 0xf2f2f2
+};
+let PLAYER_CHAR = { ...CHAR_DEFAULT };
+const CHAR_FEMALE_NAME = 'Nayra'; // (provisional: Jonay chooses)
+const CHAR_SIZES = [
+  ['superSlim', 'Muy delgado'],
+  ['extraSlim', 'Delgado'],
+  ['normal', 'Normal'],
+  ['athletic', 'Atlético'],
+  ['fat', 'Grueso'],
+  ['extraFat', 'Muy grueso'],
+  ['superFat', 'Enorme']
+];
+const CHAR_HAIRS = [
+  ['Hair_SimpleParted', 'Corto'],
+  ['Hair_Buzzed', 'Rapado'],
+  ['Hair_Long', 'Largo'],
+  ['Hair_Buns', 'Moño'],
+  ['Hair_BuzzedFemale', 'Corto de chica'],
+  [null, 'Calvo']
+];
+/** the options of makeHuman for a character */
+function charHumanOpts(c) {
+  return {
+    skin: c.skin,
+    shirt: c.shirt,
+    pants: c.pants,
+    hair: c.hair,
+    shoes: c.shoes,
+    sole: 0xd62828,
+    height: c.height,
+    female: c.female,
+    shoeStyle: 'Running',
+    beard: !c.female && c.beard,
+    sleeve: true,
+    longPants: true,
+    hairStyle: c.hairStyle,
+    hd: true,
+    watch: 0xc9c9c9,
+    build: { size: c.size }
+  };
+}
+/** the nickname split in its article and the rest: «El Chopa» → ['El', 'Chopa'] */
+function charNick(c = PLAYER_CHAR) {
+  const m = /^(El|La|Los|Las)\s+(.+)$/i.exec((c.apodo || '').trim());
+  return m ? [m[1], m[2]] : ['', (c.apodo || '').trim() || 'Chopa'];
+}
+/** a text written for the Chopa, said for the character chosen (the name, the nickname with and without its article) */
+function charText(s) {
+  if (typeof s !== 'string' || !s) return s;
+  const c = PLAYER_CHAR;
+  if (c.nombre === CHAR_DEFAULT.nombre && c.apodo === CHAR_DEFAULT.apodo) return s;
+  const [art, bare] = charNick(c),
+    full = (art ? art + ' ' : '') + bare;
+  return s
+    .replace(/\bEL CHOPA\b/g, full.toUpperCase())
+    .replace(/\bEl Chopa\b/g, full)
+    .replace(/\bel Chopa\b/g, (art ? art.toLowerCase() + ' ' : '') + bare)
+    .replace(/\bCHOPA\b/g, bare.toUpperCase())
+    .replace(/\bChopa\b/g, bare)
+    .replace(/\bAYOZE\b/g, (c.nombre || 'Ayoze').toUpperCase())
+    .replace(/\bAyoze\b/g, c.nombre || 'Ayoze');
+}
+/** the player's body made again for the character c, in the same place, pose and vehicle */
+function rebuildPlayer(c) {
+  PLAYER_CHAR = { ...CHAR_DEFAULT, ...(c || {}) };
+  if (!playerHuman) return;
+  const old = playerHuman,
+    parent = old.root.parent || scene,
+    vis = old.root.visible,
+    pos = old.root.position.clone(),
+    rot = old.root.rotation.y;
+  parent.remove(old.root);
+  ACTORS.delete(old.root);
+  playerHuman = makeHuman(charHumanOpts(PLAYER_CHAR));
+  parent.add(playerHuman.root);
+  playerHuman.root.position.copy(pos);
+  playerHuman.root.rotation.y = rot;
+  playerHuman.root.visible = vis;
+  if (PLAYER.car && PLAYER.car.type === 'moto') seatHuman(playerHuman, PLAYER.car.model, PLAYER.car._m.steering);
+}
+const CREATOR = (() => {
+  let el = null,
+    draft = null,
+    tm = 0,
+    onDone = null;
+  const hex = (n) => '#' + (n >>> 0).toString(16).padStart(6, '0');
+  const refresh = () => {
+    clearTimeout(tm);
+    tm = setTimeout(() => rebuildPlayer(draft), 120);
+  };
+  function seg(label, opts, get, set) {
+    const row = document.createElement('div');
+    row.className = 'opt';
+    const l = document.createElement('label');
+    l.textContent = label;
+    const box = document.createElement('div');
+    box.className = 'seg';
+    for (const [v, txt] of opts) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = txt;
+      b.addEventListener('click', () => {
+        set(v);
+        paint();
+        refresh();
+      });
+      b._v = v;
+      box.appendChild(b);
+    }
+    row.append(l, box);
+    row._paint = () => box.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b._v === get()));
+    return row;
+  }
+  function swatches(label, cols, key) {
+    return seg(
+      label,
+      cols.map((c) => [c, '']),
+      () => draft[key],
+      (v) => (draft[key] = v)
+    );
+  }
+  let rows = [];
+  function paint() {
+    for (const r of rows) r._paint && r._paint();
+    el.querySelectorAll('.seg button').forEach((b) => {
+      if (typeof b._v === 'number' && b.textContent === '') b.style.background = hex(b._v);
+    });
+    const beard = rows.find((r) => r._beard);
+    if (beard) beard.style.display = draft.female ? 'none' : '';
+    el.querySelector('#chH').value = Math.round(draft.height * 100);
+    el.querySelector('#chHv').textContent = (draft.height * 100).toFixed(0) + ' cm';
+    el.querySelector('#chNombre').value = draft.nombre;
+    el.querySelector('#chApodo').value = draft.apodo;
+  }
+  function build() {
+    el = $('creator');
+    el.innerHTML = '<h2>TU PERSONAJE</h2><div class="chRows"></div>';
+    const box = el.querySelector('.chRows');
+    rows = [
+      seg(
+        'Cuerpo',
+        [
+          [false, 'Hombre'],
+          [true, 'Mujer']
+        ],
+        () => draft.female,
+        (v) => {
+          // the default name and hair follow the body, unless they were changed
+          if (draft.apodo === (draft.female ? 'La Chopa' : 'El Chopa')) draft.apodo = v ? 'La Chopa' : 'El Chopa';
+          // (the default first name too: Nayra for her, provisional until Jonay chooses)
+          if (draft.nombre === (draft.female ? CHAR_FEMALE_NAME : CHAR_DEFAULT.nombre)) draft.nombre = v ? CHAR_FEMALE_NAME : CHAR_DEFAULT.nombre;
+          if (v && draft.hairStyle === 'Hair_SimpleParted') draft.hairStyle = 'Hair_Long';
+          if (!v && draft.hairStyle === 'Hair_Long' && draft.height < 1.7) draft.hairStyle = 'Hair_SimpleParted';
+          if (v && draft.height > 1.75) draft.height = 1.66;
+          if (!v && draft.height < 1.7) draft.height = 1.8;
+          draft.female = v;
+        }
+      ),
+      seg(
+        'Complexión',
+        CHAR_SIZES,
+        () => draft.size,
+        (v) => (draft.size = v)
+      ),
+      swatches('Piel', HUMAN_SKIN_WEIGHTS.map(([c]) => c).concat([0xd9a47c]), 'skin'),
+      seg(
+        'Pelo',
+        CHAR_HAIRS,
+        () => draft.hairStyle,
+        (v) => (draft.hairStyle = v)
+      ),
+      swatches('Color de pelo', HCOL.hair, 'hair'),
+      Object.assign(
+        seg(
+          'Barba',
+          [
+            [false, 'No'],
+            [true, 'Sí']
+          ],
+          () => draft.beard,
+          (v) => (draft.beard = v)
+        ),
+        { _beard: true }
+      ),
+      swatches('Camiseta', HCOL.shirt, 'shirt'),
+      swatches('Pantalón', HCOL.pants, 'pants'),
+      swatches('Zapatillas', HCOL.shoes, 'shoes')
+    ];
+    for (const r of rows) box.appendChild(r);
+    const h = document.createElement('div');
+    h.className = 'opt';
+    h.innerHTML = '<label>Altura: <span id="chHv"></span></label><input type="range" id="chH" min="146" max="198" step="1">';
+    box.appendChild(h);
+    h.querySelector('#chH').addEventListener('input', (e) => {
+      draft.height = +e.target.value / 100;
+      el.querySelector('#chHv').textContent = e.target.value + ' cm';
+      refresh();
+    });
+    const n = document.createElement('div');
+    n.className = 'opt chNames';
+    n.innerHTML =
+      '<label>Nombre</label><input id="chNombre" maxlength="16" autocomplete="off"><label>Apodo</label><input id="chApodo" maxlength="20" autocomplete="off">';
+    box.appendChild(n);
+    n.querySelector('#chNombre').addEventListener('input', (e) => (draft.nombre = e.target.value.trim() || CHAR_DEFAULT.nombre));
+    n.querySelector('#chApodo').addEventListener('input', (e) => (draft.apodo = e.target.value.trim() || (draft.female ? 'La Chopa' : 'El Chopa')));
+    // (typing a name must not move the player or open the map)
+    n.addEventListener('keydown', (e) => e.stopPropagation());
+    const bt = document.createElement('div');
+    bt.className = 'chBtns';
+    bt.innerHTML =
+      '<button class="btn sec" type="button" id="chRnd">ALEATORIO</button><button class="btn sec" type="button" id="chDef">EL CHOPA</button><button class="btn" type="button" id="chGo">EMPEZAR</button>';
+    el.appendChild(bt);
+    bt.querySelector('#chRnd').addEventListener('click', () => {
+      const female = Math.random() < 0.5;
+      draft = {
+        ...draft,
+        female,
+        apodo: female ? 'La Chopa' : 'El Chopa',
+        nombre: female ? CHAR_FEMALE_NAME : CHAR_DEFAULT.nombre,
+        size: pickW(HUMAN_BUILD_WEIGHTS),
+        skin: pickW(HUMAN_SKIN_WEIGHTS),
+        hair: pick(HCOL.hair),
+        hairStyle: female ? pick(['Hair_Long', 'Hair_Buns', 'Hair_BuzzedFemale']) : pick(['Hair_SimpleParted', 'Hair_Buzzed', 'Hair_Long', null]),
+        beard: !female && Math.random() < 0.4,
+        height: Math.round(realHeight(female) * 100) / 100,
+        shirt: pick(HCOL.shirt),
+        pants: pick(HCOL.pants),
+        shoes: pick(HCOL.shoes)
+      };
+      paint();
+      refresh();
+    });
+    bt.querySelector('#chDef').addEventListener('click', () => {
+      draft = { ...CHAR_DEFAULT };
+      paint();
+      refresh();
+    });
+    bt.querySelector('#chGo').addEventListener('click', () => {
+      clearTimeout(tm);
+      rebuildPlayer(draft);
+      el.style.display = 'none';
+      GAME.state = 'menu';
+      const cb = onDone;
+      onDone = null;
+      cb && cb();
+    });
+  }
+  return {
+    /** opens the creator; done() starts the game once the character is chosen */
+    open(done) {
+      if (!el) build();
+      draft = { ...PLAYER_CHAR };
+      onDone = done;
+      creatorView.h = null; // (the most open side, looked for again)
+      paint();
+      el.style.display = 'flex';
+      GAME.state = 'creator';
+    },
+    get open_() {
+      return !!el && el.style.display !== 'none';
+    }
+  };
+})();
+/** while choosing: the player turned to the most open side (the camera needs room in front of him: at the start a facade
+ *  stood a metre away), the camera in front a little to his right so he stands left of the panel */
+const creatorView = { h: null };
+function creatorCamera(dt) {
+  const x = PLAYER.x,
+    z = PLAYER.z,
+    y = heightAt(x, z);
+  if (creatorView.h === null) {
+    let best = PLAYER.h,
+      bd = -1;
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2,
+        d = COL.raycast(x, z, x + Math.sin(a) * 8, z + Math.cos(a) * 8);
+      if (d > bd + 0.01) ((bd = d), (best = a));
+    }
+    creatorView.h = best;
+  }
+  const h = creatorView.h;
+  PLAYER.h = h;
+  playerHuman.root.position.set(x, y + 0.17, z);
+  playerHuman.root.rotation.y = h;
+  animHuman(playerHuman, dt, 0);
+  const rx = Math.cos(h),
+    rz = -Math.sin(h); // (his right)
+  camera.position.set(x + Math.sin(h) * 3.6 + rx * 0.9, y + 1.5, z + Math.cos(h) * 3.6 + rz * 0.9);
+  camera.lookAt(x + rx * 0.9, y + 1.0, z + rz * 0.9);
+  bgCamera.position.copy(camera.position);
+  bgCamera.quaternion.copy(camera.quaternion);
+}

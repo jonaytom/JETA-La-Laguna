@@ -222,7 +222,7 @@ function gangTeam() {
     { name: 'SASTRÓN', look: lookOf('sastron') },
     { name: 'COCO', look: cocoLook() },
     { name: 'EL CANARIÓN', look: { ...CANARION_LOOK } },
-    { name: 'EL CHOPA', look: lookCopy(playerHuman.look) }
+    { name: charText('EL CHOPA'), look: lookCopy(playerHuman.look) }
   ];
 }
 const FOOT_RIVAL_KITS = [

@@ -620,11 +620,15 @@ if (location.port === '8790')
   setInterval(() => {
     fetch('/latido', { cache: 'no-store' }).catch(() => {});
   }, 20000);
+// v1.4.69: NUEVA PARTIDA opens the character creator (08c_creador.js); the game starts when you press EMPEZAR
 $('bPlay').addEventListener('click', () => {
   goLandscape();
   if (!document.body.classList.contains('touchmode') && !window.__JETA_TEST) goFullscreen();
   AUDIO.init();
   $('menu').style.display = 'none';
+  CREATOR.open(startNewGame);
+});
+function startNewGame() {
   GAME.state = 'play';
   GAME.lock();
   HUD.big('AYOZE «EL CHOPA»', '#f5b72e', 4);
@@ -639,7 +643,7 @@ $('bPlay').addEventListener('click', () => {
         () => DLG.hide()
       );
   }, 1200);
-});
+}
 renderer.domElement.addEventListener('click', () => GAME.lock());
 document.addEventListener('pointerlockchange', () => {
   if (
@@ -1058,6 +1062,8 @@ function logic(dt, now) {
       AUDIO.update(dt);
       HUD.update(dt);
     }
+  } else if (GAME.state === 'creator') {
+    creatorCamera(dt); // v1.4.69: the character creator (08c_creador.js)
   } else if (GAME.state === 'menu') {
     // attract mode: slow orbit around the plaza
     const t = (now / 1000) * 0.05;
@@ -1513,6 +1519,12 @@ window.__dbg = {
   get playerHuman() {
     return playerHuman;
   },
+  get PLAYER_CHAR() {
+    return PLAYER_CHAR; // (v1.4.69: rebuildPlayer replaces it; prueba_creador.py)
+  },
+  CHAR_DEFAULT,
+  charText,
+  rebuildPlayer,
   AUDIO,
   ENGINE, // v1.4.45
   STEPS,

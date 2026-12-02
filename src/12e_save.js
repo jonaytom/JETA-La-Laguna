@@ -50,6 +50,7 @@ const SAVE = (() => {
       label: label || '',
       player: { x, z, h, health: Math.max(1, Math.round(P.health)), money: P.money },
       car,
+      char: { ...PLAYER_CHAR }, // v1.4.69: the character chosen (08c_creador.js)
       weapon: { has: WEAPON.has && !WEAPON.training, ammo: WEAPON.ammo, out: !!WEAPON.out },
       rifle: { has: !!RIFLE.has, water: Math.round(RIFLE.water), out: !!RIFLE.out },
       tod: GAME.tod,
@@ -69,6 +70,14 @@ const SAVE = (() => {
   }
   function apply(s) {
     if (!s || !s.player) return false;
+    // v1.4.69: the character of that game (an old save without one: the Chopa); made again only if it is another one (what
+    // hangs from his hands —the pistol, the water rifle— stays with the same body)
+    try {
+      const ch = { ...CHAR_DEFAULT, ...(s.char || {}) };
+      if (JSON.stringify(ch) !== JSON.stringify(PLAYER_CHAR)) rebuildPlayer(ch);
+    } catch (e) {
+      console.error('load char', e);
+    }
     const { T } = applyPart1(s);
     T(() => {
       RIFLE.has = !!(s.rifle && s.rifle.has);

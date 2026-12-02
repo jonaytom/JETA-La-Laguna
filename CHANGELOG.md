@@ -3,6 +3,13 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.69 — 2026-12-02 — Alpha 1.4.69: crea tu personaje
+
+- **Creador de personaje al empezar** (Jonay, 3-nov y 1-dic): NUEVA PARTIDA abre «Tu personaje» (`08c_creador.js`) con lo que el juego ya tiene: hombre o mujer, las 7 complexiones de Blender, los 6 tonos de piel, los peinados (corto, rapado, largo, moño, corto de chica o calvo), 10 colores de pelo, barba, altura de 1,46 a 1,98 m y los colores de camiseta, pantalón y zapatillas; nombre y apodo («Ayoze» y «El Chopa»; si es mujer, «Nayra» —provisional— y «La Chopa»). ALEATORIO y EL CHOPA (lo de por defecto). La cámara se pone delante del personaje, mirando al lado más despejado; cada cambio rehace el cuerpo al momento.
+  - El personaje va en la partida guardada: al cargarla sale ese (una partida vieja, el Chopa). Solo se rehace si es otro, así lo que lleva en las manos sigue en su sitio.
+  - Todos los textos que nombran al Chopa salen con el nombre elegido (`charText`): diálogos, subtítulos, objetivos, avisos, títulos y los nombres en el baloncesto, el fútbol y la pelea 2D. La concordancia de género del resto de las frases (salido/salida…) va en la fase 2.
+  - Prueba nueva: `prueba_creador.py`.
+
 ## 1.4.68 — 2026-12-02 — Alpha 1.4.68: motor grabado en las motos y aceras en bundles
 
 - **Las motos suenan con grabaciones de motos reales** (Jonay: «me gustaría incorporar sonido… original de motos reales… el actual no me gusta mucho»): 11 grabaciones CC0 de Freesound elegidas por análisis (`tools/sonido/analizar_motores.py`: frecuencia de encendido, tramos estables, saturación y ruido) y, de ellas, bucles sin corte a régimen fijo (`tools/sonido/hacer_bucles.py`, `assets/motor/`, 133 KB): scooter (Vespa PX 200), bicilíndrica (Harley Sportster) y cuatro cilindros (Kawasaki ZX6R, Honda CB400). La moto que llevas mezcla los dos bucles más cercanos a las vueltas de su caja de cambios y ajusta el tono; la familia sale de su categoría (ciclomotor y scooter → scooter; deportiva → cuatro cilindros; el resto → bicilíndrica). Los petardeos al soltar gas siguen sintetizados. `?motorsintetico=1`: el motor de antes. Créditos en el menú y en `docs/09_licencias.md`. Prueba nueva: `prueba_motor_grabado.py`.

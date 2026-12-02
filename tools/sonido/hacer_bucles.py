@@ -31,6 +31,12 @@ BUCLES: dict[str, list[tuple[str, float]]] = {
     'moto_v2': [('moto_vtwin_harley_sportster_demodave_502690', 19.25), ('moto_vtwin_harley_sportster_demodave_502690', 121.25)],
     'moto_4c': [('moto_4cil_zx6r_sclolex_211668', 7.75), ('moto_4cil_cb400_alexanderche_362940', 48.5),
                 ('moto_4cil_cb400_alexanderche_362940', 29.0)],
+    # v1.4.71: the cars (ENG_PROFILES kinds: gas → gasolina, v8, diesel, bigdiesel → camion)
+    'gasolina': [('coche_gasolina_renault19_capo_lovretta_141240', 0.5), ('coche_arranque_ralenti_revs_nhumphrey_200973', 4.5),
+                 ('coche_gasolina_renault19_capo_lovretta_141240', 60.25)],
+    'v8': [('v8_mustang85_lmbubec_119449', 5.5), ('superdeportivo_rev_richwise_478756', 3.25)],
+    'diesel': [('diesel_4x4_alex_hears_things_379914', 29.5), ('diesel_4x4_alex_hears_things_379914', 48.5)],
+    'camion': [('guagua_bucle_qubodup_54909', 0.5), ('camion_ralenti_bucles_qubodup_187564', 11.25)],
 }
 
 

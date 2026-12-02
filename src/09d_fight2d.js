@@ -1634,7 +1634,7 @@ function startStreetFight(p) {
   const crowd = PEDS.filter((q) => q !== p && q.down <= 0 && hyp(q.x - PLAYER.x, q.z - PLAYER.z) < 25).length;
   const pl = playerHuman.look || {};
   FIGHT2D.start({
-    a: { name: 'EL CHOPA', look: { ...pl }, nose: true },
+    a: { name: charText('EL CHOPA'), look: { ...pl }, nose: true },
     b: mal
       ? { name: mal.name, look: lk, deal: mal.deal, recv: mal.recv, ai: { lv: mal.lv, t: 0, blockT: 0 } }
       : { name: K.name, look: lk, deal: K.deal, recv: K.recv, ai: { lv: rnd(0.25, 0.55), t: 0, blockT: 0 } },

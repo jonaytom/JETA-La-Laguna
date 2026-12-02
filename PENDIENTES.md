@@ -59,6 +59,10 @@ Versión a versión, en este orden. Cada una con su rutina (pruebas, auditoría,
 ## Pendientes por categoría
 
 
+### Avisos de auditoría v1.4.69 (APTO CON AVISOS)
+
+- Baloncesto 0,2 → 0,3 ms (en la 1.4.68 fue el fútbol, igual): una décima que va y viene entre versiones; va con el ⚡ de preparar los sprites de los minijuegos al abrirlos. Lo demás igual (pintar 15,8 → 14,9 ms, arranque 38,8 → 34 s, con el PC frenándose por temperatura). Pruebas 38/40 (las 2 de siempre).
+
 ### Avisos de auditoría v1.4.68 (APTO CON AVISOS)
 
 - [ ] ⚡ Fútbol 2D 0,2 → 0,3 ms: probablemente los sprites nuevos (calvos y barba de la 1.4.67) hechos la primera vez en el partido: prepararlos al abrirlo, como los del baloncesto.
@@ -764,7 +768,7 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
     invitarlos de party a tu jacuzzi o casa cuando tengas»): conocido → amigo → cita → pareja, con su medidor (sube con las
     minimisiones y las citas, baja si les fallas). Desde amigo se les puede invitar a casa; con casa propia, organizar una
     fiesta (varios amigos, música, el jacuzzi en la casa cara). Se ven en el diario con su nivel.
-- [ ] ● **Crear tu personaje al empezar** (Jonay, 3-nov: «un generador de personaje inicial que permita sexo masculino y
+- [~] ● v1.4.69 (fase 1: creador con cuerpo, complexión, piel, pelo, barba, altura, ropa por colores, nombre y apodo; guardado en la partida; los textos con el nombre. Falta: la concordancia de género en los textos, prendas además de colores, la banda en femenino, los minijuegos 2D con jugadora; nombre femenino por defecto «Nayra», provisional hasta que Jonay elija) **Crear tu personaje al empezar** (Jonay, 3-nov: «un generador de personaje inicial que permita sexo masculino y
   femenino y elegir entre los distintos cuerpos que ya tenemos para los NPC, así como poner barba, tipos de pelo, etc.»):
   pantalla al empezar partida con cuerpo de hombre o de mujer, complexión (las que ya tienen los NPC), cara, pelo, barba,
   color de piel y ropa, y la altura (solo se elige aquí).

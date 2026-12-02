@@ -68,10 +68,12 @@ const DLG = (() => {
   let onPick = null,
     opts = [];
   function show(who, title, text, q, options, cb) {
-    $('dlgWho').textContent = who;
-    $('dlgTitle').textContent = title;
-    $('dlgText').innerHTML = text;
-    $('dlgQ').textContent = q || '';
+    // (v1.4.69: the name of the character chosen, 08c_creador.js)
+    $('dlgWho').textContent = charText(who);
+    $('dlgTitle').textContent = charText(title);
+    $('dlgText').innerHTML = charText(text);
+    $('dlgQ').textContent = charText(q || '');
+    options = (options || []).map(charText);
     const box = $('dlgOpts');
     box.innerHTML = '';
     opts = options || [];
@@ -618,6 +620,7 @@ const MISSIONS = (() => {
     next();
   };
   const setObjective = (t) => {
+    t = charText(t); // (v1.4.69)
     const o = $('objective');
     if (!t) {
       o.style.display = 'none';
@@ -1072,7 +1075,7 @@ const MISSIONS = (() => {
           () => {
             if (active !== this) return;
             FIGHT2D.start({
-              a: { name: 'EL CHOPA', look: lookCopy(playerHuman.look), nose: true },
+              a: { name: charText('EL CHOPA'), look: lookCopy(playerHuman.look), nose: true },
               b: { name: 'SASTRÓN', look: lookCopy(NPC.sastron.H.look), deal: 0.4, recv: 1.3, ai: passiveAI() },
               ax: PLAYER.x,
               az: PLAYER.z,

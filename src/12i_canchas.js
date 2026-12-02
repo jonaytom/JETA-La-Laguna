@@ -371,7 +371,7 @@ function playCourtGame(c, o) {
   // o: rival, rivalName, lv, time, tutorial, onEnd
   if (PLAYER.car) exitCar();
   return BASKET2D.start({
-    team: [{ name: 'EL CHOPA', look: lookCopy(playerHuman.look), nose: true }, ...basketMates()],
+    team: [{ name: charText('EL CHOPA'), look: lookCopy(playerHuman.look), nose: true }, ...basketMates()],
     /* v0.84: 3 contra 3 */ rival: o.rival,
     teamName: typeof shortName === 'function' ? shortName() : 'JETA',
     rivalName: o.rivalName,

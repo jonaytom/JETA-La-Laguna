@@ -68,26 +68,31 @@ function readGamepad() {
 const PLAYER = { x: 0, z: 0, y: 0, h: 0, vy: 0, onGround: true, car: null, lastCar: null, health: 100, money: 350, down: 0, speed: 0, dead: false };
 let playerHuman;
 function initPlayer() {
-  playerHuman = makeHuman({
-    skin: 0xd9a47c,
-    // v1.4.59 (Jonay: «el Chopa sale sin la ropa nueva… ponle un vaquero y una camiseta verde que ya tenemos y quita el
-    // collar»): the Blender T-shirt in his green and the jeans, instead of the old painted jacket; no chain (it will come
-    // from Blender) and no painted belt (the jeans bring theirs)
-    shirt: 0x1f4d2b,
-    pants: 0x2b3a55,
-    hair: 0x1a1410,
-    shoes: 0xf2f2f2,
-    sole: 0xd62828,
-    height: 1.83,
-    female: false,
-    shoeStyle: 'Running',
-    beard: false,
-    sleeve: true,
-    longPants: true,
-    hairStyle: 'Hair_SimpleParted',
-    hd: true,
-    watch: 0xc9c9c9
-  });
+  // v1.4.69: from the character chosen (08c_creador.js; by default the Chopa, as below)
+  playerHuman = makeHuman(
+    typeof PLAYER_CHAR !== 'undefined'
+      ? charHumanOpts(PLAYER_CHAR)
+      : {
+          skin: 0xd9a47c,
+          // v1.4.59 (Jonay: «el Chopa sale sin la ropa nueva… ponle un vaquero y una camiseta verde que ya tenemos y quita el
+          // collar»): the Blender T-shirt in his green and the jeans, instead of the old painted jacket; no chain (it will come
+          // from Blender) and no painted belt (the jeans bring theirs)
+          shirt: 0x1f4d2b,
+          pants: 0x2b3a55,
+          hair: 0x1a1410,
+          shoes: 0xf2f2f2,
+          sole: 0xd62828,
+          height: 1.83,
+          female: false,
+          shoeStyle: 'Running',
+          beard: false,
+          sleeve: true,
+          longPants: true,
+          hairStyle: 'Hair_SimpleParted',
+          hd: true,
+          watch: 0xc9c9c9
+        }
+  );
   scene.add(playerHuman.root);
   // start: Calle Teobaldo Power at the junction with Calle Adelantado
   PLAYER.x = -758;

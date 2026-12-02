@@ -133,6 +133,16 @@ body.touchmode #speed .reading{font-size:7px}
 kbd{display:inline-block;background:#f4f1ea;color:#111;border-radius:4px;padding:1px 7px;font:700 14px Barlow,sans-serif;margin:0 3px;box-shadow:0 2px 0 #888}
 #big{position:fixed;left:0;right:0;top:18%;display:flex;justify-content:center;text-align:center;z-index:8;pointer-events:none;opacity:0;transition:opacity .6s}
 #big div{font:700 clamp(40px,6vw,76px)/1 Oswald,Impact,sans-serif;letter-spacing:4px;-webkit-text-stroke:3px #000;text-shadow:0 6px 0 #000}
+#creator{position:fixed;right:24px;top:50%;transform:translateY(-50%);width:min(470px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;background:rgba(12,15,16,.88);border:1px solid rgba(245,183,46,.5);border-radius:12px;padding:16px 18px;z-index:30;display:none;flex-direction:column;gap:6px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+#creator h2{font:700 26px Oswald,sans-serif;color:var(--acc);letter-spacing:2px;margin:0 0 4px}
+#creator .opt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:2px 0}
+#creator .opt label{font:600 14px Barlow,sans-serif;color:#ddd;min-width:96px}
+#creator .seg{display:flex;flex-wrap:wrap;gap:3px}
+#creator .seg button{font:600 13px Barlow,sans-serif;padding:4px 8px;border-radius:6px;border:1px solid #444;background:#222;color:#ddd;cursor:pointer;min-width:24px;min-height:24px}
+#creator .seg button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset;color:#fff}
+#creator input[type=range]{flex:1}
+#creator .chNames input{font:600 15px Barlow,sans-serif;padding:5px 8px;border-radius:6px;border:1px solid #555;background:#111;color:#fff;width:150px}
+#creator .chBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 #dlg{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);width:min(720px,calc(100vw - 32px));background:rgba(12,15,16,.9);border:1px solid rgba(245,183,46,.5);border-radius:12px;padding:18px 22px;z-index:12;display:none;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 #dlg h4{font:700 22px Oswald,sans-serif;color:var(--acc);letter-spacing:1px;margin-bottom:6px}
 #dlg .who{font:600 13px Barlow,sans-serif;color:#9fd7ff;text-transform:uppercase;letter-spacing:2px}
@@ -308,6 +318,7 @@ body.touchmode #objective{max-width:min(48vw,calc(100vw - var(--mm) - 220px))}
 <div class="hud" id="prompt"></div>
 <div id="big"><div id="bigtxt"></div></div>
 <div id="fade"></div>
+<div id="creator" role="dialog" aria-label="Crea tu personaje"></div>
 <div id="dlg" role="dialog" aria-live="polite"><div class="who" id="dlgWho"></div><h4 id="dlgTitle"></h4><div class="mumble" id="dlgText"></div><div class="q" id="dlgQ"></div><div id="dlgOpts"></div></div>
 <div id="rotate"><div class="ph"></div>GIRA EL MÓVIL, GUAS<br><span style="font:500 15px Barlow,sans-serif;opacity:.75">JETA La Laguna se juega en horizontal</span></div>
 <div id="xhair" class="hud" style="position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px;display:none;pointer-events:none;z-index:9"><svg viewBox="0 0 26 26" width="26" height="26"><circle cx="13" cy="13" r="2" fill="#fff"/><path d="M13 1v7M13 18v7M1 13h7M18 13h7" stroke="#fff" stroke-width="2"/><path d="M13 1v7M13 18v7M1 13h7M18 13h7" stroke="#000" stroke-width="0.6"/></svg></div><div id="radioHud" class="hud" role="group" aria-label="Radio del coche" hidden>

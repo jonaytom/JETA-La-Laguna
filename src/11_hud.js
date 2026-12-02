@@ -910,18 +910,18 @@ const HUD = (() => {
     },
     toast(t, color = '#fff', dur = 3) {
       const e = $('toast');
-      e.textContent = t;
+      e.textContent = charText(t); // (v1.4.69: the name of the character chosen, 08c_creador.js)
       e.style.color = color;
       toastT = dur;
     },
     big(t, color = '#fff', dur = 3.5) {
       const e = $('bigtxt');
-      e.textContent = t;
+      e.textContent = charText(t);
       e.style.color = color;
       bigT = dur;
     },
     sub(html, dur) {
-      $('sub').innerHTML = html;
+      $('sub').innerHTML = charText(html);
       subT = dur;
     }
   };
