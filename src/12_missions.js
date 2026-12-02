@@ -1356,6 +1356,7 @@ const MISSIONS = (() => {
             step = 1;
             setObjective('Tira ' + bold('las 6 latas') + ' · <span id="cansLeft">6</span> en pie');
             WEAPON.onHit = () => {
+              LOGROS.count('latas'); // v1.4.78 (12n_logros.js)
               const left = data.cans.filter((t) => !t.hit).length;
               const e = $('cansLeft');
               if (e) e.textContent = left;
@@ -1704,10 +1705,12 @@ const MISSIONS = (() => {
               ['El Canarión (por el móvil)', 'Sastrón está aquí al lado. Ve a llevarle el dinero.']
             ]);
             pass('Le has ganado al Canarión', SASTRON_FEE);
+            LOGROS.count('carreras'); // v1.4.78 (12n_logros.js)
             if (TRACKS.story.list[TRACKS.story.idx]?.title === 'Sastrón') setWaypoint(...NPC.sastron.home, true);
           } else {
             talk([['El Canarión (por el móvil)', '¡Otra vez! Me vas a arruinar, chicharrero. Toma tus 400.']]);
             pass('Revancha ganada', 400, true);
+            LOGROS.count('carreras');
             if (TRACKS.story.list[TRACKS.story.idx]?.title === 'Sastrón' && PLAYER.money >= SASTRON_FEE) {
               setWaypoint(...NPC.sastron.home, true);
             }

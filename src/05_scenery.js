@@ -883,7 +883,7 @@ function buildLampsPart2(modern, modernHead, poleMat, histMat, o) {
       o.updateMatrix();
       pm1.setMatrixAt(i, o.matrix);
       hm.setMatrixAt(i, o.matrix);
-      COL.addCirc(l[0], l[1], 0.14);
+      breakableAdd('farola', l[0], l[1], [COL.addCirc(l[0], l[1], 0.14)]); // v1.4.78: bent by a car going fast (03b_rompibles.js)
     });
     pm1.castShadow = true;
     hm.userData.big = true;

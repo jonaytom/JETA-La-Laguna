@@ -3,6 +3,12 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.78 — 2026-12-02 — Alpha 1.4.78: más logros y farolas que se doblan
+
+- **Seis logros más** (la lista propuesta, PENDIENTES «Logros»): Carné de Chófer y Guagüero Mayor (1 y 5 carreras ganadas al Canarión), Bolita de Oro (50 latas con la pistola de bolas), Triplista (10 triples), Campeón Lagunero (el Torneo Lagunero) y Copa Laguna. Ya son 20 chapas, con dibujos nuevos de coche, lata y copa.
+- **Las farolas se doblan** (PENDIENTES: «las farolas y los semáforos, doblados en vez de rotos»): si chocas a más de 30 km/h, la farola se inclina hacia donde ibas, salta el cristal y puedes seguir; vuelve a ponerse derecha a los 90 s, cuando estás lejos.
+- Los logros ya no se escriben en el navegador cada vez que cuentan algo: solo al conseguir una chapa, como mucho cada 30 s y al cerrar el juego (aviso de la auditoría 1.4.76).
+
 ## 1.4.77 — 2026-12-02 — Alpha 1.4.77: el pisito con habitaciones y la vida en casa
 
 - **El pisito, más grande y con habitaciones** (Jonay, 3-nov: «tener zonas separadas: la habitación, la zona de estar con la tele, un baño y una cocina… el personaje no puede meterse dentro de los muebles; deja huecos suficientes»): ahora mide 11 × 9 m. Entras al salón, con la tele, el sofá, el sillón y la mesa, y la cocina a lo largo de la pared (encimera, fuegos, fregadero y nevera). Al fondo, un tabique con dos puertas de 1 m: el dormitorio (cama con cabecero, mesillas, armario y alfombra) y el baño (ducha con mampara, retrete, lavabo con espejo y suelo de azulejo). Todos los muebles tienen choque y hay paso de al menos un metro. Las otras tres casas tienen el mismo plano a su tamaño.

@@ -573,6 +573,7 @@ const BASKET2D = (() => {
       say(Math.random() < 0.5 ? '¡Matazo!' : '¡Qué mate!');
     } else if (pts === 3) {
       banner('¡TRIPLE!', '#7fe08a');
+      if (team === 0) LOGROS.count('triples'); // v1.4.78 (12n_logros.js)
       if (Math.random() < 0.6) say('¡Triple!');
     } else banner(by.human ? '¡CANASTA!' : 'CANASTA', team === 0 ? '#7fe08a' : '#ff6b6b', 0.9);
     snd('swish');

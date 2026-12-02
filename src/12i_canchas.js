@@ -171,7 +171,10 @@ function tourneyEnded(m, r, t, finalGame, where, champ, col) {
   const K = MISSIONS.kit;
   if (!K.isActive(m)) return;
   if (!r.won) return K.fail(finalGame ? `Habéis perdido la final. Volved a intentarlo en ${where}.` : `${t.name} os han ganado.`);
-  if (finalGame) HUD.big(champ, col, 6);
+  if (finalGame) {
+    HUD.big(champ, col, 6);
+    LOGROS.count(/COPA/.test(champ) ? 'copa' : 'torneo'); // v1.4.78 (12n_logros.js)
+  }
   K.pass(m.title, t.prize);
 }
 function canchasInit() {

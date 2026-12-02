@@ -8,7 +8,11 @@
 // the car loses some speed. Slower, it is a solid obstacle as before. The broken thing comes back after 90 s, when you are
 // more than 60 m away. Nothing is made while playing: the pieces are a pool made with the first one registered
 const BRK = { byCid: new Map(), list: [], grid: null, broken: [], bits: null, bi: 0, n: 0 };
-const BRK_M4 = new THREE.Matrix4();
+const BRK_M4 = new THREE.Matrix4(),
+  BRK_R = new THREE.Matrix4(),
+  BRK_T = new THREE.Matrix4(),
+  BRK_AX = new THREE.Vector3();
+const BRK_BEND = { farola: 0.6 }; // the kinds that bend (and how far, radians) instead of disappearing
 const BRK_V = 8.3; // m/s (30 km/h)
 // the pieces each kind breaks into: [length, height, width, colour]
 const BRK_KINDS = {
@@ -32,6 +36,13 @@ const BRK_KINDS = {
     [0.42, 0.45, 0.04, 0x2b2b2b],
     [0.42, 0.05, 0.42, 0x2b2b2b],
     [0.42, 0.45, 0.04, 0x2b2b2b]
+  ],
+  // v1.4.78 (PENDIENTES: «las farolas y los semáforos, doblados en vez de rotos»): the lamp bends away from the car; only
+  // the glass of the lamp flies
+  farola: [
+    [0.18, 0.02, 0.14, 0xfff0c0],
+    [0.12, 0.02, 0.16, 0xfff0c0],
+    [0.1, 0.02, 0.1, 0xfff0c0]
   ],
   senal: [
     [0.07, 1.3, 0.07, 0x9aa0a4],
@@ -83,7 +94,7 @@ function brkIndex() {
     const g = o.geometry;
     if (!g.boundingBox) g.computeBoundingBox();
     const b = g.boundingBox;
-    if (b.max.y - b.min.y > 4.5 || b.max.x - b.min.x > 4.5 || b.max.z - b.min.z > 4.5) return;
+    if (b.max.y - b.min.y > 9 || b.max.x - b.min.x > 4.5 || b.max.z - b.min.z > 4.5) return; // (v1.4.78: up to 9 m high, the lamp posts)
     o.updateWorldMatrix(true, false);
     for (let i = 0; i < o.count; i++) {
       o.getMatrixAt(i, m4);
@@ -101,9 +112,17 @@ function brkIndex() {
     }
   });
 }
-function brkShow(e, on) {
-  const L = e.inst;
+/** on: put it back as it was; off: hide it, or bend it towards (dx, dz) if its kind bends (BRK_BEND) */
+function brkShow(e, on, dx = 0, dz = 0) {
+  const L = e.inst,
+    bend = !on && BRK_BEND[e.kind];
   if (!on) e.saved = new Float32Array(L.length * 8);
+  if (bend) {
+    // (the top turns towards where the car was going: about the axis up × direction, at the foot of the pole)
+    const l = Math.hypot(dx, dz) || 1;
+    BRK_AX.set(dz / l, 0, -dx / l);
+    BRK_R.makeRotationAxis(BRK_AX, bend);
+  }
   for (let k = 0; k < L.length; k += 2) {
     const o = L[k],
       a = o.instanceMatrix.array,
@@ -111,7 +130,17 @@ function brkShow(e, on) {
     if (on) a.set(e.saved.subarray(k * 8, k * 8 + 16), i);
     else {
       e.saved.set(a.subarray(i, i + 16), k * 8);
-      a.fill(0, i, i + 16);
+      if (bend) {
+        BRK_M4.fromArray(a, i);
+        const px = a[i + 12],
+          py = a[i + 13],
+          pz = a[i + 14];
+        BRK_T.makeTranslation(-px, -py, -pz);
+        BRK_M4.premultiply(BRK_T).premultiply(BRK_R);
+        BRK_T.makeTranslation(px, py, pz);
+        BRK_M4.premultiply(BRK_T);
+        BRK_M4.toArray(a, i);
+      } else a.fill(0, i, i + 16);
     }
     o.instanceMatrix.needsUpdate = true;
     for (let p = o.parent; p && p !== scene; p = p.parent) if (p.isBundleGroup) p.needsUpdate = true; // (WebGPU: its draws are recorded)
@@ -138,7 +167,7 @@ function breakTry(cid, car, vx, vz) {
   e.down = true;
   e.t = 0;
   BRK.n++;
-  brkShow(e, false);
+  brkShow(e, false, vx, vz);
   BRK.broken.push(e);
   const y = heightAt(e.x, e.z);
   for (const P of BRK_KINDS[e.kind] || BRK_KINDS.banco) {

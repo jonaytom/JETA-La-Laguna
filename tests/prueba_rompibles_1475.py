@@ -44,14 +44,21 @@ async def run(pg) -> None:
       // 4) a sign and a bin
       for (const k of ['senal', 'papelera']) { const e = B.list.find((q) => q.kind === k && clear(q)) || B.list.find((q) => q.kind === k); if (!e) { out[k] = null; continue; }
         out[k] = { choque: COL.resolve(e.x + 0.05, e.z, 0.02).hit }; const v = hit(e, 14); out[k].roto = e.down; out[k].piezas = e.inst.length / 2; }
+      // 5) (v1.4.78) a lamp bends instead of disappearing: its pieces still there, leaning
+      { const e = B.list.find((q) => q.kind === 'farola' && clear(q)) || B.list.find((q) => q.kind === 'farola');
+        if (!e) out.farola = null; else { hit(e, 14); let tumbada = 0, ceros = 0;
+          for (let k = 0; k < (e.inst || []).length; k += 2) { const a = e.inst[k].instanceMatrix.array, i = e.inst[k + 1] * 16;
+            if (a[i] === 0 && a[i + 5] === 0) ceros++; else if (a[i + 5] < 0.9) tumbada++; }
+          out.farola = { doblada: e.down, piezas: (e.inst || []).length / 2, tumbadas: tumbada, ceros }; } }
       return JSON.stringify(out); }"""))
     print('rompibles', r)
     ok1 = r['bancos_puntas'][1] > 20 and r['bancos_puntas'][0] == r['bancos_puntas'][1]
     ok2 = (not r['lento']['roto'] and r['lento']['choca'] and r['rapido']['roto'] and 9 < r['rapido']['v'] < 14
            and r['piezas_escondidas'] >= 2 and r['piezas_a_cero'] == r['piezas_escondidas'] and r['sin_choque'] and r['trozos_volando'] >= 4)
     ok3 = r['vuelve']
+    ok5 = r['farola'] and r['farola']['doblada'] and r['farola']['piezas'] >= 2 and r['farola']['tumbadas'] == r['farola']['piezas'] and not r['farola']['ceros']
     ok4 = all(r[k] and r[k]['choque'] and r[k]['roto'] and r[k]['piezas'] >= 1 for k in ('senal', 'papelera'))
     print('PUNTAS', 'OK' if ok1 else 'FALLA', '· ROMPER', 'OK' if ok2 else 'FALLA', '· VUELVE', 'OK' if ok3 else 'FALLA',
-          '· SEÑAL Y PAPELERA', 'OK' if ok4 else 'FALLA', '· errores', errs[:3])
-    if not (ok1 and ok2 and ok3 and ok4 and not errs):
+          '· SEÑAL Y PAPELERA', 'OK' if ok4 else 'FALLA', '· FAROLA DOBLADA', 'OK' if ok5 else 'FALLA', '· errores', errs[:3])
+    if not (ok1 and ok2 and ok3 and ok4 and ok5 and not errs):
         raise SystemExit('FALLA: rompibles 1.4.75')

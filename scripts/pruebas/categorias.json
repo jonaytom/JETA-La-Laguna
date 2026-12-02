@@ -365,6 +365,13 @@
     "prueba_casa_1477.py",
     "prueba_083.py"
    ]
+  ],
+  [
+   "^src/(05_scenery|12i_canchas|09f_basket2d)",
+   [
+    "prueba_rompibles_1475.py",
+    "prueba_logros_1476.py"
+   ]
   ]
  ]
 }

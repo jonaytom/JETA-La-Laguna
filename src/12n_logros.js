@@ -21,7 +21,14 @@ const LOGROS = (() => {
     ['escapista', 'Escapista', 'Perder a la policía con 3 estrellas o más.', 'escapes', 1, 2, 'run', '#ffffff'],
     ['palomitero', 'Palomitero', '5 palomitas del portero en el fútbol.', 'palomitas', 5, 2, 'ball', '#ffffff'],
     ['mate', 'Mate de Gofio', 'Tu primer mate en combo.', 'mates', 1, 1, 'hoop', '#ff9f43'],
-    ['mobiliario', 'Concejal de Obras', 'Romper 20 bancos, papeleras o señales con el coche.', 'rotos', 20, 1, 'bench', '#c8a26a']
+    ['mobiliario', 'Concejal de Obras', 'Romper 20 bancos, papeleras o señales con el coche.', 'rotos', 20, 1, 'bench', '#c8a26a'],
+    // v1.4.78: the rest of the proposed list
+    ['carne', 'Carné de Chófer', 'Tu primera carrera ganada al Canarión.', 'carreras', 1, 1, 'car', '#ffffff'],
+    ['guagua', 'Guagüero Mayor', '5 carreras ganadas al Canarión.', 'carreras', 5, 2, 'car', '#ffffff'],
+    ['bolita', 'Bolita de Oro', '50 latas tiradas con la pistola de bolas.', 'latas', 50, 2, 'can', '#e8e8e8'],
+    ['triplista', 'Triplista', '10 triples en el baloncesto.', 'triples', 10, 2, 'hoop', '#7fe08a'],
+    ['lagunero', 'Campeón Lagunero', 'Ganar el Torneo Lagunero de baloncesto.', 'torneo', 1, 3, 'cup', '#ff9f43'],
+    ['copa', 'Copa Laguna', 'Ganar la Copa Laguna de fútbol.', 'copa', 1, 3, 'cup', '#26d07c']
   ];
   const TIER = [null, ['#b0703a', '#e3a46b', '#6b3f1c'], ['#9ea4ad', '#e6ebf0', '#5d636b'], ['#c9a227', '#ffe27a', '#7a5d0c']];
   const S = { n: {}, got: {} };
@@ -36,6 +43,7 @@ const LOGROS = (() => {
       localStorage.setItem(KEY, JSON.stringify(S));
     } catch (e) {}
   };
+  window.addEventListener('pagehide', keep); // (v1.4.78: what was counted since the last copy, when the game is closed)
   // ---- the badge, pixel art on a 32×32 canvas (scaled up without smoothing)
   const SYM = {
     fist: ['..XXXX..', '.XXXXXX.', 'XXXXXXXX', 'XXXXXXXX', '.XXXXXX.', '.XXXXX..', '..XXXX..', '..XXXX..'],
@@ -48,6 +56,9 @@ const LOGROS = (() => {
     ball: ['..XXXX..', '.X.XX.X.', 'XXX..XXX', 'X.X..X.X', 'X.XXXX.X', 'XX.XX.XX', '.X....X.', '..XXXX..'],
     hoop: ['XXXXXXXX', 'X......X', 'X.XXXX.X', '.X.XX.X.', '.XX..XX.', '..X..X..', '..XXXX..', '...XX...'],
     bench: ['........', 'XXXXXXXX', 'XXXXXXXX', '........', 'XXXXXXXX', 'X.X..X.X', 'X.X..X.X', 'X.X..X.X'],
+    car: ['........', '..XXXX..', '.X....X.', 'XXXXXXXX', 'XXXXXXXX', 'XXXXXXXX', '.XX..XX.', '........'],
+    can: ['..XXXX..', '.XXXXXX.', '.X....X.', '.XXXXXX.', '.XXXXXX.', '.X....X.', '.XXXXXX.', '..XXXX..'],
+    cup: ['XXXXXXXX', 'XXXXXXXX', '.XXXXXX.', '.XXXXXX.', '..XXXX..', '...XX...', '..XXXX..', '.XXXXXX.'],
     q: ['..XXXX..', '.XX..XX.', '.....XX.', '....XX..', '...XX...', '...XX...', '........', '...XX...']
   };
   function badge(L, got, px = 4) {
@@ -113,14 +124,25 @@ const LOGROS = (() => {
         queue.push(L);
       }
   }
-  /** something you did: counter + n (peleas, maleantes, rotos…); the badges it reaches are given */
+  /** something you did: counter + n (peleas, maleantes, rotos…); the badges it reaches are given. (v1.4.78, auditoría
+   *  1.4.76: the browser copy is written when a badge is earned and, for the counters alone, at most every 30 s) */
+  let dirty = false,
+    keepT = 0;
   function count(counter, n = 1) {
     S.n[counter] = (S.n[counter] || 0) + n;
+    const before = queue.length;
     check(counter);
-    keep();
+    if (queue.length > before) keep();
+    else dirty = true;
   }
   /** each frame: one notice after the other */
   function tick(dt) {
+    keepT += dt;
+    if (dirty && keepT > 30) {
+      keepT = 0;
+      dirty = false;
+      keep();
+    }
     if (toastT > 0) {
       toastT -= dt;
       if (toastT <= 0 && toastEl) toastEl.style.display = 'none';
