@@ -24,11 +24,11 @@ audita y publica. Al terminar cada encargo, dejar dicho qué archivos cambian y 
 3. ✅ (v1.4.87: `data/pie_tacon.json`, las 7 tallas; el código a mano queda solo si no encaja) **Pie para tacón**. Hoy el código sube a mano los vértices de los pies del cuerpo cuando la persona lleva tacones
    (`humanAtlasHeels`, `06aa_ropa.js`). Que venga de Blender una variante del pie para tacón, o el zapato con el pie
    dentro. Cuando esté, se quita ese código.
-4. **Falda sentada en moto**. Hoy `fitMotoSkirt` (`06aa_ropa.js`, unas 130 líneas) recalcula la falda sobre los
+4. ✅ (v1.4.88: `data/falda_sentada.json`, las 62 variantes buenas de 90; en las otras sigue `fitMotoSkirt`) **Falda sentada en moto**. Hoy `fitMotoSkirt` (`06aa_ropa.js`, unas 130 líneas) recalcula la falda sobre los
    muslos al montar. Que venga de Blender una falda sentada, que se cambia al montar igual que los tacones por
    deportivas. Cuando esté, se quita ese código.
 5. ✅ (v1.4.87: `parkedFar` en `data/motos.json`, las 9 motos, a partir de ~55 m) *(Si da tiempo)* **Modelo lejano de las motos aparcadas**: hoy se pintan enteras a cualquier distancia.
-6. **Gorra como prenda** (Jonay, 1-dic: «Boca Papa conserva la gorra cuando no hay gorras aún en el juego como prenda»):
+6. ✅ (v1.4.88: `data/gorra_codex.json`, frontal, de lado y del revés; Boca Papa, el Canarión, el creador y la tienda de ropa. Falta el pelo que asoma bajo la gorra: hoy la gorra quita el pelo) **Gorra como prenda** (Jonay, 1-dic: «Boca Papa conserva la gorra cuando no hay gorras aún en el juego como prenda»):
    la gorra de Boca Papa y del Canarión es una pieza vieja hecha en código (media esfera y visera, `makeHuman`,
    `06a_humans.js`). Hacer en Blender una gorra (y si se puede, dos o tres: visera, de lado, del revés) pesada a la
    cabeza como una prenda más del vestuario, con su color por persona. Cuando esté, se quita la del código.
@@ -52,6 +52,8 @@ audita y publica. Al terminar cada encargo, dejar dicho qué archivos cambian y 
 - **[Top y camisa](../Blender/ropa/Top%20palabra%20de%20honor%20y%20camisa/LEEME.md)** con las siete tallas, láminas y notas para su revisión.
 
 - **[Ropa de verano y ajuste de gorras](../Blender/Encargos%20para%20programador/Ropa%20de%20verano/LEEME.md)** con el bikini en dos piezas, el kilt, las cadenas y las variantes de pelo para la gorra.
+
+- ✅ (v1.4.88) Integrados el bikini, los leggings, el kilt y las cadenas de oro (creador y tienda de ropa). Pendiente de integrar: el cuadro escocés del kilt (hoy de un color), las variantes de pelo para la gorra, el top palabra de honor y la camisa (a revisar con Jonay), el collar, el cuerpo infantil y el salto de valla.
 
 <!-- /ENTREGA_CODEX_BLENDER -->
 
@@ -951,6 +953,7 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
         X 243 Z −352, X −291 Z 2699), un servicio del aeropuerto en una ladera de pendiente imposible (X −3247 Z −359).
 
 ### Rendimiento, auditorías y código
+- [ ] ⚡ **Auditoría 1.4.88: `codexCap` alloc-geo** (2-dic): el análisis estático marca la geometría de la gorra (`06a_humans.js`), pero se hace una vez por estilo y se guarda (`CODEX_CAP`): falso aviso; enseñarle al auditor la caché o pasarla a la carga.
 
 - [ ] ⚡ **`prueba_mapa_reventon_1439_gpu.py` sigue fallando, ya no por el Reventón** (2-dic, v1.4.86, con los faros de Codex: el Reventón pasa): fallan `barrierScan` (un muro de campo cruza una calle con coches en X 2390, Y 1390 —14 trozos— y en X 449, Y 741: `sonda_barreras_calle.py`) y `sanAntonioPaint` (espera dos carriles al final de la Calle San Antonio, X −839, Y −41; desde la 1.4.67 los carriles a mano van por tramos y ese no tiene entrada: depende de lo que diga Jonay del tramo tras la Calle Maya).
 

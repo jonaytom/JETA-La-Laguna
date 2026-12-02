@@ -46,6 +46,9 @@ moto_data=json.load(open('data/motos.json',encoding='utf-8'))
 D['MOTO']=moto_data
 # v1.4.87: the body of each woman's size with the foot for heels (Codex, Blender: data/pie_tacon.json; 06aa_ropa.js)
 D['TACON']=json.load(open('data/pie_tacon.json',encoding='utf-8')) if os.path.exists('data/pie_tacon.json') else None
+# v1.4.88: the skirt seated on each motorbike, by size and posture (Codex, Blender; only the 62 of 90 with no crossing over
+# 4 mm: data/falda_sentada.json; 06aa_ropa.js)
+D['FALDA']=json.load(open('data/falda_sentada.json',encoding='utf-8')) if os.path.exists('data/falda_sentada.json') else None
 # v1.0.4: buildings of the Catastro missing in the OSM, and the walls and fences of the OSM (tools/catastro_add.py)
 D['CB']=json.load(open('data/catastro_add.json',encoding='utf-8')) if os.path.exists('data/catastro_add.json') else []
 # v1.4.48: the buildings of the Catastro the game still lacked (tools/catastro_vs_juego.py, against the final footprints)
@@ -79,6 +82,9 @@ def copy_radio(destination):
 D['HUM']=json.load(open('data/chars.json',encoding='utf-8'))
 for body in D['HUM']['bodies'].values(): body.pop('morph', None)
 D['ROPA']=json.load(open('data/vestuario.json',encoding='utf-8'))
+# v1.4.88: the summer clothes of Codex (bikini, leggings, kilt, gold chains: tools/blender/exportar_prendas_codex.py)
+D['GORRA']=json.load(open('data/gorra_codex.json',encoding='utf-8')) if os.path.exists('data/gorra_codex.json') else None  # v1.4.88: Codex's cap (tools/blender/exportar_gorra_codex.py)
+D['ROPA2']=json.load(open('data/vestuario_codex.json',encoding='utf-8')) if os.path.exists('data/vestuario_codex.json') else None
 # v1.3.0: the trees made in Blender (tools/blender/arboles_blender.py + exportar_arboles.py): trunk, crown and far crown per kind
 D['ARB']=json.load(open('data/arboles.json',encoding='utf-8')) if os.path.exists('data/arboles.json') else None
 D['VIRGEN']=json.load(open('data/virgen.json',encoding='utf-8')) if os.path.exists('data/virgen.json') else None  # v1.4.54: la Virgen de la Milagrosa (Blender)

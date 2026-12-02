@@ -21,7 +21,9 @@ const CHAR_DEFAULT = {
   shoes: 0xf2f2f2,
   top: 'Camisa', // v1.4.81: the garments (models of the wardrobe, 06aa_ropa.js), not only their colours
   bottom: 'Vaqueros',
-  feet: 'Running'
+  feet: 'Running',
+  capStyle: null, // v1.4.88: Codex's cap (null: none; frontal, lado, reves) and its colour
+  cap: 0x1a1a1a
 };
 // v1.4.81 (Jonay, 2-dic: «que se pueda cambiar también la ropa entre camisetas y faldas según si es chica o chico, y los
 // zapatos o tacones… en las tiendas lo mismo: se podrá elegir modelos de ropa que iremos creando, no solo colores»): the
@@ -31,12 +33,16 @@ const CHAR_GARMENTS = {
   top: [
     ['Camisa', 'Camiseta', ''],
     ['Tirantes', 'De tirantes', 'f', 'Baloncesto'],
-    ['Baloncesto', 'Sin mangas', 'm', 'Tirantes']
+    ['Baloncesto', 'Sin mangas', 'm', 'Tirantes'],
+    ['Bikini', 'Bikini', 'f', 'Cadenas'], // v1.4.88: Codex's summer clothes
+    ['Cadenas', 'Cadenas de oro', 'm', 'Bikini']
   ],
   bottom: [
     ['Vaqueros', 'Pantalón largo', ''],
     ['Falda', 'Falda', 'f', 'Corto'],
-    ['Corto', 'Pantalón corto', 'm', 'Falda']
+    ['Corto', 'Pantalón corto', 'm', 'Falda'],
+    ['Leggings', 'Leggings', 'f', 'Kilt'],
+    ['Kilt', 'Kilt escocés', 'm', 'Leggings']
   ],
   feet: [
     ['Running', 'Zapatillas', ''],
@@ -62,6 +68,13 @@ const CHAR_SIZES = [
   ['extraFat', 'Muy grueso'],
   ['superFat', 'Enorme']
 ];
+// v1.4.88 (Jonay, 2-dic: «estará disponible también en el diseñador de personaje y tiendas»): Codex's cap and how it is worn
+const CHAR_CAPS = [
+  [null, 'Sin gorra'],
+  ['frontal', 'De frente'],
+  ['lado', 'De lado'],
+  ['reves', 'Del revés']
+];
 const CHAR_HAIRS = [
   ['Hair_SimpleParted', 'Corto'],
   ['Hair_Buzzed', 'Rapado'],
@@ -85,7 +98,11 @@ function charHumanOpts(c) {
     beard: !c.female && c.beard,
     sleeve: charGarment(c, 'top') === 'Camisa',
     longPants: charGarment(c, 'bottom') === 'Vaqueros',
+    topName: charGarment(c, 'top'), // (v1.4.88: by name, for Codex's new ones)
+    bottomName: charGarment(c, 'bottom'),
     hairStyle: c.hairStyle,
+    cap: c.capStyle ? (c.cap ?? 0x1a1a1a) : undefined, // (v1.4.88)
+    capStyle: c.capStyle || undefined,
     hd: true,
     watch: 0xc9c9c9,
     build: { size: c.size }
@@ -299,9 +316,16 @@ const CREATOR = (() => {
       garment('Abajo', 'bottom'),
       swatches('Color de abajo', HCOL.pants, 'pants'),
       garment('Calzado', 'feet'),
-      swatches('Color del calzado', HCOL.shoes, 'shoes')
+      swatches('Color del calzado', HCOL.shoes, 'shoes'),
+      seg(
+        'Gorra',
+        CHAR_CAPS,
+        () => draft.capStyle || null,
+        (v) => (draft.capStyle = v)
+      ),
+      swatches('Color de la gorra', HCOL.shirt, 'cap')
     ];
-    const FIELDS = ['female', 'size', 'skin', 'hairStyle', 'hair', 'beard', 'top', 'shirt', 'bottom', 'pants', 'feet', 'shoes'];
+    const FIELDS = ['female', 'size', 'skin', 'hairStyle', 'hair', 'beard', 'top', 'shirt', 'bottom', 'pants', 'feet', 'shoes', 'capStyle', 'cap'];
     rows.forEach((r, i) => {
       tagged(r, FIELDS[i]);
       box.appendChild(r);
@@ -363,7 +387,9 @@ const CREATOR = (() => {
         shoes: pick(HCOL.shoes),
         top: pick(['Camisa', 'Camisa', female ? 'Tirantes' : 'Baloncesto']),
         bottom: pick(['Vaqueros', 'Vaqueros', female ? 'Falda' : 'Corto']),
-        feet: pick(['Running', 'Running', female ? 'Tacón' : 'Diario'])
+        feet: pick(['Running', 'Running', female ? 'Tacón' : 'Diario']),
+        capStyle: Math.random() < 0.25 ? pick(['frontal', 'lado', 'reves']) : null,
+        cap: pick(HCOL.shirt)
       };
       paint();
       refresh();

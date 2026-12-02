@@ -8,7 +8,12 @@
 const ASPECTO = (() => {
   const KINDS = {
     E: { what: 'Cortarte el pelo', fields: ['hairStyle', 'hair', 'beard'], price: 25, done: 'Pelado nuevo: ¡estás hecho un pincel!' },
-    V: { what: 'Cambiarte de ropa', fields: ['top', 'shirt', 'bottom', 'pants', 'feet', 'shoes'], price: 40, done: 'Ropa nueva: ¡vas de estreno!' }, // (v1.4.81: the garments too)
+    V: {
+      what: 'Cambiarte de ropa',
+      fields: ['top', 'shirt', 'bottom', 'pants', 'feet', 'shoes', 'capStyle', 'cap'],
+      price: 40,
+      done: 'Ropa nueva: ¡vas de estreno!'
+    }, // (v1.4.81: the garments too)
     Y: { what: 'Ponerte en forma', fields: ['size'], price: 120, done: 'Unas semanas de gimnasio después… ¡otro cuerpo!' }
   };
   let shops = null;

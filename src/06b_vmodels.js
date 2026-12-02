@@ -1131,7 +1131,7 @@ function seatHuman(H, model, steering) {
   if (H.skinned) {
     humanMotoFootwear(H, true);
     H.pose = 'ride';
-    H.moto = { anchors: model.moto.anchors, steering, posture: model.moto.posture };
+    H.moto = { anchors: model.moto.anchors, steering, posture: model.moto.posture, id: model.base || model.id }; // (v1.4.88: id, for the seated skirt)
     H.root.position.set(0, 0, 0);
     H.root.rotation.set(0, 0, 0);
     H.oneShot = 0;

@@ -2085,7 +2085,8 @@ const MISSIONS = (() => {
           hairStyle: 'Hair_Long',
           hd: true,
           jacket: 0x5a4630,
-          beanie: 0x6b2d2d,
+          cap: 0x6b2d2d, // (v1.4.88: Codex's cap, instead of the beanie made in code)
+          capStyle: 'frontal',
           bag: 0x4a5a3a,
           sole: 0x3a3a3a,
           fat: true
@@ -2250,7 +2251,9 @@ const MISSIONS = (() => {
             glasses: 'sun',
             chain: true,
             watch: 0xd9b44a,
-            sole: 0x1d4f9c
+            sole: 0x1d4f9c,
+            cap: 0xffd200, // (v1.4.88: Codex's cap, back to front)
+            capStyle: 'reves'
           },
           rx - uz * (w / 2 + 3) * sd,
           rz + ux * (w / 2 + 3) * sd

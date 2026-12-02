@@ -267,6 +267,7 @@ function makeHumanSkinned(o = {}) {
     hair: hairCol,
     hairStyle: hs,
     cap: o.cap,
+    capStyle: o.capStyle, // (v1.4.88)
     jacket: o.jacket,
     beard: body.beard,
     glasses: o.glasses,
@@ -445,11 +446,18 @@ function makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton, geometry) 
     head.add(h);
   }
   if (o.cap) {
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(o.cap, 0.8));
-    cap.position.set(0, 0.11, 0.01);
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.012, 0.1), M(o.cap, 0.8));
-    visor.position.set(0, 0.11, 0.1);
-    head.add(cap, visor);
+    // v1.4.88 (Codex, Blender: «Gorra de Boca Papa y el Canarión»): the cap made in Blender, with its visor to the front, to a
+    // side or back to front (o.capStyle: frontal, lado, reves); its cloth in the person's colour, the seams darker and the
+    // lines lighter. Without the data, the old one made of a half sphere and a box
+    const cm = codexCap(o.capStyle || 'frontal', o.cap);
+    if (cm) head.add(cm);
+    else {
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(o.cap, 0.8));
+      cap.position.set(0, 0.11, 0.01);
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.012, 0.1), M(o.cap, 0.8));
+      visor.position.set(0, 0.11, 0.1);
+      head.add(cap, visor);
+    }
     if (hs === 'Hair_Long' && HUM.hairs[hs]) {
       const h = new THREE.Mesh(HUM.hairs[hs].geo, hairMat(hs));
       head.add(h);
@@ -460,6 +468,34 @@ function makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton, geometry) 
   const bone = (n) => bones.find((x) => x.name === n);
   return { hairCol, bodyMesh, head, spine, hs, bone };
 }
+// v1.4.88: Codex's cap: one geometry per style (made once), three materials per colour
+const CODEX_CAP = { geo: {}, mats: {} };
+function codexCap(style, color) {
+  const G = DATA.GORRA && (DATA.GORRA[style] || DATA.GORRA.frontal);
+  if (!G) return null;
+  let geo = CODEX_CAP.geo[style];
+  if (!geo) {
+    const p = Float32Array.from(new Int16Array(HUM.bin(G.p)), (v) => v / 4000);
+    geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    geo.setIndex(new THREE.BufferAttribute(new Uint16Array(HUM.bin(G.i)), 1));
+    for (const [start, count, m] of G.g) geo.addGroup(start, count, m);
+    geo.computeVertexNormals();
+    CODEX_CAP.geo[style] = geo;
+  }
+  let mats = CODEX_CAP.mats[color];
+  if (!mats) {
+    const c = new THREE.Color(color);
+    mats = CODEX_CAP.mats[color] = [
+      new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }),
+      new THREE.MeshStandardMaterial({ color: c.clone().multiplyScalar(0.7), roughness: 0.8 }),
+      new THREE.MeshStandardMaterial({ color: c.clone().lerp(new THREE.Color(0xffffff), 0.35), roughness: 0.75 })
+    ];
+  }
+  const m = new THREE.Mesh(geo, mats);
+  m.castShadow = true;
+  return m;
+}
 /** (v1.1.7, code quality) part of makeHumanSkinned */
 function makeHumanSkinnedPart2(skinCol, o, B, fem) {
   const sc = new THREE.Color(skinCol);
@@ -468,8 +504,9 @@ function makeHumanSkinnedPart2(skinCol, o, B, fem) {
     pants = o.pants ?? pick(HCOL.pants),
     shoes = o.shoes ?? pick(HCOL.shoes);
   const outfit = {
-    top: o.jacket !== undefined ? null : (o.sleeve ?? Math.random() < 0.64) ? 'Camisa' : fem ? 'Tirantes' : 'Baloncesto',
-    bottom: (o.longPants ?? Math.random() < 0.72) ? 'Vaqueros' : fem ? 'Falda' : 'Corto',
+    // (v1.4.88: o.topName / o.bottomName: a garment by its name, the new ones of Codex too)
+    top: o.jacket !== undefined ? null : o.topName || ((o.sleeve ?? Math.random() < 0.64) ? 'Camisa' : fem ? 'Tirantes' : 'Baloncesto'),
+    bottom: o.bottomName || ((o.longPants ?? Math.random() < 0.72) ? 'Vaqueros' : fem ? 'Falda' : 'Corto'),
     footwear: o.shoeStyle ?? (Math.random() < 0.72 ? 'Running' : fem ? 'Tacón' : 'Diario')
   };
   const sleeve = outfit.top === 'Camisa' || o.jacket !== undefined;

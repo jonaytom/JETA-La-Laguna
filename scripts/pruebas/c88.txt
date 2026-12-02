@@ -1,0 +1,2 @@
+herramientas/foto_ropa_verano.py
+herramientas/foto_gorra.py

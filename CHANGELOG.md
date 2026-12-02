@@ -3,6 +3,13 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.88 — 2026-12-02 — Alpha 1.4.88: ropa de verano, gorras y la falda sentada en moto, de Codex
+
+- **Ropa de verano** (encargo de Codex, Blender; Jonay: «leggins y bikini para chicas, kilt y cadenas para hombre»): bikini y leggings para ella; kilt escocés y cadenas de oro (van sin camiseta, como prenda de arriba) para él, en las siete tallas. Se eligen en el creador de personaje y en la tienda de ropa. El kilt aún es de un solo color (falta el cuadro escocés).
+- **Gorras** (encargo de Codex): la gorra hecha en Blender, de frente, de lado o del revés, sustituye a la vieja de media esfera. Se puede elegir (forma y color) en el creador y en la tienda de ropa. Boca Papa la lleva de frente y el Canarión, amarilla y del revés.
+- **La falda sentada en moto** (encargo de Codex): al montar, la falda toma la forma sentada que hizo Codex para cada moto y talla (62 variantes); donde aún no hay una buena, se ajusta como antes.
+- Herramientas nuevas: `exportar_prendas_codex.py`, `exportar_gorra_codex.py` (Blender), `foto_ropa_verano.py`, `foto_gorra.py`, `foto_falda_moto.py`.
+
 ## 1.4.87 — 2026-12-02 — Alpha 1.4.87: el pie para tacón y las motos aparcadas lejanas, de Codex
 
 - **El pie para tacón** (encargo de Codex, Blender): el cuerpo de mujer con tacones ya no se hace subiendo los pies a mano en el código: es el que hizo Codex, con el pie arqueado, para las siete tallas (`data/pie_tacon.json`). Si un día no encajara con el cuerpo, se vuelve al método de antes.

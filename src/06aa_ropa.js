@@ -41,11 +41,32 @@ function humanWardrobeData() {
     const packed = DATA.ROPA;
     const raw = inflateRaw(new Uint8Array(HUM.bin(packed.z)), packed.n);
     humanWardrobe = JSON.parse(new TextDecoder().decode(raw));
+    // v1.4.88 (Codex, Blender: «Ropa de verano»): the bikini top and the leggings for her, the kilt and the gold chains for
+    // him, by size (DATA.ROPA2, tools/blender/exportar_prendas_codex.py): their parts join the wardrobe and each size gets
+    // them among its clothes; what they hide of the body is worked out when the size is first made (humanAtlas)
+    const R2 = DATA.ROPA2;
+    if (R2) {
+      Object.assign(humanWardrobe.parts, R2.parts);
+      for (const sx in R2.bodies)
+        for (const size in R2.bodies[sx]) {
+          const b = humanWardrobe.bodies[sx] && humanWardrobe.bodies[sx][size];
+          if (!b) continue;
+          Object.assign(b.clothes, R2.bodies[sx][size]);
+          // (the ones that hide nothing get an empty mask; the leggings' and the kilt's are made in humanAtlas)
+          for (const nm in R2.bodies[sx][size]) if (!GARMENT_HIDE[nm]) (b.masks = b.masks || {})[nm] = '';
+        }
+    }
   }
   return humanWardrobe;
 }
 const HUMAN_SHOES = ['Running', 'Diario', 'Tacón'];
-const HUMAN_BOTTOMS = ['Vaqueros', 'Corto', 'Falda'];
+const HUMAN_BOTTOMS = ['Vaqueros', 'Corto', 'Falda', 'Leggings', 'Kilt']; // (v1.4.88: + Codex's)
+// v1.4.88: what each new garment hides of the body (as the masks of the wardrobe's own: the body's triangles inside), in
+// the body's frame (y up, x across); the bikini and the chains hide nothing
+const GARMENT_HIDE = {
+  Leggings: (x, y) => y > 0.16 && y < 1.0 && Math.abs(x) < 0.27,
+  Kilt: (x, y) => y > 0.62 && y < 0.98 && Math.abs(x) < 0.2
+};
 // the slot of a garment: 0 top, 1 bottom, 2 footwear (its colours: 6 entries per slot in the person's palette)
 const garmentSlot = (name) => (HUMAN_SHOES.includes(name) ? 2 : HUMAN_BOTTOMS.includes(name) ? 1 : 0);
 
@@ -76,6 +97,7 @@ function garmentColors(part, name, color, sole) {
   const shoe = HUMAN_SHOES.includes(name);
   return part.c.map((rgb, index) => {
     const c = new THREE.Color(...rgb);
+    if (name === 'Cadenas') return c.getHex(); // (v1.4.88: the gold chains keep their gold)
     if (shoe && index === 3 && sole !== undefined) c.set(sole);
     else if (index === 0) c.copy(tint);
     else if ((name === 'Running' || name === 'Diario') && index < 2) c.copy(tint).multiplyScalar(0.69);
@@ -102,6 +124,29 @@ function humanAtlas(sex, size) {
   const delta = new Int16Array(HUM.bin(asset.body));
   for (let i = 0; i < p.length; i++) p[i] += delta[i] / 4000;
   body.computeVertexNormals();
+  // (v1.4.88: the masks of the new garments, from the body of this size)
+  for (const nm in GARMENT_HIDE) {
+    if (!asset.clothes[nm] || (asset.masks && asset.masks[nm])) continue;
+    const I = body.index.array,
+      f = GARMENT_HIDE[nm],
+      hid = [];
+    for (let t = 0; t < I.length / 3; t++) {
+      let all = true;
+      for (let k = 0; k < 3; k++) {
+        const v = I[t * 3 + k];
+        if (!f(p[v * 3], p[v * 3 + 1])) {
+          all = false;
+          break;
+        }
+      }
+      if (all) hid.push(t);
+    }
+    // (as base64 of Uint16, like the wardrobe's own masks: humanOutfit decodes them)
+    const b = new Uint8Array(new Uint16Array(hid).buffer);
+    let str = '';
+    for (let i = 0; i < b.length; i += 8192) str += String.fromCharCode.apply(null, b.subarray(i, i + 8192));
+    (asset.masks = asset.masks || {})[nm] = btoa(str);
+  }
   const names = Object.keys(asset.clothes);
   const parts = names.map((name) => garmentGeometry(W.parts[asset.clothes[name]]));
   const nb = body.attributes.position.count;
@@ -306,10 +351,45 @@ function humanMotoFootwear(H, riding) {
   ACTORS.get(H.root).bodyHi = geometry;
 }
 
+/** v1.4.88 (Codex, Blender: «Falda sentada en moto»): the skirt seated on this motorbike, for this size and posture (normal,
+ *  or tucked on the sports ones), from DATA.FALDA: its vertices in the bind pose (1/4000 m), skinned as the street skirt.
+ *  Only where Codex's check found no crossing (62 of 90); else null and the fit by hand (fitMotoSkirt) */
+function skirtSeated(H, posture) {
+  const F = DATA.FALDA,
+    size = H.fit && H.fit.asset && H.fit.asset._size,
+    m = F && H.moto && F.models[H.moto.id];
+  return (m && size && m[posture + ':' + size]) || null;
+}
 function fitMotoSkirt(H) {
   const skirt = H.fit.skirt;
   if (!skirt) return;
   const tuck = H.moto.tuck || 0;
+  {
+    const posture = tuck > 0.5 ? 'recogida' : 'normal',
+      V = skirtSeated(H, posture) || (posture === 'recogida' ? skirtSeated(H, 'normal') : null);
+    if (V) {
+      const key = H.moto.id + ':' + posture;
+      if (H.moto.skirtKey === key) return;
+      if (!H.moto.skirtBase) {
+        H.moto.skirtBase = skirt.userData.garment;
+        skirt.geometry = H.moto.skirtBase.clone();
+        skirt.userData.seated = true;
+      }
+      const out = skirt.geometry.attributes.position;
+      if (V.vertices === out.count) {
+        const v = new Int16Array(HUM.bin(V.p)),
+          k = 1 / (DATA.FALDA.positionScale || 4000);
+        for (let i = 0; i < out.count; i++) out.setXYZ(i, v[i * 3] * k, v[i * 3 + 1] * k, v[i * 3 + 2] * k);
+        out.needsUpdate = true;
+        skirt.geometry.computeVertexNormals();
+        skirt.geometry.computeBoundingSphere();
+        H.moto.skirtKey = key;
+        H.moto.skirtFrom = 'codex';
+        return;
+      }
+    }
+  }
+  H.moto.skirtFrom = 'mano';
   if (H.moto.skirtTuck != null && Math.abs(tuck - H.moto.skirtTuck) < 0.16) return;
   H.moto.skirtTuck = tuck;
   if (!H.moto.skirtBase) {

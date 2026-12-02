@@ -31,7 +31,7 @@ async def run(pg) -> None:
     print('aspecto', json.dumps(r, ensure_ascii=False))
     ok1 = r['tiendas'].get('E', 0) >= 1 and 'Cortarte el pelo' in r['aviso'] and r['abre'] and set(r['filas']) <= {'Pelo', 'Color de pelo', 'Barba'}
     ok2 = r['pagado']['dinero'] == 975 and r['pagado']['pelo_cambia'] and r['pagado']['estado'] == 'play'
-    ok3 = 'sin_pagar' not in r or (set(r['filas_ropa']) <= {'Arriba', 'Color de arriba', 'Abajo', 'Color de abajo', 'Calzado', 'Color del calzado'} and r['sin_pagar']['igual'] and r['sin_pagar']['dinero_igual'] and r['sin_pagar']['estado'] == 'play')
+    ok3 = 'sin_pagar' not in r or (set(r['filas_ropa']) <= {'Arriba', 'Color de arriba', 'Abajo', 'Color de abajo', 'Calzado', 'Color del calzado', 'Gorra', 'Color de la gorra'} and r['sin_pagar']['igual'] and r['sin_pagar']['dinero_igual'] and r['sin_pagar']['estado'] == 'play')
     print('BARBERÍA', 'OK' if ok1 and ok2 else 'FALLA', '· ROPA SIN PAGAR', 'OK' if ok3 else 'FALLA', '· errores', errs[:3])
     if not (ok1 and ok2 and ok3 and not errs):
         raise SystemExit('FALLA: aspecto 1.4.78')
