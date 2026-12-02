@@ -837,9 +837,13 @@ const MUSIC = (() => {
       showStation({ t: 'Audio no disponible' });
     };
     audio.addEventListener('error', failed, { once: true });
-    audio.addEventListener('ended', () => {
-      if (wantOn && playing && recorded === audio) playRecorded();
-    }, { once: true });
+    audio.addEventListener(
+      'ended',
+      () => {
+        if (wantOn && playing && recorded === audio) playRecorded();
+      },
+      { once: true }
+    );
     showStation(track);
     audio.src = new URL(`radio/${track.file}`, document.baseURI).href;
     audio.play().catch(failed);
@@ -880,7 +884,8 @@ const MUSIC = (() => {
   }
   function setStation(i, announce = true) {
     st = (i + STATIONS.length) % STATIONS.length;
-    const selected = st, S = STATIONS[st];
+    const selected = st,
+      S = STATIONS[st];
     const was = playing;
     stop();
     showStation(null);
@@ -888,13 +893,17 @@ const MUSIC = (() => {
     if (S.tracks) {
       if (wantOn) start();
     } else {
-      setTimeout(() => {
-        if (wantOn && st === selected) start();
-      }, was ? 250 : 0);
+      setTimeout(
+        () => {
+          if (wantOn && st === selected) start();
+        },
+        was ? 250 : 0
+      );
     }
-    if (announce && !S.tracks) setTimeout(() => {
-      if (wantOn && st === selected && !jingleActive) adlib(`${S.name.replace('.', ' point ')}`);
-    }, 400);
+    if (announce && !S.tracks)
+      setTimeout(() => {
+        if (wantOn && st === selected && !jingleActive) adlib(`${S.name.replace('.', ' point ')}`);
+      }, 400);
   }
   return {
     STATIONS,
@@ -978,6 +987,49 @@ const MUSIC = (() => {
         (8 * spb + 1.8) * 1000
       );
     },
+    /** v1.4.83 (Jonay, 2-dic: «el sonido de los logros es parecido al del móvil, un pitido; me gustaría más una musiquita
+     *  estilo la de misión completada pero distinta»): a short fanfare of its own, bright and in a major key (the mission's
+     *  is minor and funky): a rising brass arpeggio over a kick, a bell on top and a held chord; the radio pauses for it */
+    logro() {
+      if (!ensure() || jingleActive) return false;
+      stop();
+      jingleActive = true;
+      const t0 = ctx.currentTime + 0.12;
+      const jb = ctx.createGain();
+      jb.gain.value = 0.8 * (SETTINGS.music ?? 1);
+      jb.connect(AUDIO.master);
+      const prev = bus;
+      bus = jb;
+      const spb = 60 / 132,
+        s16 = spb / 4,
+        root = 60,
+        K = (d) => root + [0, 2, 4, 5, 7, 9, 11][((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
+      // the arpeggio up (I – IV – V – I), each step a brass stab and a bass note
+      [0, 3, 4, 7].forEach((d, i) => {
+        const t = t0 + i * spb * 0.5;
+        kick(t);
+        chord(t, [K(d), K(d + 2), K(d + 4)], spb * 0.45, 'brass');
+        bassNote(t, K(d) - 24, spb * 0.45, 'boombap');
+        if (i % 2) hat(t + s16 * 2, 0.7);
+      });
+      // the bell: the top notes of the last chord, ringing
+      const t1 = t0 + 2 * spb;
+      [7, 9, 11, 14].forEach((d, i) => whistle(t1 + i * s16, K(d), s16 * 1.6, 'gfunk'));
+      kick(t1);
+      snare(t1, 0.8);
+      chord(t1, [K(0) + 12, K(2) + 12, K(4) + 12, K(6) + 12], 1.6, 'brass');
+      bassNote(t1, K(0) - 24, 1.4, 'boombap');
+      setTimeout(
+        () => {
+          bus = prev;
+          jb.disconnect();
+          jingleActive = false;
+          if (wantOn) start();
+        },
+        (2 * spb + 1.9) * 1000
+      );
+      return true;
+    },
     setVol() {
       setRecordedVolume();
       if (bus && playing && !recorded) bus.gain.setTargetAtTime(0.55 * (SETTINGS.music ?? 1) * duck, ctx.currentTime, 0.1);
@@ -998,22 +1050,30 @@ radioNext.addEventListener('click', () => {
   if (PLAYER.car && GAME.state === 'play') MUSIC.next();
 });
 
-document.addEventListener('mousedown', (event) => {
-  if (
-    (event.button !== 0 && event.button !== 2) ||
-    document.pointerLockElement !== renderer.domElement ||
-    GAME.state !== 'play' ||
-    !PLAYER.car ||
-    BIGMAP.open ||
-    DLG.open ||
-    window.__TALK?.cur
-  ) return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  MUSIC.skipTrack(event.button === 2 ? 1 : -1);
-}, true);
+document.addEventListener(
+  'mousedown',
+  (event) => {
+    if (
+      (event.button !== 0 && event.button !== 2) ||
+      document.pointerLockElement !== renderer.domElement ||
+      GAME.state !== 'play' ||
+      !PLAYER.car ||
+      BIGMAP.open ||
+      DLG.open ||
+      window.__TALK?.cur
+    )
+      return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    MUSIC.skipTrack(event.button === 2 ? 1 : -1);
+  },
+  true
+);
 
-for (const [id, direction] of [['radioPrevTrack', -1], ['radioSkipTrack', 1]]) {
+for (const [id, direction] of [
+  ['radioPrevTrack', -1],
+  ['radioSkipTrack', 1]
+]) {
   document.getElementById(id).addEventListener('click', () => {
     if (PLAYER.car && GAME.state === 'play' && !BIGMAP.open && !DLG.open) MUSIC.skipTrack(direction);
   });

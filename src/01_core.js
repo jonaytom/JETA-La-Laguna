@@ -650,6 +650,93 @@ narrowToGap(); // v1.0.0: residential and service streets meet the buildings hal
 })();
 corrFitTwins(); // v1.2.0: the two halves of a dual road at the width of their lanes (04c_corredores.js), in the zones done so far
 trinidadWidths(); // v0.68: Av. de La Trinidad, one lane + parking per carriageway (05u_trinidad.js); after the widening
+tramCentre(); // v1.4.84: the tram in the middle of the dual avenues it runs along
+// v1.4.84 (Jonay, 2-dic, Av. de La Trinidad: «el tranvía va descentrado, no debería ir por el medio, quedando espacios a sus
+// lados correctos… está desplazado a un lado»): the tram line of the map runs a couple of metres off the middle of the two
+// carriageways that flank it, and with them at their real widths it showed: wide paving on one side, none on the other.
+// Wherever the tram has a one-way carriageway on each side within 14 m, each point of it goes to the middle of the two
+function tramCentre() {
+  const T = DATA.T;
+  if (!T || T.length < 4) return;
+  let x0 = 1e9,
+    x1 = -1e9,
+    z0 = 1e9,
+    z1 = -1e9;
+  for (let i = 0; i < T.length; i += 2) {
+    x0 = Math.min(x0, T[i]);
+    x1 = Math.max(x1, T[i]);
+    z0 = Math.min(z0, T[i + 1]);
+    z1 = Math.max(z1, T[i + 1]);
+  }
+  // the one-way carriageways near the tram, as segments
+  const segs = [];
+  for (const rd of DATA.R) {
+    if (!(rd[3] & 1) || rd[0] > 8) continue;
+    const c = rd[4];
+    for (let i = 0; i + 3 < c.length; i += 2) {
+      if (Math.max(c[i], c[i + 2]) < x0 - 20 || Math.min(c[i], c[i + 2]) > x1 + 20) continue;
+      if (Math.max(c[i + 1], c[i + 3]) < z0 - 20 || Math.min(c[i + 1], c[i + 3]) > z1 + 20) continue;
+      segs.push([c[i], c[i + 1], c[i + 2], c[i + 3]]);
+    }
+  }
+  const near = (x, z, ux, uz, side) => {
+    let best = null,
+      bd = 14;
+    for (const [ax, az, bx, bz] of segs) {
+      const dx = bx - ax,
+        dz = bz - az,
+        L2 = dx * dx + dz * dz || 1,
+        t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)),
+        px = ax + dx * t,
+        pz = az + dz * t,
+        d = Math.hypot(px - x, pz - z);
+      // on the given side, and running along the tram (not a street that crosses it)
+      if (d < bd && (ux * (pz - z) - uz * (px - x)) * side > 0 && Math.abs((dx * ux + dz * uz) / Math.sqrt(L2)) > 0.85) {
+        bd = d;
+        best = [px, pz];
+      }
+    }
+    return best;
+  };
+  let n = 0;
+  const out = T.slice();
+  for (let i = 0; i < T.length; i += 2) {
+    const a = Math.max(0, i - 2),
+      b = Math.min(T.length - 2, i + 2),
+      L = Math.hypot(T[b] - T[a], T[b + 1] - T[a + 1]) || 1,
+      ux = (T[b] - T[a]) / L,
+      uz = (T[b + 1] - T[a + 1]) / L;
+    const l = near(T[i], T[i + 1], ux, uz, 1),
+      r = near(T[i], T[i + 1], ux, uz, -1);
+    if (!l || !r) continue;
+    out[i] = (l[0] + r[0]) / 2;
+    out[i + 1] = (l[1] + r[1]) / 2;
+    n++;
+  }
+  // (the shift smoothed over the neighbouring points, so the line eases in and out of the avenue without a kink)
+  const m = T.length / 2,
+    sx = new Float32Array(m),
+    sz = new Float32Array(m);
+  for (let k = 0; k < m; k++) {
+    sx[k] = out[2 * k] - T[2 * k];
+    sz[k] = out[2 * k + 1] - T[2 * k + 1];
+  }
+  for (let k = 0; k < m; k++) {
+    let ax = 0,
+      az = 0,
+      w = 0;
+    for (let j = -3; j <= 3; j++) {
+      const q = Math.min(m - 1, Math.max(0, k + j)),
+        wj = 4 - Math.abs(j);
+      ax += sx[q] * wj;
+      az += sz[q] * wj;
+      w += wj;
+    }
+    T[2 * k] += ax / w;
+    T[2 * k + 1] += az / w;
+  }
+  window.__tranviaCentrado = n; // (tests)
+}
 verdelladaWidths(); // v1.3.2: the Vía de Ronda, its service roads and the roundabout of La Verdellada at their real widths (04d_verdellada.js)
 syncGraphWidths(); // v1.4.50: the traffic's lanes = the painted ones (04b_recorte.js)
 // v0.91 (Jonay, with a Street View of the TF-5: «separando los sentidos»): OSM gives the motorway as two one-way ways

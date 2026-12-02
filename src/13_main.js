@@ -469,6 +469,7 @@ function syncPauseUI() {
   document.querySelectorAll('#segW button').forEach((b) => b.classList.toggle('on', +b.dataset.w === SETTINGS.weather));
   document.querySelectorAll('#segInv button').forEach((b) => b.classList.toggle('on', +b.dataset.v === (SETTINGS.invertY ? 1 : 0)));
   document.querySelectorAll('#segFpsM button').forEach((b) => b.classList.toggle('on', +b.dataset.v === (SETTINGS.fpsMeter ? 1 : 0)));
+  document.querySelectorAll('#segTono button').forEach((b) => b.classList.toggle('on', +b.dataset.t === (SETTINGS.tono | 0)));
   $('tod').value = GAME.tod;
   $('sens').value = SETTINGS.sens;
   $('fpscap').value = fpsCap('city') || 144; // v1.4.44
@@ -500,6 +501,19 @@ document.querySelectorAll('#segInv button').forEach((b) =>
     SETTINGS.invertY = b.dataset.v === '1';
     saveSettings();
     syncPauseUI();
+  })
+);
+// v1.4.83 (Jonay: «el ruido del móvil no me gusta, sugiéreme varios y elegimos»): the phone's tone, with a sample when chosen
+let _tonoStop = null;
+document.querySelectorAll('#segTono button').forEach((b) =>
+  b.addEventListener('click', () => {
+    SETTINGS.tono = +b.dataset.t;
+    saveSettings();
+    syncPauseUI();
+    AUDIO.init();
+    if (_tonoStop) _tonoStop();
+    _tonoStop = AUDIO.ringtone(1);
+    setTimeout(() => _tonoStop && _tonoStop(), 3500);
   })
 );
 // v1.4.50 (Jonay: «un contador de FPS y frametime activable en opciones, en la esquina superior derecha, para hacer mis test»)
@@ -1597,7 +1611,8 @@ window.__dbg = {
         ASPECTO,
         handPick,
         ROAD_LANES,
-        charHumanOpts
+        charHumanOpts,
+        motorSynthSets
       }
     : {}), // (only for the tests: foto_baliza.py, sonda_peds_isla.py, prueba_motor_grabado.py, prueba_danos_coche.py…)
   VMODELS,

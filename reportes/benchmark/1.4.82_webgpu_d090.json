@@ -1,0 +1,85 @@
+{
+ "version": "1.4.82",
+ "motor": "WebGPU",
+ "calidad": "alta",
+ "extra": "",
+ "fecha": "2026-12-02 17:41",
+ "rutas": {
+  "pie": {
+   "fps": {
+    "mediana": 84.6,
+    "min": 82.9,
+    "max": 89.5
+   },
+   "ms_mediana": {
+    "mediana": 11.3,
+    "min": 10.9,
+    "max": 11.6
+   },
+   "ms_p95": {
+    "mediana": 14.3,
+    "min": 13,
+    "max": 15.1
+   },
+   "ms_p99": {
+    "mediana": 21.7,
+    "min": 16.1,
+    "max": 29.9
+   },
+   "lentos_pct": {
+    "mediana": 1.9,
+    "min": 0.8,
+    "max": 2.3
+   },
+   "cpu_ms": {
+    "mediana": 11.34,
+    "min": 10.88,
+    "max": 11.74
+   },
+   "memoria_mb": {
+    "mediana": 1165,
+    "min": 1153,
+    "max": 1165
+   },
+   "calle": "Calle Obispo Rey Redondo"
+  },
+  "coche": {
+   "fps": {
+    "mediana": 87.3,
+    "min": 84.4,
+    "max": 89.9
+   },
+   "ms_mediana": {
+    "mediana": 11.1,
+    "min": 11,
+    "max": 11.5
+   },
+   "ms_p95": {
+    "mediana": 13,
+    "min": 12.7,
+    "max": 13.6
+   },
+   "ms_p99": {
+    "mediana": 23,
+    "min": 14.8,
+    "max": 28.1
+   },
+   "lentos_pct": {
+    "mediana": 1.8,
+    "min": 0.3,
+    "max": 1.8
+   },
+   "cpu_ms": {
+    "mediana": 11.1,
+    "min": 10.79,
+    "max": 11.5
+   },
+   "memoria_mb": {
+    "mediana": 875,
+    "min": 875,
+    "max": 875
+   },
+   "calle": "Avenida de los Menceyes"
+  }
+ }
+}

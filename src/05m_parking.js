@@ -499,24 +499,18 @@ function buildRamp(x0, z0, x1, z1, yF, label, o = {}) {
           bx = x0 + dx * sB - dz * hw * sd,
           bz = z0 + dz * sB + dx * hw * sd;
         if (typeof roadBarrierHit === 'function' && roadBarrierHit(ax, az, bx, bz, heightAt(ax, az) - 0.65, heightAt(ax, az) + 1.0, -0.5)) continue;
+        // (one mesh per railing: its bars and posts joined)
         const len = hyp(bx - ax, bz - az),
-          rail = new THREE.Group();
-        for (const y of [0.55, 1.05]) {
-          const r = new THREE.Mesh(new THREE.BoxGeometry(len, 0.05, 0.05), M_.steel);
-          r.position.y = y;
-          rail.add(r);
-        }
+          parts = [];
+        for (const y of [0.55, 1.05]) parts.push(new THREE.BoxGeometry(len, 0.05, 0.05).translate(0, y, 0));
         const np = Math.max(2, Math.round(len / 1.3) + 1);
-        for (let k = 0; k < np; k++) {
-          const p = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.1, 0.06), M_.steel);
-          p.position.set(-len / 2 + (len * k) / (np - 1), 0.55, 0);
-          rail.add(p);
-        }
+        for (let k = 0; k < np; k++) parts.push(new THREE.BoxGeometry(0.06, 1.1, 0.06).translate(-len / 2 + (len * k) / (np - 1), 0.55, 0));
+        const rail = new THREE.Mesh(mergeGeos(parts), M_.steel);
         const mx = (ax + bx) / 2,
           mz = (az + bz) / 2;
         rail.position.set(mx, Math.min(heightAt(ax, az), heightAt(bx, bz)), mz);
         rail.rotation.y = Math.atan2(-dx, -dz) + Math.PI / 2;
-        rail.traverse((m) => m.isMesh && (m.castShadow = true));
+        rail.castShadow = true;
         scene.add(rail);
         COL.addSeg(ax, az, bx, bz, heightAt(mx, mz) - 0.3, heightAt(mx, mz) + 1.2, 'barandilla de rampa');
       }

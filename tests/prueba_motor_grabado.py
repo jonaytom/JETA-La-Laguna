@@ -1,3 +1,4 @@
+# (v1.4.83: los bucles ya no son grabaciones, se sintetizan: 10f_motor_sintesis.js; v1.4.83 añade familias de coche.)
 # v1.4.68 (Jonay, 1-dic: «me gustaría incorporar sonido a coches y motos original de motos reales»): el motor grabado de las
 # motos (10e_motor.js, bucles de assets/motor/). 1) bucles.json y los bucles cargan y se decodifican; 2) cada moto del
 # juego cae en su familia (Ciclomotor/Scooter → scooter, Deportiva → 4 cilindros, el resto → bicilíndrica); 3) montado en
@@ -7,13 +8,10 @@ import json
 
 async def run(pg) -> None:
     r = json.loads(await pg.evaluate("""async () => { const d = __dbg, out = {};
-      const idx = await (await fetch('motor/bucles.json')).json();
-      const ctx = new OfflineAudioContext(1, 32000, 32000);
+      // (v1.4.83: the loops are synthesized, 10f_motor_sintesis.js; the recordings are gone)
+      const ctx = new OfflineAudioContext(1, 32000, 32000), sets = d.motorSynthSets(ctx);
       out.familias = {};
-      for (const [fam, list] of Object.entries(idx)) {
-        out.familias[fam] = [];
-        for (const e of list) { const b = await ctx.decodeAudioData(await (await fetch('motor/' + e.archivo)).arrayBuffer()); out.familias[fam].push([e.hz, +b.duration.toFixed(2)]); }
-      }
+      for (const [fam, list] of Object.entries(sets)) out.familias[fam] = list.map((e) => [+e.hz.toFixed(1), +e.buf.duration.toFixed(2)]);
       out.motos = {};
       for (const id of ['fredom50', 'pci125', 'hplus125', 'np750z', 'notenes700', 'zyp750', 'cbd1000'])
         if (d.VMODELS[id]) out.motos[id] = d.motoFamily({ model: d.VMODELS[id] });
@@ -35,7 +33,7 @@ async def run(pg) -> None:
       return JSON.stringify(out); }"""))
     print('motor', r)
     fam = r['familias']
-    ok1 = all(len(v) >= 2 and all(h > 0 and dur > 1 for h, dur in v) for v in fam.values()) and {'scooter', 'moto_v2', 'moto_4c'} <= set(fam)
+    ok1 = all(len(v) >= 2 and all(h > 0 and dur > 0.8 for h, dur in v) for v in fam.values()) and {'scooter', 'moto_v2', 'moto_4c'} <= set(fam)
     m = r['motos']
     ok2 = m.get('fredom50') == 'scooter' and m.get('pci125') == 'scooter' and m.get('zyp750') == 'moto_4c' and m.get('np750z') == 'moto_v2'
     # (the family really heard: in v1.4.68 the oscillators were turned up again over the recording)

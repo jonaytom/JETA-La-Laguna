@@ -26,3 +26,10 @@ repo\tests\vistas078c.json
 # fotos de pruebas y encargos del trabajador de antes de noviembre (se vuelven a generar al pasar las pruebas)
 antiguos repo\tests\shots 3
 antiguos repo\cola\hecho 3
+# v1.4.83 (Jonay, 2-dic: «lo de freesound descártalo, está mal… se elimina»): las grabaciones de motor y sus copias
+repo\assets\motor
+repo\dist\motor
+repo\dist\web\motor
+repo\dist\JETA La Laguna\juego\motor
+Cloudflare\motor
+repo\tools\sonido

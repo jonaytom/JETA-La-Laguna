@@ -316,8 +316,134 @@ const AUDIO = (() => {
     [69, 1],
     [71, 4]
   ]; // (MIDI note, length in sixteenths)
+  // v1.4.83 (Jonay, 2-dic: «el ruido del móvil no me gusta, sugiéreme varios y elegimos»): four tones, chosen in Opciones
+  // (SETTINGS.tono): 0 the classic one above; 1 marimba (wooden strikes, an original pentatonic phrase); 2 timple (plucked
+  // strings, a folk phrase in the Canarian way); 3 vibration (the buzz of a phone on a table)
+  const MARIMBA = [
+      [72, 1],
+      [76, 1],
+      [79, 1],
+      [84, 2],
+      [81, 1],
+      [79, 1],
+      [76, 2],
+      [79, 1],
+      [72, 3]
+    ],
+    TIMPLE = [
+      [67, 1],
+      [71, 1],
+      [74, 1],
+      [79, 2],
+      [78, 1],
+      [76, 1],
+      [74, 2],
+      [71, 1],
+      [72, 1],
+      [74, 3]
+    ];
+  function toneWith(times, notes, st, voice, pause) {
+    const g = ctx.createGain();
+    g.gain.value = 0.16;
+    g.connect(master);
+    const nodes = [];
+    let t = ctx.currentTime + 0.05;
+    for (let r = 0; r < times; r++) {
+      for (const [n, len] of notes) {
+        voice(g, t, 440 * Math.pow(2, (n - 69) / 12), len * st, nodes);
+        t += len * st;
+      }
+      t += pause;
+    }
+    let done = false;
+    return () => {
+      if (done) return;
+      done = true;
+      g.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+      for (const o of nodes)
+        try {
+          o.stop(ctx.currentTime + 0.1);
+        } catch (e) {}
+    };
+  }
+  // a wooden bar: a sine and its 4th partial, fast fall
+  function marimbaVoice(g, t, f, d, nodes) {
+    for (const [k, a] of [
+      [1, 1],
+      [3.98, 0.25]
+    ]) {
+      const o = ctx.createOscillator(),
+        e = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = f * k;
+      e.gain.setValueAtTime(0, t);
+      e.gain.linearRampToValueAtTime(a, t + 0.004);
+      e.gain.exponentialRampToValueAtTime(0.001, t + Math.min(0.6, d * 3) / k);
+      o.connect(e);
+      e.connect(g);
+      o.start(t);
+      o.stop(t + 0.7);
+      nodes.push(o);
+    }
+  }
+  // a plucked string (two detuned triangles and a bright short attack), as a timple strummed
+  function timpleVoice(g, t, f, d, nodes) {
+    for (const det of [-3, 3]) {
+      const o = ctx.createOscillator(),
+        e = ctx.createGain(),
+        lp = ctx.createBiquadFilter();
+      o.type = 'sawtooth';
+      o.frequency.value = f;
+      o.detune.value = det;
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(4000, t);
+      lp.frequency.exponentialRampToValueAtTime(700, t + 0.25);
+      e.gain.setValueAtTime(0, t);
+      e.gain.linearRampToValueAtTime(0.5, t + 0.003);
+      e.gain.exponentialRampToValueAtTime(0.001, t + Math.max(0.35, d * 2.2));
+      o.connect(lp);
+      lp.connect(e);
+      e.connect(g);
+      o.start(t);
+      o.stop(t + Math.max(0.4, d * 2.4));
+      nodes.push(o);
+    }
+  }
   function ringtone(times = 2) {
     if (!ctx) return () => {};
+    const tono = (typeof SETTINGS !== 'undefined' && SETTINGS.tono) | 0;
+    if (tono === 1) return toneWith(times, MARIMBA, 0.13, marimbaVoice, 0.7);
+    if (tono === 2) return toneWith(times, TIMPLE, 0.11, timpleVoice, 0.6);
+    if (tono === 3)
+      return toneWith(
+        times * 2,
+        [
+          [0, 4],
+          [0, 4]
+        ],
+        0.11,
+        (g, t, f, d, nodes) => {
+          // the buzz: a low square shaken by a slow one, on for 0,4 s
+          const o = ctx.createOscillator(),
+            e = ctx.createGain(),
+            lp = ctx.createBiquadFilter();
+          o.type = 'square';
+          o.frequency.value = 160 + Math.random() * 10;
+          lp.type = 'lowpass';
+          lp.frequency.value = 500;
+          e.gain.setValueAtTime(0, t);
+          e.gain.linearRampToValueAtTime(0.9, t + 0.02);
+          e.gain.setValueAtTime(0.9, t + d * 0.9);
+          e.gain.linearRampToValueAtTime(0, t + d);
+          o.connect(lp);
+          lp.connect(e);
+          e.connect(g);
+          o.start(t);
+          o.stop(t + d);
+          nodes.push(o);
+        },
+        0.5
+      );
     const g = ctx.createGain(),
       f = ctx.createBiquadFilter();
     f.type = 'lowpass';

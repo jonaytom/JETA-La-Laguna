@@ -57,7 +57,9 @@ const _engByModel = new Map();
 function engProfileOf(car) {
   const m = car.model || {},
     nm = ((m.id || '') + ' ' + (m.name || '')).toLowerCase();
-  if (/newton|electr|tesla/.test(nm)) return ENG_PROFILES.ev; // the Newton Style 3
+  // (v1.4.83: also by their category: «Berlina eléctrica», «Compacto eléctrico», «SUV coupé eléctrico»; by the name only
+  // the Newton was found, and the Teypan, the Tonina, the MP YOU or the D.I 55 sounded like petrol cars)
+  if (/newton|electr|tesla/.test(nm) || /eléctric/i.test(m.cat || '')) return ENG_PROFILES.ev;
   const kind = ENG_PROFILES[car.type] ? car.type : ENG_PROFILES[m.phys] ? m.phys : 'compact';
   const key = kind + '|' + (m.id || '');
   if (_engByModel.has(key)) return _engByModel.get(key);
@@ -75,7 +77,7 @@ function engProfileOf(car) {
   return Q;
 }
 // v1.4.68 (Jonay, 1-dic: «me gustaría incorporar sonido a coches y motos original de motos reales… el actual no me gusta
-// mucho»): the player's motorbike sounds with recordings (CC0, Freesound: credits in docs/creditos), loops of steady revs
+// mucho»): the player's motorbike sounds with recordings (until 1.4.82; since 1.4.83, synthesized loops), loops of steady revs
 // made by tools/sonido/hacer_bucles.py (assets/motor/, bucles.json with the firing frequency measured in each). Two voices
 // play the two loops nearest to the engine's own firing frequency, blended, each at the speed that brings it to that
 // pitch; the frequency scale of each family is set by its idle (the lowest loop is the idle). The pops on lift-off stay
@@ -87,26 +89,43 @@ function motoFamily(car) {
 }
 // v1.4.71: the cars too, by the kind of engine of their profile (the electric one keeps its synthesized whine)
 const REC_FAMILY = { gas: 'gasolina', v8: 'v8', diesel: 'diesel', bigdiesel: 'camion' };
+// v1.4.83 (Jonay: «haz más versiones para que cubran más variantes de coches»): the engine of each car by its model's
+// category (and a few models by name), else by the kind of its profile
+const CAR_FAMILY = [
+  [/Linguini/i, 'v12'],
+  [/Fierilla/i, 'v8plano'],
+  [/JTM H4/i, 'l6'],
+  [/Padel|GTI/i, 'gti']
+];
+const CAT_FAMILY = [
+  [/Utilitario|Urbano$|Microcoche/i, 'tres_cil'],
+  [/Compacto deportivo/i, 'gti'],
+  [/SUV coupé/i, 'v6'],
+  [/Superdeportivo/i, 'v8plano'],
+  [/Deportivo/i, 'l6'],
+  [/Crossover|SUV|Monovolumen|Furgoneta|Pick-up|Todoterreno|Furgón/i, 'diesel'],
+  [/Camión|Bomberos|Grúa|Guagua|Emergencias/i, 'camion']
+];
 function recFamily(car, P) {
-  return P.kind === 'moto' ? motoFamily(car) : REC_FAMILY[P.kind] || null;
+  if (P.kind === 'moto') return motoFamily(car);
+  if (P.kind === 'ev') return null;
+  const m = car.model || {};
+  for (const [re, f] of CAR_FAMILY) if (re.test(m.name || '')) return f;
+  for (const [re, f] of CAT_FAMILY) if (re.test(m.cat || '')) return f;
+  return REC_FAMILY[P.kind] || null;
 }
 /** loads the loops once (the first time a motorbike is ridden); never throws */
 async function motorRecLoad(ctx) {
+  // v1.4.83 (Jonay, 2-dic: «los ruidos de coche son una birria… haz los sonidos tú mismo… lo de Freesound descártalo, se
+  // elimina»): the loops made here, engine by engine (10f_motor_sintesis.js); the recordings of 1.4.68–1.4.71 are gone
   MOTOR_REC.state = 1;
   try {
-    const idx = await (await fetch('motor/bucles.json')).json();
-    for (const [fam, list] of Object.entries(idx)) {
-      const set = [];
-      for (const e of list) {
-        const buf = await ctx.decodeAudioData(await (await fetch('motor/' + e.archivo)).arrayBuffer());
-        if (e.hz > 0) set.push({ buf, hz: e.hz });
-      }
-      set.sort((a, b) => a.hz - b.hz);
-      if (set.length) MOTOR_REC.sets[fam] = set;
-    }
+    const t0 = performance.now();
+    MOTOR_REC.sets = motorSynthSets(ctx);
+    MOTOR_REC.synthMs = Math.round(performance.now() - t0);
     MOTOR_REC.state = 2;
   } catch (e) {
-    console.warn('motor: sin grabaciones, sintetizado', e);
+    console.warn('motor: sin bucles sintetizados', e);
     MOTOR_REC.state = 3;
   }
 }
@@ -293,11 +312,22 @@ const ENGINE = (() => {
       tc = 0.04;
     const rn = P.red ? (S.rpm - P.idle) / (P.red - P.idle) : 0; // 0 at idle, 1 at the cut-off
     if (k === 'ev') {
-      const w = 180 + S.rpm * 0.09;
+      // v1.4.83 (Jonay: «te falta el sonido de los eléctricos»): the inverter's whine (a main tone and a higher one that is
+      // not its harmonic, louder when pulling), the hum of the reduction gear (low, with the speed) and the tyres on the road
+      // (noise, with the speed); no engine at all when stopped, only a faint hum
+      recOff(t);
+      const sp = Math.min(1, S.rpm / 12000),
+        w = 220 + S.rpm * 0.11;
       N.tw.frequency.setTargetAtTime(w, t, tc);
-      N.tg.gain.setTargetAtTime(0.012 + 0.03 * Math.min(1, S.rpm / 9000) * (0.4 + 0.6 * L), t, 0.1);
-      for (const q of [N.g1, N.g2, N.g3, N.gn, N.amg, N.cg, N.pg]) q.gain.setTargetAtTime(0, t, 0.1);
-      N.o3.frequency.setTargetAtTime(w * 2, t, tc);
+      N.tg.gain.setTargetAtTime(0.008 + 0.05 * sp * (0.3 + 0.7 * L), t, 0.08);
+      N.o3.frequency.setTargetAtTime(w * 2.97, t, tc);
+      N.g3.gain.setTargetAtTime(0.03 * sp * L, t, 0.08);
+      N.o1.frequency.setTargetAtTime(30 + S.rpm * 0.012, t, tc);
+      N.g1.gain.setTargetAtTime(0.05 + 0.12 * sp, t, 0.1);
+      N.bp.frequency.setTargetAtTime(500 + 900 * sp, t, 0.1);
+      N.gn.gain.setTargetAtTime(0.35 * sp, t, 0.1);
+      N.lp.frequency.setTargetAtTime(900, t, 0.1);
+      for (const q of [N.g2, N.amg, N.cg, N.pg]) q.gain.setTargetAtTime(0, t, 0.1);
       N.out.gain.setTargetAtTime(1, t, 0.1);
       return;
     }

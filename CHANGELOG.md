@@ -3,6 +3,20 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.83 — 2026-12-02 — Alpha 1.4.83: motores sintetizados para cada coche, soportales de la Trinidad y su señalización
+
+- **Motores hechos por nosotros, uno por tipo de coche** (Jonay: «los ruidos de coche son una birria… haz los sonidos tú mismo… haz más versiones para que cubran más variantes»): los bucles del motor ya no son grabaciones, se generan al cargar a partir de cómo suena un motor de verdad:
+  - Cada cilindro explota con su pequeña diferencia (el «borboteo»), con los intervalos reales de cada motor.
+  - Por encima van la resonancia del escape y del silenciador, el golpeteo de los diésel y el ruido de admisión.
+  - Hay 13 motores: gasolina de 4 cilindros, 3 cilindros (utilitarios y urbanos), GTI turbo, 6 en línea (JTM H4), V6 (SUV coupé), V8, V8 de cigüeñal plano (Fierilla), V12 (Linguini), diésel (SUV, monovolúmenes, furgonetas), camión y guagua, scooter de 2 tiempos, moto bicilíndrica en V y moto deportiva de 4. Cada modelo usa el suyo según su categoría.
+  - Los eléctricos tienen su propio sonido (inversor, engranaje y rodadura) y ahora se reconocen todos por su categoría: antes el Teypan, el Tonina, el MP YOU o el D.I 55 sonaban como si fueran de gasolina.
+  - Las grabaciones de Freesound se han quitado del juego y de los créditos (Jonay: «se elimina»).
+- **Soportales de la Trinidad** (Jonay: «sigue teniendo muros que lo dividen»): las casas de la fila con poco fondo se quedaban sin soportal y su fachada cortaba el corredor; ahora todas lo llevan, con la profundidad que les quepa.
+- **Marcas viales en la Trinidad** (Jonay: «no sé por qué no tiene marcas viales»): solo las llevaban las calles de 6,5 m o más, y cada calzada de la Trinidad mide 6 m. Ahora las lleva toda calle de un sentido con sitio para dos carriles (5,6 m).
+- **Pasaje Aguere: el final de la galería baja** (Jonay: «el túnel es más estrecho que el recorte y te puedes colar por las paredes»): la galería medía 3,8 m de ancho y la abertura del edificio 7,6; ahora la galería es tan ancha como el pasaje.
+- Las barandillas de las rampas, en una sola pieza cada una (menos llamadas de dibujo).
+- Herramienta nueva: `oir_motores.py` (los motores en WAV para escucharlos).
+
 ## 1.4.82 — 2026-12-02 — Alpha 1.4.82: menos distancia de dibujo, casetas de aparcamiento cerradas y muros que respetan las casas
 
 - **Distancia de dibujo −10 %** (Jonay, 2-dic: «sigue habiendo demasiada carga al procesador, bajemos la distancia de dibujado un 10 %»): la vista de la ciudad, los detalles y la distancia a la que se ve la gente y los coches en marcha, todo ×0,9 (`DRAW_K`). La que coloca el tráfico sigue igual.

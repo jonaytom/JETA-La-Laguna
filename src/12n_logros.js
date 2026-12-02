@@ -114,7 +114,8 @@ const LOGROS = (() => {
     toastEl.append(cv, tx);
     toastEl.style.display = 'flex';
     toastT = 5;
-    if (typeof AUDIO !== 'undefined' && AUDIO.cash) AUDIO.cash();
+    // (v1.4.83: its own little fanfare, MUSIC.logro; the coin sound only if the music could not play it)
+    if (!(typeof MUSIC !== 'undefined' && MUSIC.logro && MUSIC.logro()) && typeof AUDIO !== 'undefined' && AUDIO.cash) AUDIO.cash();
   }
   const queue = [];
   function check(counter) {
