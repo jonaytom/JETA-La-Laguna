@@ -1,0 +1,1 @@
+herramientas/foto_vista.py aguere_escalera -176 -44 2.5 -179 -32

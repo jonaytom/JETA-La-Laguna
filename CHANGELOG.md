@@ -3,6 +3,12 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.85 — 2026-12-02 — Alpha 1.4.85: el coche no se hunde junto a las rampas y círculos de misión a la medida de la calle
+
+- **El coche ya no se hunde junto a la rampa de la Trinidad** (Jonay: «aquí el coche se hunde, seguramente por algo del parking de debajo»): junto a la boca de una rampa, donde aún es poco honda, un coche en la calle tomaba la altura de la rampa y se metía en el asfalto. Ahora solo se baja a la rampa estando dentro de su hueco desde 25 cm de profundidad (antes, 1 m).
+- **Círculos de misión a la medida de la calle** (Jonay: «no se ve bien la zona roja, es raro todo»): un círculo de 6 m en una calle de 4 m se cortaba contra las paredes y se veía como una franja. Ahora el círculo que se dibuja no pasa de las paredes de alrededor (como poco 1,2 m); la distancia para llegar sigue siendo la misma.
+- Sondas nuevas: `sonda_catastro_en.py`, `sonda_edificio_id.py`.
+
 ## 1.4.84 — 2026-12-02 — Alpha 1.4.84: el tranvía por el centro, fanfarria de logro y tonos de móvil
 
 - **El tranvía, por el centro de la avenida** (Jonay: «el tranvía va descentrado… está desplazado a un lado»): la línea del tranvía del mapa iba un par de metros fuera del centro de las dos calzadas que la flanquean; ahora, allí donde tiene una calzada a cada lado, va justo por el medio, con el cambio suavizado al entrar y salir de la avenida.
