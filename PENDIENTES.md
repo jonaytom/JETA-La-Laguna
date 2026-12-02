@@ -21,13 +21,13 @@ audita y publica. Al terminar cada encargo, dejar dicho qué archivos cambian y 
    `prueba_luces_pasos_1437_gpu.py` y `prueba_mapa_reventon_1439_gpu.py` deben pasar.
 2. **Collar del Chopa** (Jonay, 30-nov: «quita el collar… eso se hará con Blender»). El collar pintado en código ya no
    está. Hacer uno en Blender, pesado al cuello del esqueleto, como una prenda más.
-3. **Pie para tacón**. Hoy el código sube a mano los vértices de los pies del cuerpo cuando la persona lleva tacones
+3. ✅ (v1.4.87: `data/pie_tacon.json`, las 7 tallas; el código a mano queda solo si no encaja) **Pie para tacón**. Hoy el código sube a mano los vértices de los pies del cuerpo cuando la persona lleva tacones
    (`humanAtlasHeels`, `06aa_ropa.js`). Que venga de Blender una variante del pie para tacón, o el zapato con el pie
    dentro. Cuando esté, se quita ese código.
 4. **Falda sentada en moto**. Hoy `fitMotoSkirt` (`06aa_ropa.js`, unas 130 líneas) recalcula la falda sobre los
    muslos al montar. Que venga de Blender una falda sentada, que se cambia al montar igual que los tacones por
    deportivas. Cuando esté, se quita ese código.
-5. *(Si da tiempo)* **Modelo lejano de las motos aparcadas**: hoy se pintan enteras a cualquier distancia.
+5. ✅ (v1.4.87: `parkedFar` en `data/motos.json`, las 9 motos, a partir de ~55 m) *(Si da tiempo)* **Modelo lejano de las motos aparcadas**: hoy se pintan enteras a cualquier distancia.
 6. **Gorra como prenda** (Jonay, 1-dic: «Boca Papa conserva la gorra cuando no hay gorras aún en el juego como prenda»):
    la gorra de Boca Papa y del Canarión es una pieza vieja hecha en código (media esfera y visera, `makeHuman`,
    `06a_humans.js`). Hacer en Blender una gorra (y si se puede, dos o tres: visera, de lado, del revés) pesada a la

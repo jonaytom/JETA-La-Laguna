@@ -391,6 +391,12 @@
    [
     "prueba_suelo_genero_1481.py"
    ]
+  ],
+  [
+   "^src/(06aa_ropa|06c_motos)|^data/(pie_tacon|motos)",
+   [
+    "prueba_codex_1487.py"
+   ]
   ]
  ]
 }

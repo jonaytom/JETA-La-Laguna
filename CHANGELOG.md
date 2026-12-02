@@ -3,6 +3,12 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.87 — 2026-12-02 — Alpha 1.4.87: el pie para tacón y las motos aparcadas lejanas, de Codex
+
+- **El pie para tacón** (encargo de Codex, Blender): el cuerpo de mujer con tacones ya no se hace subiendo los pies a mano en el código: es el que hizo Codex, con el pie arqueado, para las siete tallas (`data/pie_tacon.json`). Si un día no encajara con el cuerpo, se vuelve al método de antes.
+- **Motos aparcadas lejanas** (encargo de Codex): a partir de unos 55 m, las motos aparcadas pasan a un modelo más ligero (de 1.634 a 3.741 triángulos, frente a los 5.449–12.488 del cercano), como los coches aparcados.
+- Prueba nueva: `prueba_codex_1487.py`.
+
 ## 1.4.86 — 2026-12-02 — Alpha 1.4.86: los faros de 22 coches, de Codex
 
 - **Faros de 22 coches** (encargo de Codex, Blender): los modelos reexportados en la 1.4.55–1.4.56 no traían marcadas las caras de los cristales de los faros, así que de noche no se encendían. Codex los ha marcado en los 44 modelos (cerca y lejos) del Troceen C44, el Totuya Yaiza, el Beluga, el Raul Cactus, el DYC Tonina, el Linguini Reventón, el Cassi, el Seta 128, el Chayan, el Mocco, el Vivita, el Clip, el Torson, el Queguay, el Ficus, el Mepierdo, el Padel GTI, el Pantera, el Compi, el Triplon, el Olé Corsa y el LTG. La prueba de faros (`prueba_luces_pasos_1437_gpu.py`) vuelve a pasar.
