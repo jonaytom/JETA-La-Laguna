@@ -83,3 +83,4 @@ Pruebas completas (en `tests/`): `prueba_misiones.py [desde] [hasta]` juega sola
 - `sonda_muros_calle.py X Y` (v1.4.76): por qué la regla de los solares (`cascoSolares`, `05y_muros.js`) pone o no muro en cada punto (cada 1,5 m) de los dos lados de la calle más cercana, y los muros que hay cerca.
 - `foto_muros_esquina.py [N]` (v1.4.76): fotos de los muros de esquina (la Calle San Antonio y N al azar) en `shots/muro_esquina_<i>.jpg`.
 - `foto_logros.py` (v1.4.76): la hoja de chapas de los logros en `shots/logros_chapas.png`.
+- `sonda_casa_mapa.py [casa]` (v1.4.77): mapa en texto de una casa cada 0,25 m: dónde se puede estar, adónde se llega andando desde la entrada y los sitios de uso.

@@ -3,6 +3,12 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.77 — 2026-12-02 — Alpha 1.4.77: el pisito con habitaciones y la vida en casa
+
+- **El pisito, más grande y con habitaciones** (Jonay, 3-nov: «tener zonas separadas: la habitación, la zona de estar con la tele, un baño y una cocina… el personaje no puede meterse dentro de los muebles; deja huecos suficientes»): ahora mide 11 × 9 m. Entras al salón, con la tele, el sofá, el sillón y la mesa, y la cocina a lo largo de la pared (encimera, fuegos, fregadero y nevera). Al fondo, un tabique con dos puertas de 1 m: el dormitorio (cama con cabecero, mesillas, armario y alfombra) y el baño (ducha con mampara, retrete, lavabo con espejo y suelo de azulejo). Todos los muebles tienen choque y hay paso de al menos un metro. Las otras tres casas tienen el mismo plano a su tamaño.
+- **Usar las cosas de casa** (Jonay: «que permita sentarte, dormir, usar el baño, lavarte, ducharte… cocinar, comprar cosas en supermercados para meter en la nevera»): con E en el sofá, la ducha, el retrete, el lavabo, la nevera y los fuegos. Cada uno con un fundido a negro, su frase y algo de salud y de tiempo, además de la tele y la cama de antes. En los supermercados, si tienes casa, se vende una compra para la nevera (3 comidas, 15 €); comer de la nevera da 35 de salud y cocinar 60.
+- Prueba nueva: `prueba_casa_1477.py` (se llega andando a todo desde la puerta); sonda `sonda_casa_mapa.py`.
+
 ## 1.4.76 — 2026-12-02 — Alpha 1.4.76: logros coleccionables y muros en los solares de esquina
 
 - **Logros coleccionables** (Jonay, 20-oct: «cada uno con su icono molón… son secretos… se ven en una sección especial que se abre con una tecla»): 14 chapas en pixel art (bronce, plata y oro) que no dicen qué hay que hacer hasta que lo consigues; al conseguir una sale un aviso grande con la chapa. La vitrina se abre con **L**: las conseguidas en color y las demás con «?». Peleas ganadas (1, 10 y 50), ganar sin que te den, maleantes entregados (1, 10 y uno de nivel 3), hacer saltar un coche, apagar un fuego con el rifle, 5 estrellas, escapar de la policía con 3 o más, 5 palomitas, el primer mate en combo y romper 20 cosas de la calle con el coche. Se guardan en la partida y en el navegador, así que al cargar una partida vieja no se pierden (`12n_logros.js`).

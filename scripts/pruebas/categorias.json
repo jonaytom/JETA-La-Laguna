@@ -358,6 +358,13 @@
    [
     "prueba_logros_1476.py"
    ]
+  ],
+  [
+   "^src/(12l_casa|12b_food)",
+   [
+    "prueba_casa_1477.py",
+    "prueba_083.py"
+   ]
   ]
  ]
 }

@@ -88,6 +88,9 @@ const FOOD = (() => {
   function open(s) {
     const items = MENU[s.type];
     const extra = s.counter && MISSIONS.wantsBottle && MISSIONS.wantsBottle() ? [['Botella de Ron Arrecostao (para Coco)', 25, 0, 'ron']] : [];
+    // v1.4.77 (Jonay: «comprar cosas en supermercados para meter en la nevera que luego comer para recuperar salud»): with
+    // a home, the supermarkets sell a shop for the fridge (3 meals: eaten or cooked at home they heal more and cost less)
+    if (s.type === 'S' && CASA.ownsAny()) extra.push(['Compra para la nevera de casa (3 comidas)', 15, 0, 'nevera']);
     const list = [...extra, ...items];
     // v0.81: the cafés and the tascas have the «Guerra de Naves» machine (once El Blanco has told you about it); each
     // bar keeps its own hi-score table, as in real life
@@ -123,6 +126,12 @@ const FOOD = (() => {
         }
         PLAYER.money -= p;
         AUDIO.cash();
+        if (tag === 'nevera') {
+          CASA.addFood(3);
+          DLG.hide();
+          HUD.toast('La compra va a la nevera de tu casa: 3 comidas', '#7fe08a', 3);
+          return;
+        }
         if (tag) {
           DLG.hide();
           MISSIONS.onEvent('bought', tag);

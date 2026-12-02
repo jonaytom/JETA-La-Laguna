@@ -54,7 +54,7 @@ Versión a versión, en este orden. Cada una con su rutina (pruebas, auditoría,
 8. **1.4.74**: coches que se van rompiendo (humo, menos potencia, fuego); persecuciones (el perseguido por el centro, el tráfico gira suave); trazada de los rivales.
 9. **1.4.75** (hecha: mobiliario con choque y que se rompe, gente en el suelo de los pasajes; los niños esperan el cuerpo de Codex). Los muros pasan a la 1.4.76.
 10. **1.4.76** (hecha: muros de los solares de esquina, con fotos para Jonay; logros, primera tanda). La vida en casa y el pisito más grande pasan a la 1.4.77.
-10b. **1.4.77**: vida en casa (usar las cosas); pisito más grande; luego rendimiento paso 3 (sombras en cascada) y avisos de auditoría.
+10b. **1.4.77** (hecha: pisito con habitaciones y usar las cosas de casa).
 11. **1.4.78**: rendimiento paso 3 (sombras en cascada); avisos de auditoría pendientes (memoria, BatchedMesh, tiempos de minijuegos).
 12. Después: hacer amigos y pareja; cambiar de aspecto en la ciudad (barberías, gimnasios…); casas según su precio; física de baches y vuelcos; saltar vallas.
 
@@ -67,6 +67,7 @@ Versión a versión, en este orden. Cada una con su rutina (pruebas, auditoría,
 
 ### Avisos de auditoría v1.4.74–1.4.75 (APTO CON AVISOS)
 
+- 1.4.77: «`12l_casa.js` buildHome() alloc-geo»: las piezas nuevas de las casas (alfombra del dormitorio, azulejos); se hacen al cargar (`CASA.build`), no al jugar. Baloncesto y fútbol 0,2 → 0,3 ms (la décima de siempre); pintar 14,6 → 12,7 ms, lógica 1,7 → 1,95 ms.
 - 1.4.76: «`12n_logros.js` keep() json/storage»: guarda los logros en el navegador en cada cuenta (peleas, cosas rotas…; pasa pocas veces, nunca en cada fotograma). ⚡ Si molesta, guardar solo al conseguir una chapa y al guardar la partida. Pintar 13,6 → 14,6 ms (los muros nuevos de esquina: +100.000 vértices).
 - 1.4.74: Bencomo 0,3 → 0,4 ms (el de siempre). 1.4.75: baloncesto y fútbol 0,2 → 0,3 ms (la décima que va y viene); pintar 14,5 → 13,6 ms, lógica 1,88 → 1,7 ms.
 
@@ -717,18 +718,11 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
 ### Casas, personaje y vida social
 
 - [x] v1.4.47 **Ventanas que parpadean en la casa del Linguini** (Jonay, 23-nov, X 1991, Y 1265, C. Tacoronte 67, tres capturas: «hace cosas raras, las ventanas según el ángulo en que lo mires producen flicks»): en los cristales de las ventanas de la fachada (y en la reja de ventilación del garaje y la de la ventana baja) sale un rayado/moteado que cambia con el ángulo: parece un cristal y la pared en el mismo plano (z-fighting) o el reflejo de la pintura con granito. Mirar `05p_casas.js` (casa del garaje) y separar el cristal de la pared o quitar lo que se pinta encima.
-- [ ] ◐ **El pisito alquilado, más grande y con habitaciones** (Jonay, 3-nov: «la casa alquilada debería ser un poquito más
-  grande por dentro y tener zonas separadas: la habitación, la zona de estar con la tele, un baño y una cocina, que si
-  quieres la hacemos junto a la zona de estar, con las cosas necesarias»): dormitorio (cama, mesillas, armario, lámpara),
-  salón-cocina (sillones, tele con la GOFIO-8, mesa, estantes y armarios de cocina, nevera, fregadero), baño (retrete,
-  lavabo, ducha) y en general cuadros, alfombras, lámparas, plantas. Puertas entre zonas. `12l_casa.js`.
-  - Jonay (3-nov): «el personaje no puede meterse dentro de los muebles; deja huecos suficientes para moverse por la casa».
-    Todos los muebles con choque y pasillos de al menos ~1 m entre ellos.
 - [~] ◐ v1.4.53 (soportal en toda fachada de 2,5 m o más; sin muros de solares; falta que Jonay lo recorra y mirar la altura en X −109) **Av. de La Trinidad: el corredor bajo los edificios, sin muros ni divisiones** (Jonay, 25-nov, X −125, Y 168 y X −109, Y 140: «la Trinidad no debería tener muros, y el hueco bajo los edificios no tiene muros dividiéndolo; es como un túnel continuo… X −109 tiene poca altura… encima el muro se atraviesa»): los soportales de la acera de los impares como un solo corredor continuo, con la altura real, sin tabiques entre edificios. En la 1.4.51 los muros de solares ya no se ponen en la Trinidad.
   - (Jonay, 25-nov, foto de la 1.4.53 desde X −100, Y 100 mirando a X −109, Y 140: «yo sigo viendo una división ahí»): un edificio de la fila sigue sin soportal y su fachada con escaparate corta el corredor. En `trinidadArcadeEdges` (`05u_trinidad.js`) se descarta una fachada si no es casi paralela a la avenida (`par < 0.9`) o si el edificio no tiene fondo (`deep < D + 0.8`; contador `TRI_ARC.shallow`). Regla a hacer: en la acera de los impares, todo edificio de la fila lleva soportal; si no tiene fondo, el soportal con el fondo que tenga (o la planta baja entera abierta); y la fachada algo girada, también.
 - [x] v1.4.52 (7,6 m y recortados donde entran en el edificio; falta verlo jugando) **Pasajes Teide y Aguere: el doble de anchos y portales a ras de fachada** (Jonay, 25-nov, X −199, Y 17: «los portales de entrada del pasaje Teide y Aguere, y si hay más, los demás, deben ir a ras con las otras fachadas; no sé por qué sobresalen e invaden la calzada; el Pasaje Aguere es el doble de ancho, y el Pasaje Teide también»): `05x_pasajes.js`.
 - [ ] ◐ **Muro junto a Sastrón (o Coco) en X −166, Y 76** (Jonay, 25-nov: «aquí deberían ir muros, pero cuidado de dejar por detrás a Sastrón y que sea inalcanzable»): cerrar con muro dejando el sitio del personaje por fuera del muro.
-- [ ] ● **Vida en casa: usar las cosas** (Jonay, 3-nov: «que permita sentarte, dormir, usar el baño, lavarte, ducharte, hacer
+- [~] ● v1.4.77 (con E: sofá, nevera, cocinar, ducha, retrete y lavabo, con fundido y texto, salud y tiempo; la compra para la nevera en los súper, 3 comidas por 15 €; falta sentarse de verdad con animación, y el armario para cambiarse de ropa) **Vida en casa: usar las cosas** (Jonay, 3-nov: «que permita sentarte, dormir, usar el baño, lavarte, ducharte, hacer
   caca/pipí, cocinar, comprar cosas en supermercados para meter en la nevera que luego comer para recuperar salud y esas
   cosas, no solo jugar a la consola»): con E junto a cada mueble: sentarse (sofá, sillas), dormir (pasa el tiempo hasta la
   mañana y guarda partida), retrete, lavabo, ducha, cocinar. Compra en los supermercados (parodias que ya hay): los
@@ -1039,6 +1033,13 @@ En cada paso: interruptor para medirlo, benchmark alterno, prueba con `?gpu=webg
   - Pasos: probar 2 o 3 frases de El Blanco con cada modelo (normal, gritando, riendo) y que Jonay elija; luego una herramienta que lea los diálogos de `12_*.js`, genere los audios por personaje y emoción y los deje junto a la radio; el juego los reproduce con el subtítulo.
 ## Hecho
 
+- [x] v1.4.77 (11 × 9 m: salón con cocina, dormitorio y baño, tabique con dos puertas de 1 m, todo con choque; las cuatro casas con el mismo plano a su tamaño; `sonda_casa_mapa.py`) **El pisito alquilado, más grande y con habitaciones** (Jonay, 3-nov: «la casa alquilada debería ser un poquito más
+  grande por dentro y tener zonas separadas: la habitación, la zona de estar con la tele, un baño y una cocina, que si
+  quieres la hacemos junto a la zona de estar, con las cosas necesarias»): dormitorio (cama, mesillas, armario, lámpara),
+  salón-cocina (sillones, tele con la GOFIO-8, mesa, estantes y armarios de cocina, nevera, fregadero), baño (retrete,
+  lavabo, ducha) y en general cuadros, alfombras, lámparas, plantas. Puertas entre zonas. `12l_casa.js`.
+  - Jonay (3-nov): «el personaje no puede meterse dentro de los muebles; deja huecos suficientes para moverse por la casa».
+    Todos los muebles con choque y pasillos de al menos ~1 m entre ellos.
 - [x] v1.4.75 (la gente y los personajes de misión pisan el suelo con la regla del jugador, `walkGroundY`: pasajes bajos, rampas, túneles y caminos sobre huecos) **Gente andando en el aire contra la pared** (Jonay, 25-nov, X −210, Y 39, en un pasaje cubierto): los peatones caminan pegados a la pared, por encima del suelo. Mirar el camino de peatones de ese pasaje.
 - [x] v1.4.75 (bancos con choque en toda su longitud; `COL.resolve` miraba los círculos solo en las celdas con algún muro: en plazas y parques no chocaba nada; papeleras y señales con choque; bancos, papeleras, mesas de terraza y señales se rompen a más de 30 km/h y vuelven a los 90 s; falta: farolas y semáforos doblados) **Bancos, señales, farolas y papeleras con choque, y que se rompan si vas rápido** (Jonay, 3-nov, X −765, Y −536,
   captura con el coche atravesando un banco: «los bancos no se deberían poder atravesar, quizá sí destrozarse si vas rápido
