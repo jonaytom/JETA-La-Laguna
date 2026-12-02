@@ -5,7 +5,14 @@ function isPedRoad(rd) {
 function buildStreetProps() {
   const o = new THREE.Object3D();
   const lists = { bench: [], planter: [], bollard: [], table: [], parasol: [], fount: [] };
-  const free = (x, z, r) => !COL.nearSeg(x, z, r) && !onCarriagewayEarly(x, z, r * 0.5) && !inPitch(x, z, r);
+  // v1.4.75 (prueba_078: un banco tapaba la entrada del Pasaje Teide; antes su choque no contaba): nothing of this in a
+  // passage nor across its mouth (the bench's ends and a step more around it)
+  const inPas = (x, z, r) => {
+    if (typeof pasajeNear !== 'function') return false;
+    const k = r + 0.8;
+    return pasajeNear(x, z) || pasajeNear(x + k, z) || pasajeNear(x - k, z) || pasajeNear(x, z + k) || pasajeNear(x, z - k);
+  };
+  const free = (x, z, r) => !COL.nearSeg(x, z, r) && !onCarriagewayEarly(x, z, r * 0.5) && !inPitch(x, z, r) && !inPas(x, z, r);
   buildStreetPropsPart1(free, lists);
   const { mk, wood, iron, stoneL, white } = buildStreetPropsPart2(free, lists, o);
   buildStreetPropsPart3(mk, wood, lists, iron, stoneL);

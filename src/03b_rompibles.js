@@ -8,6 +8,7 @@
 // the car loses some speed. Slower, it is a solid obstacle as before. The broken thing comes back after 90 s, when you are
 // more than 60 m away. Nothing is made while playing: the pieces are a pool made with the first one registered
 const BRK = { byCid: new Map(), list: [], grid: null, broken: [], bits: null, bi: 0, n: 0 };
+const BRK_M4 = new THREE.Matrix4();
 const BRK_V = 8.3; // m/s (30 km/h)
 // the pieces each kind breaks into: [length, height, width, colour]
 const BRK_KINDS = {
@@ -40,10 +41,12 @@ const BRK_KINDS = {
 };
 /** a thing that breaks: its kind (BRK_KINDS), where it stands and the ids of its collision circles (COL.addCirc/addBar) */
 function breakableAdd(kind, x, z, cids) {
-  if (!BRK.bits) brkPool();
   const e = { kind, x, z, cids, inst: null, saved: null, t: 0, down: false };
   BRK.list.push(e);
-  for (const id of cids) BRK.byCid.set(id, e);
+  for (const id of cids) {
+    BRK.byCid.set(id, e);
+    COL.markBreakable(id);
+  }
   return e;
 }
 function brkPool() {
@@ -74,7 +77,7 @@ function brkIndex() {
     l.push(e);
     e.inst = [];
   }
-  const m4 = new THREE.Matrix4();
+  const m4 = BRK_M4;
   scene.traverse((o) => {
     if (!o.isInstancedMesh || o.name === 'instSombra') return;
     const g = o.geometry;
@@ -205,3 +208,4 @@ function breakTick(dt) {
     BRK.broken.pop();
   }
 }
+brkPool(); // (at load: nothing is made while playing)

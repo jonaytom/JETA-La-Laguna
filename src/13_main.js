@@ -1587,7 +1587,10 @@ window.__dbg = {
         missionLaneOff,
         BRK,
         breakTry,
-        surfAt
+        surfAt,
+        walkGroundY,
+        pedGroundY,
+        solaresWhy
       }
     : {}), // (only for the tests: foto_baliza.py, sonda_peds_isla.py, prueba_motor_grabado.py, prueba_danos_coche.py…)
   VMODELS,

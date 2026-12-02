@@ -22,25 +22,28 @@ async def run(pg) -> None:
       }
       out.bancos_puntas = [puntas, n];
       // 2) a car into a bench: slow, then fast
-      const car = d.CARS.find((c) => c.mode !== 'traffic' && !c.driver) || d.CARS[0];
-      const hit = (e, v) => { car.h = 0; car.x = e.x; car.z = e.z - car.T.L * 0.5 - 0.2; car.y = d.heightAt(car.x, car.z); car.low = null;
+      const car = d.CARS.find((c) => c.type !== 'moto' && c.type !== 'bus' && c.T.L < 5.2 && !c.driver);
+      const hit = (e, v) => { car.h = 0; car.x = e.x; car.z = e.z - (car.T.L / 2 - car.T.W / 2) - 0.3; car.y = d.heightAt(car.x, car.z); car.low = null;
         car.vx = 0; car.vz = v; const r = car.collideStatic(1 / 60); return { choca: r, v: +Math.hypot(car.vx, car.vz).toFixed(1) }; };
-      const e1 = B.list.find((e) => e.kind === 'banco');
+      // (a bench with room around: only the car's front circle touches anything)
+      const clear = (e) => { car.h = 0; car.x = e.x; car.z = e.z - (car.T.L / 2 - car.T.W / 2) - 0.3; COL.qy = null; const cs = car.circles();
+        for (let i = 0; i < cs.length - 1; i++) if (COL.resolve(cs[i][0], cs[i][1], cs[i][2]).hit) return false; return true; };
+      const e1 = B.list.find((e) => e.kind === 'banco' && clear(e));
       out.lento = hit(e1, 4.2); out.lento.roto = e1.down;
       const hp = car.health;
       out.rapido = hit(e1, 14); out.rapido.roto = e1.down; out.rapido.danio = +(hp - car.health).toFixed(1);
       out.piezas_escondidas = e1.inst ? e1.inst.length / 2 : 0;
       let ceros = 0; for (let k = 0; k < (e1.inst || []).length; k += 2) { const a = e1.inst[k].instanceMatrix.array, i = e1.inst[k + 1] * 16; if (a[i] === 0 && a[i + 5] === 0 && a[i + 10] === 0) ceros++; }
       out.piezas_a_cero = ceros;
-      out.sin_choque = !COL.resolve(e1.x, e1.z, 0.02).hit;
+      out.sin_choque = !COL.resolve(e1.x + 0.05, e1.z, 0.02).hit;
       __step(20, 1 / 60); out.trozos_volando = B.bits.filter((m) => m.visible).length;
       // 3) back after 90 s, with the player far away
       const px = d.PLAYER.x, pz = d.PLAYER.z; d.PLAYER.x = e1.x + 300; d.PLAYER.z = e1.z;
-      e1.t = 95; __step(2, 1 / 60); out.vuelve = !e1.down && COL.resolve(e1.x, e1.z, 0.02).hit;
+      e1.t = 95; __step(2, 1 / 60); out.vuelve = !e1.down && COL.resolve(e1.x + 0.05, e1.z, 0.02).hit;
       d.PLAYER.x = px; d.PLAYER.z = pz;
       // 4) a sign and a bin
-      for (const k of ['senal', 'papelera']) { const e = B.list.find((q) => q.kind === k); if (!e) { out[k] = null; continue; }
-        out[k] = { choque: COL.resolve(e.x, e.z, 0.02).hit }; const v = hit(e, 14); out[k].roto = e.down; out[k].piezas = e.inst.length / 2; }
+      for (const k of ['senal', 'papelera']) { const e = B.list.find((q) => q.kind === k && clear(q)) || B.list.find((q) => q.kind === k); if (!e) { out[k] = null; continue; }
+        out[k] = { choque: COL.resolve(e.x + 0.05, e.z, 0.02).hit }; const v = hit(e, 14); out[k].roto = e.down; out[k].piezas = e.inst.length / 2; }
       return JSON.stringify(out); }"""))
     print('rompibles', r)
     ok1 = r['bancos_puntas'][1] > 20 and r['bancos_puntas'][0] == r['bancos_puntas'][1]

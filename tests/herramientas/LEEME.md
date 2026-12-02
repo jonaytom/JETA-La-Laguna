@@ -77,3 +77,6 @@ Pruebas completas (en `tests/`): `prueba_misiones.py [desde] [hasta]` juega sola
 - `sonda_basura_bench.py [pie|coche] [extra]` (v1.4.64): muestreo de reservas de memoria de Chrome durante la ruta del benchmark: qué funciones dejan basura, en MB/s.
 - `benchmark.py --web <carpeta>` (v1.4.64): el benchmark sobre otra carpeta web (p. ej. una copia de la versión anterior) para alternar versiones.
 - `traza_bench.py [pie|coche] [desde] [hasta] [extra]` (v1.4.65): traza de Chrome de un trozo de la ruta del benchmark: el tiempo de cada fotograma (con su número de la ruta) y, en los más lentos, las tareas de cada hilo (página, GPU) que caen en ellos.
+- `sonda_choque_mobiliario.py` (v1.4.75): de todo lo pequeño de la calle (InstancedMesh de menos de 4 m), cuántas piezas tienen la planta fuera de todo choque (`COL`), por pieza (tamaño y color), con ejemplos X Y.
+- `sonda_peds_suelo.py [X Y]` (v1.4.75): por todos los caminos de la gente, dónde la altura del terreno y la del suelo que pisa el jugador (`walkGroundY`) difieren más de 0,4 m; con X Y, la rejilla de alrededor.
+- `sonda_punto_choque.py X Y` (v1.4.75): círculos de choque, cosas rompibles y piezas pequeñas a menos de 3 m de un punto.

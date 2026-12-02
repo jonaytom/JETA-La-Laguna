@@ -298,9 +298,10 @@ function recintosMuros() {
   window.__recintos = out.length; // (tests)
   return out;
 }
-function cascoSolares() {
-  const out = [],
-    open = new Set(['park', 'garden', 'grass', 'pitch', 'playground', 'parking', 'square', 'sports', 'cemetery']),
+let SOLAR_CTX = null;
+function solarCtx() {
+  if (SOLAR_CTX) return SOLAR_CTX;
+  const open = new Set(['park', 'garden', 'grass', 'pitch', 'playground', 'parking', 'square', 'sports', 'cemetery']),
     opens = DATA.A.filter((a) => open.has(DATA.AT[a[0]]) && a[2].length >= 6);
   const inOpen = (x, z) => opens.some((a) => pip(x, z, a[2]));
   const nearOther = (x, z, ri0) => {
@@ -312,6 +313,48 @@ function cascoSolares() {
       }
     return false;
   };
+  return (SOLAR_CTX = { inOpen, nearOther });
+}
+/** v1.4.76 (sonda_muros_calle.py): why a point of a street's front (x, z, on the side n of the way ri) gets no wall:
+ *  D not in town, B a building, C the carriageway, P paving behind, O a square, park… behind, N another way; '' a wall */
+function solarWhy(x, z, nx, nz, ri) {
+  const S = solarCtx();
+  if (!denseTown(x, z)) return 'D';
+  if (inAnyBuilding(x, z) || inAnyBuilding(x + nx * 1.2, z + nz * 1.2)) return 'B';
+  if (onCarriagewayEarly(x, z, 0.2)) return 'C';
+  if (onAnyPaved(x + nx * 1.5, z + nz * 1.5, 0.3)) return 'P';
+  if (S.inOpen(x + nx * 2, z + nz * 2)) return 'O';
+  if (S.nearOther(x + nx * 1.5, z + nz * 1.5, ri)) return 'N';
+  return '';
+}
+/** (tests) the codes of solarWhy along both sides of the way ri, every 1.5 m, and the points */
+function solaresWhy(ri) {
+  const rd = DATA.R[ri],
+    c = rd[4],
+    d = rd[2] / 2 + SIDEWALK_W + 0.35,
+    out = {};
+  for (const sd of [1, -1]) {
+    let s = '';
+    const pts = [];
+    for (let i = 0; i + 3 < c.length; i += 2) {
+      const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+      if (L < 0.5) continue;
+      const ux = (c[i + 2] - c[i]) / L,
+        uz = (c[i + 3] - c[i + 1]) / L;
+      for (let t = 0; t < L; t += 1.5) {
+        const x = c[i] + ux * t - uz * sd * d,
+          z = c[i + 1] + uz * t + ux * sd * d;
+        s += solarWhy(x, z, -uz * sd, ux * sd, ri) || '.';
+        pts.push([Math.round(x), Math.round(z)]);
+      }
+      s += '|';
+    }
+    out[sd > 0 ? 'izq' : 'der'] = { s, desde: pts[0], hasta: pts[pts.length - 1] };
+  }
+  return out;
+}
+function cascoSolares() {
+  const out = [];
   // (v1.4.51, Jonay: «el muro en X −326 sobra, y el de X −391 lo mismo… esa tiene edificios que ya la cierran»; «la foto de
   // la Trinidad no debería tener muros»): only along streets with cars and their ordinary pavement (not pedestrian
   // streets or squares, wider than their line in the map: the wall stood in the middle of them; not the Av. de La
@@ -344,12 +387,12 @@ function cascoSolares() {
         for (let t = 0; t < L; t += 1.5) {
           const x = c[i] + ux * t + nx * d,
             z = c[i + 1] + uz * t + nz * d;
-          if (!denseTown(x, z)) {
+          const why = solarWhy(x, z, nx, nz, ri);
+          if (why === 'D') {
             flush();
             continue;
           }
-          const bld = inAnyBuilding(x, z) || inAnyBuilding(x + nx * 1.2, z + nz * 1.2);
-          if (bld) {
+          if (why === 'B') {
             if (run.length) {
               run.push([x, z]);
               run[run.length - 1].b = true;
@@ -360,12 +403,7 @@ function cascoSolares() {
             run = [p];
             continue;
           }
-          if (
-            onCarriagewayEarly(x, z, 0.2) ||
-            onAnyPaved(x + nx * 1.5, z + nz * 1.5, 0.3) ||
-            inOpen(x + nx * 2, z + nz * 2) ||
-            nearOther(x + nx * 1.5, z + nz * 1.5, ri)
-          ) {
+          if (why) {
             run = [];
             continue;
           }

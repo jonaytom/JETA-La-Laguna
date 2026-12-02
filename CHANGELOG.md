@@ -3,6 +3,13 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.75 — 2026-12-02 — Alpha 1.4.75: bancos y señales que se rompen, y la gente pisa el suelo de los pasajes
+
+- **Todo lo pequeño de las plazas choca ya** (Jonay, 3-nov, el coche atravesando un banco): el choque solo miraba los círculos (bancos, árboles, farolas, macetas…) en los trozos de 16 m que tenían algún muro, así que en las plazas y parques abiertos no chocaba nada (la sonda nueva `sonda_choque_mobiliario.py` contó 1.385 bancos de parque sin choque). Además, los bancos chocan en toda su longitud (tenían un círculo de 0,5 m en el centro de un banco de 1,8 m), y las papeleras de los parques y las señales de tráfico tienen choque.
+- **Mobiliario que se rompe** (Jonay: «quizá destrozarse si vas rápido… elementos rompibles… bancos, señales de tráfico»): a más de 30 km/h, los bancos, las papeleras, las mesas de terraza y las señales saltan en trozos que quedan unos segundos en el suelo, y el coche sigue algo más lento; más despacio, chocas. Vuelven a su sitio a los 90 s, cuando estás lejos (`03b_rompibles.js`).
+- **La gente ya no anda en el aire en los pasajes** (Jonay, 25-nov, X −210, Y 39): la gente y los personajes de las misiones se ponían a la altura del terreno; en la rampa del pasaje eso era hasta 1,3 m por encima del suelo. Ahora pisan el suelo con la misma regla que el jugador (pasajes bajos, rampas, túneles y caminos sobre un hueco).
+- Pruebas nuevas: `prueba_rompibles_1475.py`, `prueba_peds_suelo_1475.py`; sondas `sonda_choque_mobiliario.py`, `sonda_peds_suelo.py`, `sonda_punto_choque.py`.
+
 ## 1.4.74 — 2026-12-02 — Alpha 1.4.74: persecuciones por el centro de la calzada y tráfico que gira en arco
 
 - **El coche perseguido va por el centro de la calzada** (Jonay, 23-nov: «estuve persiguiendo uno que iba casi todo el rato por la acera pegado a las farolas atropellando a la gente»): la ruta de las misiones va por el eje de la calle y cada coche se apartaba 1,6 m a su derecha; en una calle de un sentido de 3,2 m eso es el bordillo. Ahora el que huye va por el eje, y los demás coches de misión se apartan como mucho la mitad de la calzada menos 1,2 m (se mira cada medio segundo).

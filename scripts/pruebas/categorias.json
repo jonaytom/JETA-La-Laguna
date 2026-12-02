@@ -340,6 +340,18 @@
    [
     "prueba_trafico_1474.py"
    ]
+  ],
+  [
+   "^src/(03_collide|03b_rompibles|05e_street|05n_plazas|05j_signals|05mm_milagrosa)",
+   [
+    "prueba_rompibles_1475.py"
+   ]
+  ],
+  [
+   "^src/(04_world|09_peds|09b_combat|09i_agua)",
+   [
+    "prueba_peds_suelo_1475.py"
+   ]
   ]
  ]
 }

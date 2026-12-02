@@ -65,6 +65,11 @@ const COL = (() => {
     }
     return ids;
   }
+  // v1.4.75: the circles of things that break (03b_rompibles.js): resolve tells one of them before any other it hits
+  const brk = new Set();
+  function markBreakable(id) {
+    brk.add(id);
+  }
   // v1.4.75: a circle taken away (a broken bench) or put back: moved far away and back, the cells keep it
   function moveCirc(id, x, z) {
     circs[id * 3] = x;
@@ -88,46 +93,48 @@ const COL = (() => {
       seen.clear();
       for (let i = i0; i <= i1; i++)
         for (let j = j0; j <= j1; j++) {
+          // v1.4.75 (sonda_choque_mobiliario.py: 1.385 bancos de parque sin choque): a cell with no wall skipped its circles
+          // too (a «continue» here), so in the open squares and parks the benches, trees and lamps did not collide at all
           const a = segCells.get(key(i, j));
-          if (!a) continue;
-          for (const id of a) {
-            if (seen.has(id)) continue;
-            seen.add(id);
-            if (Q.y !== null && (Q.y > segY[id * 2 + 1] + 0.3 || Q.y < segY[id * 2] - 2.2)) continue;
-            const o = id * 4,
-              x1 = segs[o],
-              z1 = segs[o + 1],
-              x2 = segs[o + 2],
-              z2 = segs[o + 3];
-            const dx = x2 - x1,
-              dz = z2 - z1,
-              L2 = dx * dx + dz * dz || 1;
-            let t = ((x - x1) * dx + (z - z1) * dz) / L2;
-            t = t < 0 ? 0 : t > 1 ? 1 : t;
-            const px = x1 + dx * t,
-              pz = z1 + dz * t;
-            let ex = x - px,
-              ez = z - pz;
-            const d2 = ex * ex + ez * ez;
-            if (d2 < r * r) {
-              let d = Math.sqrt(d2);
-              if (d < 1e-4) {
-                ex = dz;
-                ez = -dx;
-                d = hyp(ex, ez);
+          if (a)
+            for (const id of a) {
+              if (seen.has(id)) continue;
+              seen.add(id);
+              if (Q.y !== null && (Q.y > segY[id * 2 + 1] + 0.3 || Q.y < segY[id * 2] - 2.2)) continue;
+              const o = id * 4,
+                x1 = segs[o],
+                z1 = segs[o + 1],
+                x2 = segs[o + 2],
+                z2 = segs[o + 3];
+              const dx = x2 - x1,
+                dz = z2 - z1,
+                L2 = dx * dx + dz * dz || 1;
+              let t = ((x - x1) * dx + (z - z1) * dz) / L2;
+              t = t < 0 ? 0 : t > 1 ? 1 : t;
+              const px = x1 + dx * t,
+                pz = z1 + dz * t;
+              let ex = x - px,
+                ez = z - pz;
+              const d2 = ex * ex + ez * ez;
+              if (d2 < r * r) {
+                let d = Math.sqrt(d2);
+                if (d < 1e-4) {
+                  ex = dz;
+                  ez = -dx;
+                  d = hyp(ex, ez);
+                }
+                const nx = ex / d,
+                  nz = ez / d,
+                  pen = r - d;
+                x += nx * pen;
+                z += nz * pen;
+                res.nx += nx * pen;
+                res.nz += nz * pen;
+                res.depth = Math.max(res.depth, pen);
+                res.hit = true;
+                moved = true;
               }
-              const nx = ex / d,
-                nz = ez / d,
-                pen = r - d;
-              x += nx * pen;
-              z += nz * pen;
-              res.nx += nx * pen;
-              res.nz += nz * pen;
-              res.depth = Math.max(res.depth, pen);
-              res.hit = true;
-              moved = true;
             }
-          }
           if (withCircles) {
             const c = circCells.get(key(i, j));
             if (!c) continue;
@@ -149,7 +156,7 @@ const COL = (() => {
                 res.nz += (ez / d) * pen;
                 res.depth = Math.max(res.depth, pen);
                 res.hit = true;
-                res.cid = id;
+                if (res.cid < 0 || brk.has(id)) res.cid = id;
                 moved = true;
               }
             }
@@ -216,6 +223,7 @@ const COL = (() => {
     addCirc,
     addBar,
     moveCirc,
+    markBreakable,
     resolve,
     raycast,
     nearSeg,

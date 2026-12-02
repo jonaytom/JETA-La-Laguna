@@ -52,8 +52,8 @@ Versión a versión, en este orden. Cada una con su rutina (pruebas, auditoría,
 6. **1.4.72**: fútbol 2D: defensas con turbo y entradas, árbitros, rival que regatea, efecto del tiro, carrera con piernas y brazos; estadísticas y jugador del partido.
 7. **1.4.73**: recreativas: Guanche Guarriors (golpe en el aire, aura de fuego del lobo), Bencomo (listón de pértiga), Guerra de Naves (pulir), torneo de la GOFIO-8.
 8. **1.4.74**: coches que se van rompiendo (humo, menos potencia, fuego); persecuciones (el perseguido por el centro, el tráfico gira suave); trazada de los rivales.
-9. **1.4.75**: mobiliario con choque y que se rompe; gente andando en el aire en el pasaje; niños por la calle; muros que sobran o faltan (sonda y regla, con fotos para Jonay).
-10. **1.4.76**: logros coleccionables; vida en casa (usar las cosas); pisito más grande.
+9. **1.4.75** (hecha: mobiliario con choque y que se rompe, gente en el suelo de los pasajes; los niños esperan el cuerpo de Codex). Los muros pasan a la 1.4.76.
+10. **1.4.76**: muros que sobran o faltan (sonda y regla, con fotos para Jonay); logros coleccionables; vida en casa (usar las cosas); pisito más grande.
 11. **1.4.77**: rendimiento paso 3 (sombras en cascada); avisos de auditoría pendientes (memoria, BatchedMesh, tiempos de minijuegos).
 12. Después: hacer amigos y pareja; cambiar de aspecto en la ciudad (barberías, gimnasios…); casas según su precio; física de baches y vuelcos; saltar vallas.
 
@@ -63,6 +63,10 @@ Versión a versión, en este orden. Cada una con su rutina (pruebas, auditoría,
 
 ## Pendientes por categoría
 
+
+### Avisos de auditoría v1.4.74–1.4.75 (APTO CON AVISOS)
+
+- 1.4.74: Bencomo 0,3 → 0,4 ms (el de siempre). 1.4.75: baloncesto y fútbol 0,2 → 0,3 ms (la décima que va y viene); pintar 14,5 → 13,6 ms, lógica 1,88 → 1,7 ms.
 
 ### Avisos de auditoría v1.4.70–1.4.71 (APTO CON AVISOS)
 
@@ -779,16 +783,6 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
 - [ ] ◐ **Los muros salen donde no van y faltan donde sí hay** (Jonay, 1-dic, v1.4.66: «la regla de tapar zonas con muros está haciendo cosas raras en algunos sitios, poniendo muros donde no debe y no poniendo donde sí hay, como la calle San Antonio»): en el primer tramo de la Calle San Antonio (X −613, Y −274) hay un muro de piedra largo con grafitis a la izquierda y no sale. Revisar las reglas que ponen muros (`inicioTapias` de las manzanas troceadas en `05y_muros.js`, los muros y vallas de OSM cortados en las calles, `catastro_add.py`), con una sonda de muros por todo el mapa y fotos de los sitios dudosos.
 
 - [x] v1.4.47 (mancha pegada al asfalto; ventanas con tono y variación) **Luz de las farolas rara: los pies iluminados y como niebla** (Jonay, 23-nov, de noche en la Calle Maya, X −757, Y −263 y X −754, Y −261, dos capturas: «la luz de farolas está rara, se ven los pies ahí iluminados y como si fuera niebla»): bajo cada farola hay una mancha de luz en el suelo que se ve como una niebla blanca plana, que corta a la gente por los pies (los pies quedan iluminados y el resto del cuerpo a oscuras) y no ilumina las fachadas ni los coches. Mirar cómo se hace esa luz (mancha pintada en el suelo, aditiva, frente a luces de verdad) y que ilumine también lo que está de pie cerca, o suavizar la mancha. En las mismas capturas, las **ventanas encendidas de noche** son rectángulos blancos planos, sin nada dentro ni color cálido: darles un tono amarillento y algo de interior (cortina, degradado).
-- [ ] ◐ **Bancos, señales, farolas y papeleras con choque, y que se rompan si vas rápido** (Jonay, 3-nov, X −765, Y −536,
-  captura con el coche atravesando un banco: «los bancos no se deberían poder atravesar, quizá sí destrozarse si vas rápido
-  y si no, como poco, chocar… habrá que hacer algunos elementos rompibles, cosas no muy grandes como bancos, señales de
-  tráfico y cosas así»).
-  - Primero: inventario de lo que se coloca por la calle (bancos de plazas y parques, señales de tráfico, farolas,
-    papeleras, contenedores, bolardos, macetas, mesas de terraza) y cuáles tienen ya choque (`COL.addCirc` / `addSeg`).
-  - Todos con choque; los pequeños, rompibles: a poca velocidad el coche choca; por encima de ~30 km/h el objeto sale
-    despedido o se rompe en trozos (física sencilla, unos segundos), el coche pierde algo de velocidad y queda roto en el
-    sitio un rato (luego se repone). Las farolas y los semáforos, doblados en vez de rotos.
-  - Que no estropee el rendimiento: los objetos siguen juntados en pocas mallas; solo el que se rompe se separa.
 - [~] ◐ v1.4.54 (luces reales en las 8 farolas más cercanas, blanco cálido, fundidas al cambiar; falta que Jonay lo vea de noche) **La luz de las farolas sigue cortando el coche y es muy amarilla** (Jonay, 25-nov, de noche, X −212, Y −384, junto a la iglesia: «la luz de la farola sigue cortando el coche, no tanto pero sigue… ¿por qué no es más como la de los faros? Menos amarilla»): la mancha de luz del suelo (la de la 1.4.47, pegada al asfalto) ilumina el suelo y la parte baja del coche, y el resto del coche queda negro: se ve el corte. Y el color es naranja fuerte.
   - Regla: que la luz de las farolas sea como la de los faros (luz de verdad que ilumina lo que tiene delante, también de pie: coches, gente, fachadas), con un blanco cálido suave en vez de naranja; si no se puede una luz real por farola (son cientos), una luz de verdad solo para las farolas cercanas a la cámara (las 4–8 más próximas) y la mancha del suelo, más tenue, para las demás. Ver también «Reflejo de las farolas en la chapa».
 
@@ -802,7 +796,6 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
   crucen solo en los pasos de peatones o en los cruces, y que no se generen ni anden por autopistas, autovías, enlaces
   ni la Vía de Ronda (sin acera). `09_peds.js` (rutas) y `WALKG` (`11_hud.js`, quitar de ahí las vías rápidas también
   para la gente).
-- [ ] ◐ **Gente andando en el aire contra la pared** (Jonay, 25-nov, X −210, Y 39, en un pasaje cubierto): los peatones caminan pegados a la pared, por encima del suelo. Mirar el camino de peatones de ese pasaje.
 - [x] v1.4.47 (aparecen fuera de la vista o a más de 110 m) **La gente aparece de golpe en calles largas** (Jonay, 23-nov, captura en la Calle Obispo Rey Redondo, X −351, Y −244: «en calles largas así, con visibilidad, los NPC van apareciendo de golpe haciendo POP… no creo que cueste tanto dibujarlos un poco más lejos»): los peatones salen y se esconden a pocos metros en calles rectas y largas. Mirar el radio en que se crean y se dibujan (`actorCull`, `05w_optimiza.js`: `A.dr * distK`, y la versión ligera `humanLoGeo` a 35/70 m) y el reparto de peatones alrededor del jugador; dibujarlos más lejos (la versión ligera cuesta poco) o hacer que aparezcan fuera de la vista, y medir los FPS.
 - [ ] ● **Niños por la calle** (Jonay, 3-nov, con una tabla de población: menores de 10 años 8,5 %, mujeres de 10 o más
   46,7 %, hombres 44,8 %; alturas por franjas de 8 cm): las alturas de hombres y mujeres ya salen de su tabla (v1.0.0,
@@ -924,6 +917,8 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
 
 ### Rendimiento, auditorías y código
 
+- [ ] ◐ **Pruebas viejas que fallan con `pruebas todas`** (2-dic, v1.4.75; comprobado que fallan igual en la 1.4.73, así que no son de esta versión): `prueba_misiones.py` («El rifle de agua» se queda esperando a llenar el rifle en la fuente), `prueba_campos_accesos.py` (un campo reubicado en X 3431, Y 2110), `prueba_120.py` (SAN_HONORATO), `prueba_121.py` (TF5_RECTA), `prueba_1426_gpu.py`, `prueba_horizonte_1428_gpu.py`, `prueba_pinos_1430_gpu.py` (color de la copa o la corteza). No entran en la tanda de cada versión; mirar una a una si es la prueba o el juego. `prueba_controles_1435_gpu.py` falló en la carga compartida y pasa aparte.
+
 **Orden acordado para lo grande de rendimiento** (Jonay, 1-dic: «vamos por lo duro… hay cosas que pueden afectar a otras, busca un orden óptimo»):
 0. Medir qué se pinta suelto y por qué (`sonda_fuera_bundles.py`, por pasada de cámara y sombra) en los sitios de la ruta del benchmark.
 1. (v1.4.66: el detalle de la calle en bundles por celda, +18 FPS a pie; quedan sueltos por fotograma ~130 trozos de calzada y acera con orden de pintado, ~120 transparentes y lo que se mueve) **`BatchedMesh` para las piezas de la ciudad**: menos objetos sueltos (menos JS por objeto y menos basura) y menos buffers en la GPU (lo que quedaba por probar de la ciudad «vista»). Vale para WebGPU y WebGL. Antes, prueba limpia con interruptor y benchmark alterno.
@@ -1042,6 +1037,17 @@ En cada paso: interruptor para medirlo, benchmark alterno, prueba con `?gpu=webg
   - Pasos: probar 2 o 3 frases de El Blanco con cada modelo (normal, gritando, riendo) y que Jonay elija; luego una herramienta que lea los diálogos de `12_*.js`, genere los audios por personaje y emoción y los deje junto a la radio; el juego los reproduce con el subtítulo.
 ## Hecho
 
+- [x] v1.4.75 (la gente y los personajes de misión pisan el suelo con la regla del jugador, `walkGroundY`: pasajes bajos, rampas, túneles y caminos sobre huecos) **Gente andando en el aire contra la pared** (Jonay, 25-nov, X −210, Y 39, en un pasaje cubierto): los peatones caminan pegados a la pared, por encima del suelo. Mirar el camino de peatones de ese pasaje.
+- [x] v1.4.75 (bancos con choque en toda su longitud; `COL.resolve` miraba los círculos solo en las celdas con algún muro: en plazas y parques no chocaba nada; papeleras y señales con choque; bancos, papeleras, mesas de terraza y señales se rompen a más de 30 km/h y vuelven a los 90 s; falta: farolas y semáforos doblados) **Bancos, señales, farolas y papeleras con choque, y que se rompan si vas rápido** (Jonay, 3-nov, X −765, Y −536,
+  captura con el coche atravesando un banco: «los bancos no se deberían poder atravesar, quizá sí destrozarse si vas rápido
+  y si no, como poco, chocar… habrá que hacer algunos elementos rompibles, cosas no muy grandes como bancos, señales de
+  tráfico y cosas así»).
+  - Primero: inventario de lo que se coloca por la calle (bancos de plazas y parques, señales de tráfico, farolas,
+    papeleras, contenedores, bolardos, macetas, mesas de terraza) y cuáles tienen ya choque (`COL.addCirc` / `addSeg`).
+  - Todos con choque; los pequeños, rompibles: a poca velocidad el coche choca; por encima de ~30 km/h el objeto sale
+    despedido o se rompe en trozos (física sencilla, unos segundos), el coche pierde algo de velocidad y queda roto en el
+    sitio un rato (luego se repone). Las farolas y los semáforos, doblados en vez de rotos.
+  - Que no estropee el rendimiento: los objetos siguen juntados en pocas mallas; solo el que se rompe se separa.
 - [x] v1.4.74 (el que huye por el eje; los demás coches de misión, como mucho a media calzada menos 1,2 m del eje; el tráfico gira con un límite según su velocidad; `prueba_trafico_1474.py`) **Persecuciones: el perseguido por el centro de la calzada; el tráfico gira suave** (Jonay, 23-nov: «en las persecuciones el coche perseguido debe tratar de ir por el centro de la carretera; estuve persiguiendo uno que iba casi todo el rato por la acera pegado a las farolas atropellando a la gente… y los coches que circulan deberían girar como hacen ya los coches perseguidos, no en giros de 90 grados sobre sí mismos»): el que huye va pegado al borde (su ruta va por el eje del carril del lado de la acera, o el empuje lateral lo saca); que su objetivo sea el centro de la calzada y que no suba a la acera salvo para esquivar. El tráfico normal gira en las esquinas pivotando sobre sí mismo: darle la misma dirección con radio de giro y velocidad que ya usan los perseguidos (`07_vehicles.js`).
 - [x] v1.4.73 **Bencomo: listón de salto con pértiga antes de cada tagoror** (Jonay, 3-nov: «antes de llegar a cada tagoror
   debería tener un listón de salto cada vez más alto, por el que te dan puntos extra si lo saltas en lugar de pasarlo por
