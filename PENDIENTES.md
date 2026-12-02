@@ -183,22 +183,8 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
 
 
 
-- [ ] ◐ **Guanche Guarriors: golpe en el aire, con patada y con el arma** (Jonay, 3-nov: «debería hacer un golpe en salto
-  tanto con la patada como con el mazo o arma que tenga; la patada puede ser parecida a la patada en carrera que ya
-  tenemos, pero no derriba, solo golpea; y lo mismo con el arma; lo único, la patada pega algo más lejos por delante y el
-  arma pega un poco por delante y por debajo mientras cae»): en el aire, A = golpe con el arma (alcance hacia delante y
-  hacia abajo, útil al caer sobre el enemigo) y patada (fotogramas de la patada en carrera; alcance más largo hacia
-  delante). Ninguno de los dos derriba, solo quitan vida. Los tres héroes. `09m_guanche.js`.
 
 
-- [ ] ◐ **Bencomo: listón de salto con pértiga antes de cada tagoror** (Jonay, 3-nov: «antes de llegar a cada tagoror
-  debería tener un listón de salto cada vez más alto, por el que te dan puntos extra si lo saltas en lugar de pasarlo por
-  debajo, parecido a la bandera de Mario, pero en este caso son saltos de altura de pértiga como las olimpiadas; siempre
-  será posible rebasarlo, pero depende desde dónde saltes»): al final de cada fase, antes del tagoror, dos postes con un
-  listón; se puede pasar por debajo sin más, o saltarlo con la vara (salto del pastor). Puntos extra según la altura del
-  listón que superas; el listón sube fase a fase. La altura que alcanzas depende de la carrerilla y del punto desde el que
-  clavas la vara (demasiado cerca o demasiado lejos salta menos), así que siempre se puede, pero hay que afinar. Si tocas el
-  listón, se cae y no hay puntos.
 
 - [ ] ◐ **Guanche Guarriors: el aura de fuego del lobo como poder del jefe lobo** (Jonay, 27-oct): en el GIF original,
   al aullar sale en el suelo una franja de llamitas rojas que quité al recortarlo (`tools/sprites_ext/wolf2.py`, «red
@@ -1052,6 +1038,20 @@ En cada paso: interruptor para medirlo, benchmark alterno, prueba con `?gpu=webg
   - Pasos: probar 2 o 3 frases de El Blanco con cada modelo (normal, gritando, riendo) y que Jonay elija; luego una herramienta que lea los diálogos de `12_*.js`, genere los audios por personaje y emoción y los deje junto a la radio; el juego los reproduce con el subtítulo.
 ## Hecho
 
+- [x] v1.4.73 **Bencomo: listón de salto con pértiga antes de cada tagoror** (Jonay, 3-nov: «antes de llegar a cada tagoror
+  debería tener un listón de salto cada vez más alto, por el que te dan puntos extra si lo saltas en lugar de pasarlo por
+  debajo, parecido a la bandera de Mario, pero en este caso son saltos de altura de pértiga como las olimpiadas; siempre
+  será posible rebasarlo, pero depende desde dónde saltes»): al final de cada fase, antes del tagoror, dos postes con un
+  listón; se puede pasar por debajo sin más, o saltarlo con la vara (salto del pastor). Puntos extra según la altura del
+  listón que superas; el listón sube fase a fase. La altura que alcanzas depende de la carrerilla y del punto desde el que
+  clavas la vara (demasiado cerca o demasiado lejos salta menos), así que siempre se puede, pero hay que afinar. Si tocas el
+  listón, se cae y no hay puntos.
+- [x] v1.4.73 **Guanche Guarriors: golpe en el aire, con patada y con el arma** (Jonay, 3-nov: «debería hacer un golpe en salto
+  tanto con la patada como con el mazo o arma que tenga; la patada puede ser parecida a la patada en carrera que ya
+  tenemos, pero no derriba, solo golpea; y lo mismo con el arma; lo único, la patada pega algo más lejos por delante y el
+  arma pega un poco por delante y por debajo mientras cae»): en el aire, A = golpe con el arma (alcance hacia delante y
+  hacia abajo, útil al caer sobre el enemigo) y patada (fotogramas de la patada en carrera; alcance más largo hacia
+  delante). Ninguno de los dos derriba, solo quitan vida. Los tres héroes. `09m_guanche.js`.
 - [x] v1.4.72 (regates del rival; efecto con más margen tras chutar; falta la línea que enseñe la curva) **Fútbol: el rival regatea más y el efecto del tiro es difícil** (Jonay, 3-nov: «el efecto al chutar es difícil; los
   enemigos también deben hacer regates más a menudo, que evitan las entradas»): los rivales con balón amagan y regatean
   (quiebro o caño) cuando les entras, más en los niveles altos; y repasar cómo se da efecto al tiro para que sea más fácil

@@ -982,6 +982,13 @@ ARCADE.GAMES.bencomo = (() => {
         } else if (ch === 'R') L.rocks = true;
         else items.push({ k: ch, x, y: ch === 'o' ? y - 6 : y, t: Math.random() * 6, got: false });
       }
+      // v1.4.73 (Jonay, 3-nov: «antes de llegar a cada tagoror debería tener un listón de salto cada vez más alto, por el
+      // que te dan puntos extra si lo saltas en lugar de pasarlo por debajo… saltos de altura de pértiga como las olimpiadas;
+      // siempre será posible rebasarlo, pero depende desde dónde saltes»): two posts and a bar before the end of the stage
+      {
+        const e = items.find((it) => it.k === 'E');
+        if (e) items.push({ k: 'Z', x: e.x - 48, y: e.y, t: 0, got: false, h: 36 + 10 * (n % STAGES.length), done: false, ok: false });
+      }
       if (loopN > 0)
         for (const [ch, cx0, ry] of L.ents)
           if ('SD'.includes(ch) && Math.random() < 0.6 + 0.2 * loopN) spawn(ch === 'S' ? 'D' : 'S', cx0 * T + T / 2 + 40, (ry + 1) * T); // more on every loop
@@ -1441,6 +1448,19 @@ ARCADE.GAMES.bencomo = (() => {
     function updateShots(dt) {
       updateShotsPart1(dt);
       for (const it of items)
+        if (it.k === 'Z' && !it.done && p.x > it.x && !p.dead) {
+          it.done = true;
+          if (p.y < it.y - it.h) {
+            // (v1.4.73: over the bar: the higher the bar, the more points)
+            it.ok = true;
+            const pts = 100 * (1 + (stageN % STAGES.length)) + it.h * 5;
+            addScore(pts, it.x, it.y - it.h - 10);
+            banner = ['¡LISTÓN SUPERADO!', '+' + Math.round(pts * (1 + 0.5 * loopN)) + ' PUNTOS'];
+            bannerT = 1.4;
+            api.sfx('coin');
+          }
+        }
+      for (const it of items)
         if (it.k === 'P' && !it.on && p.x > it.x - 4 && !p.dead) {
           it.on = true;
           p.cp = [it.x, it.y];
@@ -1449,7 +1469,7 @@ ARCADE.GAMES.bencomo = (() => {
           bannerT = 1.2;
         } // passing it is enough (also vaulting over it)
       for (const it of items) {
-        if (it.got) continue;
+        if (it.got || it.k === 'Z') continue; // (v1.4.73: the bar is not picked up)
         it.t += dt;
         if (Math.abs(it.x - p.x) < 11 && it.y > p.y - 24 && it.y < p.y + 6 && !p.dead) {
           it.got = true;
@@ -1659,6 +1679,16 @@ ARCADE.GAMES.bencomo = (() => {
         if (it.k === 'Q') A.draw(c, spr8('queso', QUESO, { Y: '#c89a2a' }), x - 5, it.y - 6 + bob);
         if (it.k === 'M') A.draw(c, spr8('miel', MIEL), x - 4, it.y - 7 + bob);
         if (it.k === 'r') A.draw(c, spr8('piedras', STONES), x - 4, it.y - 4);
+        if (it.k === 'Z') {
+          // (v1.4.73: the pole-vault bar: two wooden posts and the bar, gold once jumped)
+          c.fillStyle = '#4a3a2a';
+          c.fillRect(x - 10, it.y - it.h - 6, 2, it.h + 6);
+          c.fillRect(x + 8, it.y - it.h - 6, 2, it.h + 6);
+          c.fillStyle = it.ok ? '#ffd400' : '#f4efe6';
+          c.fillRect(x - 9, it.y - it.h - 1, 18, 2);
+          c.fillStyle = '#c0392b';
+          for (let k = -8; k < 9; k += 6) c.fillRect(x + k, it.y - it.h - 1, 2, 2);
+        }
         if (it.k === 'P') {
           c.fillStyle = '#4a3a2a';
           c.fillRect(x - 1, it.y - 26, 2, 26);
@@ -2020,6 +2050,7 @@ ARCADE.GAMES.bencomo = (() => {
     Object.assign(g, {
       _p: p,
       _E: E,
+      _items: items, // (v1.4.73: prueba_recreativas_1473.py, the bar)
       _boss: () => boss,
       _L: () => L,
       _phase: () => phase,

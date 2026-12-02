@@ -3,6 +3,12 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.73 — 2026-12-02 — Alpha 1.4.73: patada en el aire en Guanche Guarriors y listón de pértiga en Bencomo
+
+- **Guanche Guarriors: golpe en el aire con la patada** (Jonay, 3-nov: «debería hacer un golpe en salto tanto con la patada como con el mazo… la patada… no derriba, solo golpea; y lo mismo con el arma… la patada pega algo más lejos por delante»): en el salto, el botón de patada da una patada voladora (con los fotogramas de la patada en carrera) que llega más lejos por delante. Los golpes en el aire, con patada o con el arma, ya no derriban; solo el golpe cayendo desde la vara del Mencey.
+- **Bencomo: listón de pértiga antes de cada tagoror** (Jonay, 3-nov: «un listón de salto cada vez más alto, por el que te dan puntos extra si lo saltas en lugar de pasarlo por debajo… como las olimpiadas»): dos postes con un listón, más alto en cada fase (de 36 a 86 px); saltarlo por encima da puntos según la fase y la altura (y la vuelta) y lo deja dorado; por debajo se pasa sin más.
+- Prueba nueva: `prueba_recreativas_1473.py`.
+
 ## 1.4.72 — 2026-12-02 — Alpha 1.4.72: fútbol con árbitro, tarjetas y estadísticas
 
 - **Árbitros con su manera de pitar** (Jonay, 3-nov): cada partido sale un árbitro inventado (Pitagorín Pérez, Don Silbato Ramírez, Tete Tarjetas…) con su rigor, de «deja jugar» a «muy estricto», que se anuncia al empezar.

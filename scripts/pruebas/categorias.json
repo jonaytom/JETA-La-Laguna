@@ -328,6 +328,12 @@
    [
     "prueba_creador.py"
    ]
+  ],
+  [
+   "^src/09k_bencomo|^src/09m_guanche",
+   [
+    "prueba_recreativas_1473.py"
+   ]
   ]
  ]
 }

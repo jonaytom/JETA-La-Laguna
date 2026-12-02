@@ -1534,6 +1534,7 @@ ARCADE.GAMES.guanche = (() => {
         p.st === 'atk' ||
         p.st === 'dash' ||
         p.st === 'jatk' ||
+        p.st === 'jkick' ||
         p.st === 'whip' ||
         p.st === 'bite' ||
         p.st === 'strong' ||
@@ -1556,7 +1557,7 @@ ARCADE.GAMES.guanche = (() => {
           p.x += p.face * 120 * dt;
           clampP();
         } // the lizard's leap
-        if (p.st !== 'jatk') return;
+        if (p.st !== 'jatk' && p.st !== 'jkick') return;
       }
       // in the air
       if (p.h > 0 || p.vh > 0) {
@@ -1575,6 +1576,18 @@ ARCADE.GAMES.guanche = (() => {
           p.chS = -1;
           p.q = null;
           p.st = 'jatk';
+          p.stT = 0.35;
+          p.atkT = 0;
+          p.hitDone.clear();
+          api.sfx('swing');
+        }
+        // v1.4.73 (Jonay, 3-nov: «debería hacer un golpe en salto tanto con la patada como con el mazo… la patada puede ser
+        // parecida a la patada en carrera que ya tenemos, pero no derriba, solo golpea… la patada pega algo más lejos por
+        // delante»): the kick button in the air, a flying kick that only hits (it does not knock down)
+        else if (pad.hit('vP') && p.st === 'jump') {
+          p.chP = -1;
+          p.q = null;
+          p.st = 'jkick';
           p.stT = 0.35;
           p.atkT = 0;
           p.hitDone.clear();
@@ -1753,11 +1766,13 @@ ARCADE.GAMES.guanche = (() => {
                 ? 34
                 : st === 'dash'
                   ? 16
-                  : st === 'strong'
-                    ? H.reach + 3
-                    : st === 'kick' || st === 'skick'
-                      ? H.reach * 0.8
-                      : H.reach,
+                  : st === 'jkick'
+                    ? H.reach + 6 // (v1.4.73: further ahead than the blow)
+                    : st === 'strong'
+                      ? H.reach + 3
+                      : st === 'kick' || st === 'skick'
+                        ? H.reach * 0.8
+                        : H.reach,
           dmg =
             st === 'whip' || st === 'bite'
               ? 3
@@ -1771,15 +1786,17 @@ ARCADE.GAMES.guanche = (() => {
                       ? 2
                       : st === 'jatk'
                         ? H.dmg[2] + (p.vault ? 2 : 0)
-                        : H.dmg[p.combo - 1];
+                        : st === 'jkick'
+                          ? H.dmg[1]
+                          : H.dmg[p.combo - 1];
         const kind =
           st === 'kick'
             ? 'stun'
             : st === 'skick'
               ? 'bigstun'
-              : st === 'whip' || st === 'bite' || st === 'dash' || st === 'jatk' || st === 'strong' || p.combo === 3
+              : st === 'whip' || st === 'bite' || st === 'dash' || (st === 'jatk' && p.vault) || st === 'strong' || p.combo === 3
                 ? 'knock'
-                : 'light';
+                : 'light'; // (v1.4.73, Jonay: the blows in the air only hit —«no derriba, solo golpea; y lo mismo con el arma»—, but the smash of the vault)
         for (const e of E) {
           if (p.hitDone.has(e) || e.st === 'dead') continue;
           const ddx = (e.x - p.x) * (st === 'whip' ? Math.sign(e.x - p.x) || 1 : p.face);
@@ -1798,7 +1815,7 @@ ARCADE.GAMES.guanche = (() => {
           }
         }
       } // v0.94 (Jonay): more margin in depth (z 8 → 11, more for the big ones)
-      if (p.stT <= 0 && st !== 'jatk') p.st = 'idle';
+      if (p.stT <= 0 && st !== 'jatk' && st !== 'jkick') p.st = 'idle';
     }
     /** (v1.1.7, code quality) part of attackStep */
     function attackStepPart1(dt) {
@@ -2306,7 +2323,7 @@ ARCADE.GAMES.guanche = (() => {
         const dur = o === p ? (p.combo === 3 ? 0.5 : 0.28) : o.move === 'strong' ? 0.45 : 0.3;
         return [5, Math.min(last(5), Math.floor((t / dur) * (last(5) + 1)))];
       }
-      if (st === 'dash' || st === 'edash') return n.length > 8 ? [8, Math.min(1, Math.floor(t * 6))] : [2, F(k, 2, t, 16)]; // the running kick, flying flat
+      if (st === 'dash' || st === 'edash' || st === 'jkick') return n.length > 8 ? [8, Math.min(1, Math.floor(t * 6))] : [2, F(k, 2, t, 16)]; // the running kick, flying flat (and v1.4.73 the kick in the air)
       if (st === 'kick' || st === 'skick') return [7, Math.min(2, Math.floor((t / (st === 'kick' ? 0.3 : 0.45)) * 3))];
       if (st === 'strong') return [5, Math.min(last(5), Math.floor((t / 0.55) * (last(5) + 1)))];
       if (st === 'atk' && o !== p && o.move === 'kick' && n.length > 8) return [7, Math.min(2, Math.floor((t / 0.3) * 3))];
@@ -2870,7 +2887,7 @@ ARCADE.GAMES.guanche = (() => {
       }
       if (st === 'flip') return PO.jump;
       if (st === 'windup') return PO.wind;
-      if (st === 'dash') return PO.fkick;
+      if (st === 'dash' || st === 'jkick') return PO.fkick;
       if (st === 'jump') return PO.jump;
       if (st === 'jatk') return PO.jatk;
       if (st === 'whip') return PO.ride;
