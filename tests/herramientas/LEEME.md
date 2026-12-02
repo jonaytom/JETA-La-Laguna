@@ -80,3 +80,6 @@ Pruebas completas (en `tests/`): `prueba_misiones.py [desde] [hasta]` juega sola
 - `sonda_choque_mobiliario.py` (v1.4.75): de todo lo pequeño de la calle (InstancedMesh de menos de 4 m), cuántas piezas tienen la planta fuera de todo choque (`COL`), por pieza (tamaño y color), con ejemplos X Y.
 - `sonda_peds_suelo.py [X Y]` (v1.4.75): por todos los caminos de la gente, dónde la altura del terreno y la del suelo que pisa el jugador (`walkGroundY`) difieren más de 0,4 m; con X Y, la rejilla de alrededor.
 - `sonda_punto_choque.py X Y` (v1.4.75): círculos de choque, cosas rompibles y piezas pequeñas a menos de 3 m de un punto.
+- `sonda_muros_calle.py X Y` (v1.4.76): por qué la regla de los solares (`cascoSolares`, `05y_muros.js`) pone o no muro en cada punto (cada 1,5 m) de los dos lados de la calle más cercana, y los muros que hay cerca.
+- `foto_muros_esquina.py [N]` (v1.4.76): fotos de los muros de esquina (la Calle San Antonio y N al azar) en `shots/muro_esquina_<i>.jpg`.
+- `foto_logros.py` (v1.4.76): la hoja de chapas de los logros en `shots/logros_chapas.png`.

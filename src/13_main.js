@@ -881,6 +881,7 @@ function logic(dt, now) {
   if (typeof brakeSmokeTick === 'function') brakeSmokeTick(dt); // v1.4.51 (07_vehicles.js)
   carDamageTick(dt); // v1.4.71: smoke and fire of the hurt cars (07c_danos.js)
   breakTick(dt); // v1.4.75: the pieces of what a car broke, and putting it back (03b_rompibles.js)
+  LOGROS.tick(dt); // v1.4.76: the notice of a badge earned (12n_logros.js)
   thawStep(); // v1.4.44: frozen city objects that something moved (05w_optimiza.js)
   const { T0 } = logicPart1();
   let tt;
@@ -1590,7 +1591,8 @@ window.__dbg = {
         surfAt,
         walkGroundY,
         pedGroundY,
-        solaresWhy
+        solaresWhy,
+        LOGROS
       }
     : {}), // (only for the tests: foto_baliza.py, sonda_peds_isla.py, prueba_motor_grabado.py, prueba_danos_coche.py…)
   VMODELS,

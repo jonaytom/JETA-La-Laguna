@@ -126,6 +126,8 @@ const MALEANTES = (() => {
       PLAYER.money += pay;
       AUDIO.cash();
       HUD.toast(`¡${p.maleante.name} capturado! Recompensa +${eur(pay)}`, COL_, 5);
+      LOGROS.count('maleantes'); // v1.4.76 (12n_logros.js)
+      if (p.maleante.lv >= 3) LOGROS.count('maleante3');
       st.won++;
       clear();
       p.paid = true;

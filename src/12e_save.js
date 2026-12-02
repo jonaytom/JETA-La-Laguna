@@ -59,6 +59,7 @@ const SAVE = (() => {
       mission: MISSIONS.currentTitle(),
       radio: MUSIC.station ? MUSIC.station.name : null,
       radioChanges: MUSIC.changes | 0,
+      logros: LOGROS.state(), // v1.4.76 (12n_logros.js)
       fights: (() => {
         try {
           return +localStorage.getItem('gtall_fights') || 0;
@@ -97,6 +98,7 @@ const SAVE = (() => {
     T(() => {
       MUSIC.changes = s.radioChanges | 0;
     });
+    T(() => LOGROS.load(s.logros));
     T(() => {
       if (typeof s.fights === 'number') localStorage.setItem('gtall_fights', String(s.fights));
     });

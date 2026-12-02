@@ -53,8 +53,9 @@ Versión a versión, en este orden. Cada una con su rutina (pruebas, auditoría,
 7. **1.4.73**: recreativas: Guanche Guarriors (golpe en el aire, aura de fuego del lobo), Bencomo (listón de pértiga), Guerra de Naves (pulir), torneo de la GOFIO-8.
 8. **1.4.74**: coches que se van rompiendo (humo, menos potencia, fuego); persecuciones (el perseguido por el centro, el tráfico gira suave); trazada de los rivales.
 9. **1.4.75** (hecha: mobiliario con choque y que se rompe, gente en el suelo de los pasajes; los niños esperan el cuerpo de Codex). Los muros pasan a la 1.4.76.
-10. **1.4.76**: muros que sobran o faltan (sonda y regla, con fotos para Jonay); logros coleccionables; vida en casa (usar las cosas); pisito más grande.
-11. **1.4.77**: rendimiento paso 3 (sombras en cascada); avisos de auditoría pendientes (memoria, BatchedMesh, tiempos de minijuegos).
+10. **1.4.76** (hecha: muros de los solares de esquina, con fotos para Jonay; logros, primera tanda). La vida en casa y el pisito más grande pasan a la 1.4.77.
+10b. **1.4.77**: vida en casa (usar las cosas); pisito más grande; luego rendimiento paso 3 (sombras en cascada) y avisos de auditoría.
+11. **1.4.78**: rendimiento paso 3 (sombras en cascada); avisos de auditoría pendientes (memoria, BatchedMesh, tiempos de minijuegos).
 12. Después: hacer amigos y pareja; cambiar de aspecto en la ciudad (barberías, gimnasios…); casas según su precio; física de baches y vuelcos; saltar vallas.
 
 **Procesos del PC** (Jonay, 2-dic: «si ves algo raro de procesos que esté ralentizando la máquina, anótalo»): lo pesado eran las pruebas (`chrome-headless-shell`, ~70 % de CPU y 4,5 GB al dibujar por software, SwiftShader). Hay dos copias del conector de Blender (`blender-mcp.exe` con sus Python, desde las 19:53, sin consumo: una por sesión de Claude); se pueden cerrar si no se usa Blender. Microsoft Defender analiza lo que se genera (el juego compilado, los perfiles de Chrome de las pruebas): si se quiere, Jonay puede excluir `E:\Claude\GTA La Laguna\repo\dist` (es un ajuste de seguridad: lo decide él).
@@ -66,6 +67,7 @@ Versión a versión, en este orden. Cada una con su rutina (pruebas, auditoría,
 
 ### Avisos de auditoría v1.4.74–1.4.75 (APTO CON AVISOS)
 
+- 1.4.76: «`12n_logros.js` keep() json/storage»: guarda los logros en el navegador en cada cuenta (peleas, cosas rotas…; pasa pocas veces, nunca en cada fotograma). ⚡ Si molesta, guardar solo al conseguir una chapa y al guardar la partida. Pintar 13,6 → 14,6 ms (los muros nuevos de esquina: +100.000 vértices).
 - 1.4.74: Bencomo 0,3 → 0,4 ms (el de siempre). 1.4.75: baloncesto y fútbol 0,2 → 0,3 ms (la décima que va y viene); pintar 14,5 → 13,6 ms, lógica 1,88 → 1,7 ms.
 
 ### Avisos de auditoría v1.4.70–1.4.71 (APTO CON AVISOS)
@@ -265,7 +267,7 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
   - Decidido (Jonay, 3-nov): que salgan todos los peinados que hay (al menos un jugador con cada uno), y luego variar el
     color del pelo y algo el tamaño (altura y complexión); barba en uno o dos jugadores; mantener los colores de piel como
     hasta ahora. Cinta y muñequeras: sacar antes una hoja para verlas. Lo que no quiere: que sean clones.
-- [ ] ● **LOGROS COLECCIONABLES** (Jonay, 20-oct). Las misiones y lo que vas haciendo desbloquean logros, cada uno con su
+- [~] ● v1.4.76 (14 chapas en pixel art, secretas, con aviso grande y vitrina con L, guardadas en la partida y en el navegador: peleas 1/10/50, sin un rasguño, maleantes 1/10 y de nivel 3, coche reventado, fuego apagado, 5 estrellas, escapar con 3, 5 palomitas, primer mate en combo y romper 20 cosas con el coche; `12n_logros.js`. Faltan los de carreras, latas, triples, torneo y copa, y revisar la lista y los dibujos con Jonay) **LOGROS COLECCIONABLES** (Jonay, 20-oct). Las misiones y lo que vas haciendo desbloquean logros, cada uno con su
   **icono molón** (diseñarlos: pixel art de chapa / medalla, uno por logro).
   - **Son secretos**: no se ve qué hay que hacer; cuando lo cumples, el juego te lo dice (aviso grande con el icono).
   - Se ven en una **sección especial que se abre con una tecla**: la vitrina de chapas, con las conseguidas en color
@@ -780,7 +782,7 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
 
 ### Mobiliario urbano y objetos rompibles
 
-- [ ] ◐ **Los muros salen donde no van y faltan donde sí hay** (Jonay, 1-dic, v1.4.66: «la regla de tapar zonas con muros está haciendo cosas raras en algunos sitios, poniendo muros donde no debe y no poniendo donde sí hay, como la calle San Antonio»): en el primer tramo de la Calle San Antonio (X −613, Y −274) hay un muro de piedra largo con grafitis a la izquierda y no sale. Revisar las reglas que ponen muros (`inicioTapias` de las manzanas troceadas en `05y_muros.js`, los muros y vallas de OSM cortados en las calles, `catastro_add.py`), con una sonda de muros por todo el mapa y fotos de los sitios dudosos.
+- [~] ◐ v1.4.76 (regla nueva: el solar de esquina, de la última casa a la calle de al lado, de 15 a 80 m, también lleva tapia: sale el muro de San Antonio y 745 más, 24 km, solo en lo denso; **que Jonay vea las fotos** `tests/shots/muro_esquina_*.jpg` (`foto_muros_esquina.py`) y diga si sobran; falta el muro de piedra con grafitis en vez de cal y buscar los que sobran: `sonda_muros_calle.py X Y` dice por qué pone o no muro en cada punto de una calle) **Los muros salen donde no van y faltan donde sí hay** (Jonay, 1-dic, v1.4.66: «la regla de tapar zonas con muros está haciendo cosas raras en algunos sitios, poniendo muros donde no debe y no poniendo donde sí hay, como la calle San Antonio»): en el primer tramo de la Calle San Antonio (X −613, Y −274) hay un muro de piedra largo con grafitis a la izquierda y no sale. Revisar las reglas que ponen muros (`inicioTapias` de las manzanas troceadas en `05y_muros.js`, los muros y vallas de OSM cortados en las calles, `catastro_add.py`), con una sonda de muros por todo el mapa y fotos de los sitios dudosos.
 
 - [x] v1.4.47 (mancha pegada al asfalto; ventanas con tono y variación) **Luz de las farolas rara: los pies iluminados y como niebla** (Jonay, 23-nov, de noche en la Calle Maya, X −757, Y −263 y X −754, Y −261, dos capturas: «la luz de farolas está rara, se ven los pies ahí iluminados y como si fuera niebla»): bajo cada farola hay una mancha de luz en el suelo que se ve como una niebla blanca plana, que corta a la gente por los pies (los pies quedan iluminados y el resto del cuerpo a oscuras) y no ilumina las fachadas ni los coches. Mirar cómo se hace esa luz (mancha pintada en el suelo, aditiva, frente a luces de verdad) y que ilumine también lo que está de pie cerca, o suavizar la mancha. En las mismas capturas, las **ventanas encendidas de noche** son rectángulos blancos planos, sin nada dentro ni color cálido: darles un tono amarillento y algo de interior (cortina, degradado).
 - [~] ◐ v1.4.54 (luces reales en las 8 farolas más cercanas, blanco cálido, fundidas al cambiar; falta que Jonay lo vea de noche) **La luz de las farolas sigue cortando el coche y es muy amarilla** (Jonay, 25-nov, de noche, X −212, Y −384, junto a la iglesia: «la luz de la farola sigue cortando el coche, no tanto pero sigue… ¿por qué no es más como la de los faros? Menos amarilla»): la mancha de luz del suelo (la de la 1.4.47, pegada al asfalto) ilumina el suelo y la parte baja del coche, y el resto del coche queda negro: se ve el corte. Y el color es naranja fuerte.

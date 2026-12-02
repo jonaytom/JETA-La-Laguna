@@ -512,12 +512,14 @@ const FUTBOL2D = (() => {
             p.hold = 1.4;
             banner('¡PALOMITA!', '#9fd7ff', 1.2);
             cr(p.team === 0 ? 'cheer' : 'uuuh');
+            if (p.team === 0) LOGROS.count('palomitas'); // v1.4.76 (12n_logros.js)
           } else {
             b.vx = p.diveS * rnd(4, 7);
             b.vy = -b.vy * 0.2;
             b.vz = 2.5;
             st.last = p;
             banner('¡VAYA PALOMITA!', '#9fd7ff', 1.2);
+            if (p.team === 0) LOGROS.count('palomitas');
           }
           snd('kick');
         }

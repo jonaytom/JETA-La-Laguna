@@ -134,6 +134,7 @@ function carDamageTick(dt) {
 /** a burnt-out car blows up: a burst of flame and black smoke, a bang, and it hurts whoever is inside or close */
 function carBlowUp(c) {
   c.blown = true;
+  if (c === PLAYER.car || hyp(PLAYER.x - c.x, PLAYER.z - c.z) < 40) LOGROS.count('reventados'); // v1.4.76 (12n_logros.js)
   for (let k = 0; k < 12; k++) dmgFlame(c);
   for (let k = 0; k < 14; k++) dmgPuff(c, 1);
   if (typeof AUDIO !== 'undefined' && AUDIO.crash) AUDIO.crash(30);

@@ -352,6 +352,12 @@
    [
     "prueba_peds_suelo_1475.py"
    ]
+  ],
+  [
+   "^src/(12n_logros|05y_muros|12e_save|09d_fight2d|09h_maleantes)",
+   [
+    "prueba_logros_1476.py"
+   ]
   ]
  ]
 }

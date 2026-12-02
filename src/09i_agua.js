@@ -328,6 +328,7 @@ const AGUA = (() => {
     f.hp -= k;
     if (f.hp > 0) return;
     f.out = true;
+    LOGROS.count('fuegos'); // v1.4.76 (12n_logros.js)
     AUDIO.sizzle && AUDIO.sizzle();
     for (const m of f.flames) m.visible = false;
     f.base.material = M(0x2a2622, 0.95);

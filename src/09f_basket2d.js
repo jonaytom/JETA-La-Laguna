@@ -421,6 +421,7 @@ const BASKET2D = (() => {
       h = hoopOf(p.team);
     C.ok = ok;
     C.end = 0.5;
+    if (ok && !C.cpu && p.team === 0) LOGROS.count('mates'); // v1.4.76 (12n_logros.js)
     // the dunk: a long flight to the rim (can't be blocked). v0.89 (Jonay): a failed combo is still flown, but the slam
     // hits the iron (p.miss) instead of being cancelled
     const T = 0.85;

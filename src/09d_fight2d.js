@@ -1551,6 +1551,11 @@ const FIGHT2D = (() => {
         GAME.state = 'play';
         scheduleWarm();
         GAME.lock();
+        // v1.4.76: badges (12n_logros.js)
+        if (res.won) {
+          LOGROS.count('peleas');
+          if (res.hpA >= 100) LOGROS.count('limpias');
+        }
         if (onEnd) onEnd(res);
       }
     };

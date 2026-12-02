@@ -534,6 +534,7 @@ const WANTED = {
     if (Math.ceil(this.level) > before) {
       HUD.toast(reason ? reason + '  ★' : '★ Nivel de búsqueda', '#ffcf40');
       AUDIO.wanted();
+      if (this.level > 4) LOGROS.count('estrellas5'); // v1.4.76 (12n_logros.js)
     }
   },
   update(dt) {
@@ -570,6 +571,7 @@ const WANTED = {
       else this.unseen += dt;
       this.flash = seen ? 0 : this.unseen;
       if (this.unseen > (9 + stars * 3) * (this.armed ? 1.8 : 1)) {
+        if (stars >= 3) LOGROS.count('escapes'); // v1.4.76 (12n_logros.js)
         this.level = 0;
         this.unseen = 0;
         this.armed = false;

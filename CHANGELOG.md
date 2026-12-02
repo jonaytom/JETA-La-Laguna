@@ -3,6 +3,12 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.76 — 2026-12-02 — Alpha 1.4.76: logros coleccionables y muros en los solares de esquina
+
+- **Logros coleccionables** (Jonay, 20-oct: «cada uno con su icono molón… son secretos… se ven en una sección especial que se abre con una tecla»): 14 chapas en pixel art (bronce, plata y oro) que no dicen qué hay que hacer hasta que lo consigues; al conseguir una sale un aviso grande con la chapa. La vitrina se abre con **L**: las conseguidas en color y las demás con «?». Peleas ganadas (1, 10 y 50), ganar sin que te den, maleantes entregados (1, 10 y uno de nivel 3), hacer saltar un coche, apagar un fuego con el rifle, 5 estrellas, escapar de la policía con 3 o más, 5 palomitas, el primer mate en combo y romper 20 cosas de la calle con el coche. Se guardan en la partida y en el navegador, así que al cargar una partida vieja no se pierden (`12n_logros.js`).
+- **Muros en los solares de esquina** (Jonay, 1-dic, Calle San Antonio X −613, Y −274: «hay un muro de piedra largo… y no sale»): la regla de los solares del casco solo cerraba un hueco con un edificio a cada lado; el solar que va de la última casa a la esquina con otra calle se quedaba abierto. Ahora también lleva tapia (de 15 a 80 m y solo en lo denso). Sonda nueva `sonda_muros_calle.py X Y` (por qué pone o no muro en cada punto de una calle) y fotos para revisar (`foto_muros_esquina.py`).
+- Prueba nueva: `prueba_logros_1476.py`.
+
 ## 1.4.75 — 2026-12-02 — Alpha 1.4.75: bancos y señales que se rompen, y la gente pisa el suelo de los pasajes
 
 - **Todo lo pequeño de las plazas choca ya** (Jonay, 3-nov, el coche atravesando un banco): el choque solo miraba los círculos (bancos, árboles, farolas, macetas…) en los trozos de 16 m que tenían algún muro, así que en las plazas y parques abiertos no chocaba nada (la sonda nueva `sonda_choque_mobiliario.py` contó 1.385 bancos de parque sin choque). Además, los bancos chocan en toda su longitud (tenían un círculo de 0,5 m en el centro de un banco de 1,8 m), y las papeleras de los parques y las señales de tráfico tienen choque.

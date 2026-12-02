@@ -18,6 +18,7 @@ const CONTROLS = (() => {
     A('flip', 'Enderezar coche', 'Juego', ['KeyR']),
     A('map', 'Mapa (GPS)', 'Juego', ['KeyM']),
     A('diary', 'Diario de misiones', 'Juego', ['KeyJ']),
+    A('logros', 'Logros (la vitrina de chapas)', 'Juego', ['KeyL']), // v1.4.76 (12n_logros.js)
     A('guide', 'Mostrar / ocultar la brújula', 'Juego', ['KeyG']),
     A('weap', 'Cambiar arma', 'Juego', ['Tab']),
     A('pause', 'Pausa', 'Juego', ['KeyP', 'Escape']),
@@ -29,7 +30,8 @@ const CONTROLS = (() => {
     A('b_pass', 'Baloncesto y fútbol: pasar / robar / cambiar de jugador (también clic derecho)', 'Pelea', ['KeyQ'])
   ];
   const NOTES = {
-    Juego: 'Ratón: mirar · a pie, clic izq. golpea o dispara al apuntar con clic dcho. · al volante, clic izq. / dcho. cambia de canción · rueda: zoom',
+    Juego:
+      'Ratón: mirar · a pie, clic izq. golpea o dispara al apuntar con clic dcho. · al volante, clic izq. / dcho. cambia de canción · rueda: zoom',
     Pelea:
       'Moverse con A/D o ←/→; atrás = andar hacia atrás y se cubre solo si el rival ataca. Especiales: atrás, adelante + puñetazo = Bola de gofio; atrás, adelante + patada = Patada del Teide (avanza girando, 3 patadas); abajo, arriba + puñetazo = Gancho del Roque; abajo, arriba + patada = Salto del Pastor. Ratón: clic izq. puñetazo, dcho. patada. Baloncesto: mantén A (clic izq. / E) para tirar y suéltalo con la barra en verde; clic dcho. (o Q) pasar / robar; B (Espacio) correr. Corriendo y tirando desde media distancia: ENTRADA EN COMBO (los mismos 4 especiales, un mate distinto cada uno).'
   };
@@ -180,8 +182,7 @@ const CONTROLS = (() => {
 })();
 
 // Standard Xbox layout as exposed by the browser's Gamepad API.
-const PAD_BUTTON = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 9, LS: 10, RS: 11,
-  UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+const PAD_BUTTON = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 9, LS: 10, RS: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
 const PAD_STICK = { LEFT_X: 0, LEFT_Y: 1, RIGHT_X: 2, RIGHT_Y: 3 };
 
 function connectedPad() {
@@ -196,11 +197,10 @@ function tapControlKey(code) {
 }
 
 const miniPadKeys = new Set();
-let miniPadState = '', miniPadPresent = false;
+let miniPadState = '',
+  miniPadPresent = false;
 function controlMedium() {
-  const activePad = miniPadState === GAME.state && ['fight2d', 'basket2d', 'futbol2d', 'arcade'].includes(GAME.state)
-    ? miniPadPresent
-    : !!INPUT.gp;
+  const activePad = miniPadState === GAME.state && ['fight2d', 'basket2d', 'futbol2d', 'arcade'].includes(GAME.state) ? miniPadPresent : !!INPUT.gp;
   if (activePad) return 'pad';
   return document.body.classList.contains('touchmode') ? 'touch' : 'keyboard';
 }
@@ -225,7 +225,8 @@ function updateMiniGamepad() {
     const pressed = (button) => raw.buttons[button]?.pressed;
     if (pressed(MENU)) active.add('KeyP');
     if (!fight) {
-      const x = raw.axes[PAD_STICK.LEFT_X] ?? 0, y = raw.axes[PAD_STICK.LEFT_Y] ?? 0;
+      const x = raw.axes[PAD_STICK.LEFT_X] ?? 0,
+        y = raw.axes[PAD_STICK.LEFT_Y] ?? 0;
       if (pressed(LEFT) || x < -0.45) active.add('ArrowLeft');
       if (pressed(RIGHT) || x > 0.45) active.add('ArrowRight');
       if (pressed(UP) || y < -0.45) active.add('ArrowUp');
@@ -257,29 +258,63 @@ function updateMiniGamepad() {
 }
 
 const WORLD_HINTS = {
-  use: ['X', 'USAR'], car: ['Y', 'ENTRAR / SALIR'], diary: ['↑', 'DIARIO'],
-  weap: ['Cruceta →', 'Toca el arma'], punch: ['RB', 'GOLPE'], map: ['Vista', 'MAPA']
+  use: ['X', 'USAR'],
+  car: ['Y', 'ENTRAR / SALIR'],
+  diary: ['↑', 'DIARIO'],
+  weap: ['Cruceta →', 'Toca el arma'],
+  punch: ['RB', 'GOLPE'],
+  map: ['Vista', 'MAPA']
 };
 const PAD_HELP = [
-  ['Mando Xbox · a pie', 'Stick izquierdo para andar, derecho para mirar. Pulsa el stick izquierdo para correr. A salta, X usa e interactúa, Y entra al coche. RT dispara al apuntar con LT. RB golpea con los puños. Cruceta → cambia de arma y ↓ muestra u oculta la brújula.'],
-  ['Al volante', 'Stick izquierdo para girar, RT para acelerar, LT para frenar o dar marcha atrás. A activa el freno de mano, LB toca el claxon, Y sale del coche y cruceta ↓ endereza. RB cambia de emisora, cruceta ← / → cambia de canción.'],
-  ['Menús y GPS', 'Menú pausa o reanuda. Cruceta para seleccionar y ajustar, A para confirmar y B para volver. Vista abre el mapa, cruceta ↑ abre el diario. En el mapa, stick izquierdo o cruceta para mover, LT/RT para zoom, A marca un destino, X lo quita e Y teletransporta al destino cuando es posible.'],
+  [
+    'Mando Xbox · a pie',
+    'Stick izquierdo para andar, derecho para mirar. Pulsa el stick izquierdo para correr. A salta, X usa e interactúa, Y entra al coche. RT dispara al apuntar con LT. RB golpea con los puños. Cruceta → cambia de arma y ↓ muestra u oculta la brújula.'
+  ],
+  [
+    'Al volante',
+    'Stick izquierdo para girar, RT para acelerar, LT para frenar o dar marcha atrás. A activa el freno de mano, LB toca el claxon, Y sale del coche y cruceta ↓ endereza. RB cambia de emisora, cruceta ← / → cambia de canción.'
+  ],
+  [
+    'Menús y GPS',
+    'Menú pausa o reanuda. Cruceta para seleccionar y ajustar, A para confirmar y B para volver. Vista abre el mapa, cruceta ↑ abre el diario. En el mapa, stick izquierdo o cruceta para mover, LT/RT para zoom, A marca un destino, X lo quita e Y teletransporta al destino cuando es posible.'
+  ],
   ['Pelea 2D', 'Stick izquierdo o cruceta para moverte. X puñetazo, A patada, Y o ↑ salto y LB/LT defensa. Menú pausa y reanuda.'],
-  ['Baloncesto, fútbol y recreativas', 'Stick izquierdo o cruceta para moverte. A es la acción principal, B la acción secundaria y X la tercera acción. Menú pausa y reanuda. Y vuelve en las recreativas o sale del partido desde la pausa cuando está permitido. Consulta las acciones en cada juego.']
+  [
+    'Baloncesto, fútbol y recreativas',
+    'Stick izquierdo o cruceta para moverte. A es la acción principal, B la acción secundaria y X la tercera acción. Menú pausa y reanuda. Y vuelve en las recreativas o sale del partido desde la pausa cuando está permitido. Consulta las acciones en cada juego.'
+  ]
 ];
 const TOUCH_HELP = [
-  ['En la calle', 'Joystick izquierdo para moverte y arrastra la vista para mirar. SALTO, CORRER y GOLPE a la derecha. USAR abre puertas, tiendas y recreativas. ENTRAR / SALIR controla el acceso a vehículos. Toca el nombre del arma para cambiarla. APUNTAR y DISPARAR aparecen con un arma.'],
-  ['Al volante', 'Joystick: arriba acelera, abajo frena o da marcha atrás y los lados giran. FRENO MANO, CLAXON y ENDEREZAR tienen su botón. RADIO o Cambiar sintoniza la siguiente emisora. Los botones ⏮ y ⏭ cambian de canción.'],
-  ['Menús y GPS', '❚❚ abre Pausa, DIARIO abre las misiones y GUÍA muestra u oculta la brújula. Toca MAPA o el minimapa para abrir el GPS. Arrastra el mapa para moverlo, pellizca para hacer zoom y toca un lugar para marcarlo.'],
+  [
+    'En la calle',
+    'Joystick izquierdo para moverte y arrastra la vista para mirar. SALTO, CORRER y GOLPE a la derecha. USAR abre puertas, tiendas y recreativas. ENTRAR / SALIR controla el acceso a vehículos. Toca el nombre del arma para cambiarla. APUNTAR y DISPARAR aparecen con un arma.'
+  ],
+  [
+    'Al volante',
+    'Joystick: arriba acelera, abajo frena o da marcha atrás y los lados giran. FRENO MANO, CLAXON y ENDEREZAR tienen su botón. RADIO o Cambiar sintoniza la siguiente emisora. Los botones ⏮ y ⏭ cambian de canción.'
+  ],
+  [
+    'Menús y GPS',
+    '❚❚ abre Pausa, DIARIO abre las misiones y GUÍA muestra u oculta la brújula. Toca MAPA o el minimapa para abrir el GPS. Arrastra el mapa para moverlo, pellizca para hacer zoom y toca un lugar para marcarlo.'
+  ],
   ['Pelea 2D', 'Flechas para moverte y saltar. P da puñetazos, K da patadas y B cubre. ❚❚ pausa y reanuda.'],
-  ['Baloncesto, fútbol y recreativas', 'Cruceta para moverte. A, B y C corresponden a las acciones que indica cada juego. ❚❚ pausa y reanuda. ATRÁS vuelve en las recreativas o sale del partido desde la pausa cuando está permitido.']
+  [
+    'Baloncesto, fútbol y recreativas',
+    'Cruceta para moverte. A, B y C corresponden a las acciones que indica cada juego. ❚❚ pausa y reanuda. ATRÁS vuelve en las recreativas o sale del partido desde la pausa cuando está permitido.'
+  ]
 ];
 
 function miniKeyLabel(id) {
   const names = {
-    f_punch: ['A', 'A'], f_kick: ['B', 'B'], b_pass: ['X', 'C'],
-    left: ['←', '◀'], right: ['→', '▶'], fwd: ['↑', '▲'], back: ['↓', '▼'],
-    pause: ['Menú', '❚❚'], exit: ['Y', 'Atrás']
+    f_punch: ['A', 'A'],
+    f_kick: ['B', 'B'],
+    b_pass: ['X', 'C'],
+    left: ['←', '◀'],
+    right: ['→', '▶'],
+    fwd: ['↑', '▲'],
+    back: ['↓', '▼'],
+    pause: ['Menú', '❚❚'],
+    exit: ['Y', 'Atrás']
   };
   const medium = controlMedium();
   if (medium !== 'keyboard' && names[id]) return names[id][medium === 'pad' ? 0 : 1];
@@ -299,8 +334,7 @@ function updatePadMenu() {
   const id = ['saveui', 'ctlScreen', 'diario', 'pause', 'menu', 'dlg'].find((name) => {
     if (name === 'dlg') return DLG.open;
     const element = document.getElementById(name);
-    return element && element.style.display !== 'none' &&
-      (name !== 'menu' || GAME.state === 'menu') && (name !== 'pause' || GAME.state === 'pause');
+    return element && element.style.display !== 'none' && (name !== 'menu' || GAME.state === 'menu') && (name !== 'pause' || GAME.state === 'pause');
   });
   if (!id) return false;
   const menu = document.getElementById(id);
@@ -315,7 +349,8 @@ function updatePadMenu() {
       return true;
     }
   }
-  const left = gp.down(LEFT), right = gp.down(RIGHT);
+  const left = gp.down(LEFT),
+    right = gp.down(RIGHT);
   const movement = gp.down(UP) || left ? -1 : gp.down(DOWN) || right ? 1 : 0;
   if (!movement && !gp.down(A)) return false;
   const options = [...menu.querySelectorAll('button:not(:disabled), input[type=range]')].filter((el) => el.getClientRects().length);

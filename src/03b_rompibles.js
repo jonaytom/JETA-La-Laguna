@@ -161,6 +161,7 @@ function breakTry(cid, car, vx, vz) {
   car.vx = vx * 0.82;
   car.vz = vz * 0.82;
   car.health -= 1.5;
+  if (car.driver === 'player') LOGROS.count('rotos'); // v1.4.76 (12n_logros.js)
   if (car.driver === 'player' && typeof AUDIO !== 'undefined' && AUDIO.crash) AUDIO.crash(Math.min(v * 0.35, 6));
   return true;
 }

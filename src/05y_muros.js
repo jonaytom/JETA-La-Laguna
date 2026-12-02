@@ -364,16 +364,31 @@ function cascoSolares() {
     const c = rd[4];
     if (!c.some((_, i) => i % 2 === 0 && denseTown(c[i], c[i + 1]))) return;
     const d = rd[2] / 2 + SIDEWALK_W + 0.35;
+    // v1.4.76 (Jonay, 1-dic, Calle San Antonio X −613, Y −274: «hay un muro de piedra largo con grafitis… y no sale»;
+    // sonda_muros_calle.py): a plot on a corner, from the last house to the side street (or to where the street meets
+    // another one), had no wall: the rule wanted a building at both ends. Now the corner closes it too, as long as a
+    // building is at the other end
+    const startsAtJunction = (nodeCount.get(c[0] + ',' + c[1]) || 0) >= 2,
+      endsAtJunction = (nodeCount.get(c[c.length - 2] + ',' + c[c.length - 1]) || 0) >= 2;
     for (const sd of [1, -1]) {
-      let run = [];
+      let run = [],
+        corner = startsAtJunction;
       const flush = () => {
         if (run.length >= 3) {
           let L = 0;
           for (let i = 1; i < run.length; i++) L += hyp(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
-          // (between buildings: the run touches a building at both ends)
+          // (between buildings: the run touches a building at both ends; v1.4.76: or a building at one end and a street
+          // corner at the other)
           const a = run[0],
             b = run[run.length - 1];
-          if (L >= 3 && L <= 120 && a.b && b.b) out.push(['tapia', 2.5, '', run.flatMap((p) => [p[0], p[1]])]);
+          // (a corner one, 15 to 80 m: a long plot like the one of San Antonio; the short ones were the gap between a house
+          // drawn a little short and the corner, and 34 km of them came out: they wait for Jonay, foto_muros_esquina.py)
+          const cn = a.corner || b.corner;
+          if (L >= (cn ? 15 : 3) && L <= (cn ? 80 : 120) && (a.b || a.corner) && (b.b || b.corner) && (a.b || b.b)) {
+            out.push(['tapia', 2.5, '', run.flatMap((p) => [p[0], p[1]])]);
+            if (window.__JETA_TEST && (a.corner || b.corner))
+              (window.__solaresEsquina = window.__solaresEsquina || []).push([ri, a[0], a[1], b[0], b[1], L]);
+          }
         }
         run = [];
       };
@@ -390,6 +405,7 @@ function cascoSolares() {
           const why = solarWhy(x, z, nx, nz, ri);
           if (why === 'D') {
             flush();
+            corner = false;
             continue;
           }
           if (why === 'B') {
@@ -401,15 +417,33 @@ function cascoSolares() {
             const p = [x, z];
             p.b = true;
             run = [p];
+            corner = false;
             continue;
           }
           if (why) {
+            // a side street or the carriageway of a junction: a corner (the run from a house ends here); paving or an
+            // open area behind: no wall
+            const isCorner = why === 'N' || why === 'C';
+            if (isCorner && run.length >= 3 && run[0].b) {
+              run[run.length - 1].corner = true;
+              flush();
+            }
             run = [];
+            corner = isCorner;
             continue;
           }
-          if (run.length && run[0].b) run.push([x, z]);
+          if (run.length && (run[0].b || run[0].corner)) run.push([x, z]);
+          else if (!run.length && corner) {
+            const p = [x, z];
+            p.corner = true;
+            run = [p];
+          }
         }
         // (a run goes on round to the next piece of the way only through its shared point)
+      }
+      if (endsAtJunction && run.length >= 3 && run[0].b) {
+        run[run.length - 1].corner = true;
+        flush();
       }
       run = [];
     }
