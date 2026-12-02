@@ -891,6 +891,10 @@ const HUD = (() => {
           const gp = typeof GARAJE !== 'undefined' ? GARAJE.prompt() : '';
           if (gp) pr = gp;
         } // v1.4.41: the garage button at C. Tacoronte 67
+        {
+          const ap2 = typeof ASPECTO !== 'undefined' ? ASPECTO.prompt() : '';
+          if (ap2) pr = ap2;
+        } // v1.4.78: barbers, clothes shops and gyms (12o_aspecto.js)
         const mp = MISSIONS.prompt();
         if (mp) pr = mp;
         if (pr !== lastPrompt) {

@@ -239,6 +239,7 @@ function updatePlayer(dt) {
     /* v0.76: toy shops, fountains */ if (typeof RECRE !== 'undefined' && RECRE.use()) return;
     /* v0.80: El Blanco's arcade */ if (typeof CASA !== 'undefined' && CASA.use()) return;
     if (typeof GARAJE !== 'undefined' && GARAJE.use()) return; // v1.4.41: the garage button at C. Tacoronte 67
+    if (typeof ASPECTO !== 'undefined' && ASPECTO.use()) return; // v1.4.78: barbers, clothes shops and gyms (12o_aspecto.js)
     /* v0.83: the estate agency, the TV and the bed */ const cg = typeof courtGateNear === 'function' ? courtGateNear() : null;
     if (cg) {
       useCourtGate(cg);

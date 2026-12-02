@@ -56,7 +56,7 @@ Versión a versión, en este orden. Cada una con su rutina (pruebas, auditoría,
 10. **1.4.76** (hecha: muros de los solares de esquina, con fotos para Jonay; logros, primera tanda). La vida en casa y el pisito más grande pasan a la 1.4.77.
 10b. **1.4.77** (hecha: pisito con habitaciones y usar las cosas de casa).
 11. **1.4.78** (hecha: logros que faltaban, farolas que se doblan, guardar logros sin escribir en cada cuenta). Las sombras en cascada siguen el orden acordado: después de los BatchedMesh y de terminar WebGPU (pasos 1 y 2, con medidas en la tarjeta: con Jonay).
-12. Después: hacer amigos y pareja; cambiar de aspecto en la ciudad (barberías, gimnasios…); casas según su precio; física de baches y vuelcos; saltar vallas.
+12. **1.4.79** (hecha: cambiar de aspecto en peluquerías, tiendas de ropa y gimnasios). Después: hacer amigos y pareja; casas según su precio; física de baches y vuelcos; saltar vallas.
 
 **Procesos del PC** (Jonay, 2-dic: «si ves algo raro de procesos que esté ralentizando la máquina, anótalo»): lo pesado eran las pruebas (`chrome-headless-shell`, ~70 % de CPU y 4,5 GB al dibujar por software, SwiftShader). Hay dos copias del conector de Blender (`blender-mcp.exe` con sus Python, desde las 19:53, sin consumo: una por sesión de Claude); se pueden cerrar si no se usa Blender. Microsoft Defender analiza lo que se genera (el juego compilado, los perfiles de Chrome de las pruebas): si se quiere, Jonay puede excluir `E:\Claude\GTA La Laguna\repo\dist` (es un ajuste de seguridad: lo decide él).
 
@@ -67,6 +67,7 @@ Versión a versión, en este orden. Cada una con su rutina (pruebas, auditoría,
 
 ### Avisos de auditoría v1.4.74–1.4.75 (APTO CON AVISOS)
 
+- 1.4.79: Guanche 0,3 → 0,4 ms (la décima que va y viene); pintar 12,5 → 14,1 ms sin cambios en lo que se pinta (la 1.4.79 solo añade la tienda de aspecto, que no dibuja nada: variación de la medida).
 - 1.4.77: «`12l_casa.js` buildHome() alloc-geo»: las piezas nuevas de las casas (alfombra del dormitorio, azulejos); se hacen al cargar (`CASA.build`), no al jugar. Baloncesto y fútbol 0,2 → 0,3 ms (la décima de siempre); pintar 14,6 → 12,7 ms, lógica 1,7 → 1,95 ms.
 - 1.4.76: «`12n_logros.js` keep() json/storage»: guarda los logros en el navegador en cada cuenta (peleas, cosas rotas…; pasa pocas veces, nunca en cada fotograma). ⚡ Si molesta, guardar solo al conseguir una chapa y al guardar la partida. Pintar 13,6 → 14,6 ms (los muros nuevos de esquina: +100.000 vértices).
 - 1.4.74: Bencomo 0,3 → 0,4 ms (el de siempre). 1.4.75: baloncesto y fútbol 0,2 → 0,3 ms (la décima que va y viene); pintar 14,5 → 13,6 ms, lógica 1,88 → 1,7 ms.
@@ -767,7 +768,7 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
     Guanche Warriors (la misma base del baloncesto) y una jugadora de fútbol 2D nueva. Los jugadores de fútbol 2D también
     distintos entre sí (calvo, rubio, moreno…). En el juego de selecciones de la consola, tonos de piel variados en cada
     selección según su plantilla real (Jonay: «Francia, por ejemplo»), cambiando los tonos de los sprites que ya hay.
-- [ ] ● **Cambiar de aspecto en la ciudad** (Jonay, 3-nov: «usando esto tendremos barberías donde cortarte el pelo a nuevo
+- [~] ● v1.4.79 (peluquerías y barberías: pelo y barba, 25 €; tiendas de ropa: camiseta, pantalón y zapatillas, 40 €; gimnasios: complexión, 120 €; con el creador del principio, solo con lo de cada local, pagar o salir sin cambiar; `12o_aspecto.js`. Falta: las clínicas —cuerpo y retoques—, por hablar con Jonay, y que el gimnasio cueste tiempo) **Cambiar de aspecto en la ciudad** (Jonay, 3-nov: «usando esto tendremos barberías donde cortarte el pelo a nuevo
   look, clínicas de cambio de sexo, operaciones estéticas, liposucciones y gimnasios donde podrás cambiar tu cuerpo; la
   altura solo se elige al principio, el resto es modificable»): barberías/peluquerías (pelo y barba), clínica (cambiar el
   cuerpo de hombre a mujer o al revés, y retoques estéticos), clínica de liposucción y gimnasios (más fuerte o más

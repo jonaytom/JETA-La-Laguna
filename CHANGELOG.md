@@ -3,6 +3,11 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.79 — 2026-12-02 — Alpha 1.4.79: peluquerías, tiendas de ropa y gimnasios para cambiar de aspecto
+
+- **Cambiar de aspecto en la ciudad** (Jonay, 3-nov: «barberías donde cortarte el pelo a nuevo look… y gimnasios donde podrás cambiar tu cuerpo; la altura solo se elige al principio»): en la puerta de las peluquerías y barberías (pelo, color y barba, 25 €), de las tiendas de ropa (camiseta, pantalón y zapatillas, 40 €) y de los gimnasios (complexión, 120 €) sale el aviso con E. Se abre el mismo editor del personaje del principio, pero solo con lo que cambia ese local y con su precio. «Pagar» deja el cambio; «Salir sin cambiar» te deja como estabas y no cobra. Son los locales con cartel en la fachada (19 peluquerías, 69 tiendas de ropa y 6 gimnasios), con sus nombres de parodia (`12o_aspecto.js`).
+- Prueba nueva: `prueba_aspecto_1478.py`.
+
 ## 1.4.78 — 2026-12-02 — Alpha 1.4.78: más logros y farolas que se doblan
 
 - **Seis logros más** (la lista propuesta, PENDIENTES «Logros»): Carné de Chófer y Guagüero Mayor (1 y 5 carreras ganadas al Canarión), Bolita de Oro (50 latas con la pistola de bolas), Triplista (10 triples), Campeón Lagunero (el Torneo Lagunero) y Copa Laguna. Ya son 20 chapas, con dibujos nuevos de coche, lata y copa.

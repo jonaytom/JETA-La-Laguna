@@ -1592,7 +1592,8 @@ window.__dbg = {
         walkGroundY,
         pedGroundY,
         solaresWhy,
-        LOGROS
+        LOGROS,
+        ASPECTO
       }
     : {}), // (only for the tests: foto_baliza.py, sonda_peds_isla.py, prueba_motor_grabado.py, prueba_danos_coche.py…)
   VMODELS,

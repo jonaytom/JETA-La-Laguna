@@ -372,6 +372,13 @@
     "prueba_rompibles_1475.py",
     "prueba_logros_1476.py"
    ]
+  ],
+  [
+   "^src/(12o_aspecto|08c_creador)",
+   [
+    "prueba_aspecto_1478.py",
+    "prueba_creador.py"
+   ]
   ]
  ]
 }

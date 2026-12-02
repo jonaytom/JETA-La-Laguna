@@ -100,10 +100,16 @@ function rebuildPlayer(c) {
   if (PLAYER.car && PLAYER.car.type === 'moto') seatHuman(playerHuman, PLAYER.car.model, PLAYER.car._m.steering);
 }
 const CREATOR = (() => {
+  // (v1.4.78: shopMode, a barber, a clothes shop or a gym, 12o_aspecto.js: {title, fields, price, done}; before, the
+  // character as it came in)
   let el = null,
     draft = null,
     tm = 0,
-    onDone = null;
+    onDone = null,
+    shopMode = null,
+    before = null;
+  // (the field each row changes: in a shop only its rows are shown)
+  const ROW_FIELD = ['female', 'size', 'skin', 'hairStyle', 'hair', 'beard', 'shirt', 'pants', 'shoes'];
   const hex = (n) => '#' + (n >>> 0).toString(16).padStart(6, '0');
   const refresh = () => {
     clearTimeout(tm);
@@ -147,7 +153,7 @@ const CREATOR = (() => {
       if (typeof b._v === 'number' && b.textContent === '') b.style.background = hex(b._v);
     });
     const beard = rows.find((r) => r._beard);
-    if (beard) beard.style.display = draft.female ? 'none' : '';
+    if (beard) beard.style.display = draft.female || (shopMode && !shopMode.fields.includes('beard')) ? 'none' : '';
     el.querySelector('#chH').value = Math.round(draft.height * 100);
     el.querySelector('#chHv').textContent = (draft.height * 100).toFixed(0) + ' cm';
     el.querySelector('#chNombre').value = draft.nombre;
@@ -207,8 +213,12 @@ const CREATOR = (() => {
       swatches('Pantalón', HCOL.pants, 'pants'),
       swatches('Zapatillas', HCOL.shoes, 'shoes')
     ];
-    for (const r of rows) box.appendChild(r);
+    rows.forEach((r, i) => {
+      r._f = ROW_FIELD[i];
+      box.appendChild(r);
+    });
     const h = document.createElement('div');
+    h.id = 'chHrow';
     h.className = 'opt';
     h.innerHTML = '<label>Altura: <span id="chHv"></span></label><input type="range" id="chH" min="146" max="198" step="1">';
     box.appendChild(h);
@@ -219,6 +229,7 @@ const CREATOR = (() => {
     });
     const n = document.createElement('div');
     n.className = 'opt chNames';
+    n.id = 'chNrow';
     n.innerHTML =
       '<label>Nombre</label><input id="chNombre" maxlength="16" autocomplete="off"><label>Apodo</label><input id="chApodo" maxlength="20" autocomplete="off">';
     box.appendChild(n);
@@ -229,8 +240,22 @@ const CREATOR = (() => {
     const bt = document.createElement('div');
     bt.className = 'chBtns';
     bt.innerHTML =
-      '<button class="btn sec" type="button" id="chRnd">ALEATORIO</button><button class="btn sec" type="button" id="chDef">EL CHOPA</button><button class="btn" type="button" id="chGo">EMPEZAR</button>';
+      '<button class="btn sec" type="button" id="chRnd">ALEATORIO</button><button class="btn sec" type="button" id="chDef">EL CHOPA</button><button class="btn" type="button" id="chGo">EMPEZAR</button>' +
+      '<button class="btn sec" type="button" id="chNo">SALIR SIN CAMBIAR</button><button class="btn" type="button" id="chPay">PAGAR</button>';
     el.appendChild(bt);
+    const endShop = (paid) => {
+      clearTimeout(tm);
+      if (paid) rebuildPlayer(draft);
+      else if (JSON.stringify(draft) !== JSON.stringify(before)) rebuildPlayer(before);
+      el.style.display = 'none';
+      GAME.state = 'play';
+      GAME.lock?.();
+      const S = shopMode;
+      shopMode = null;
+      S && S.done && S.done(paid);
+    };
+    bt.querySelector('#chPay').addEventListener('click', () => endShop(true));
+    bt.querySelector('#chNo').addEventListener('click', () => endShop(false));
     bt.querySelector('#chRnd').addEventListener('click', () => {
       const female = Math.random() < 0.5;
       draft = {
@@ -270,6 +295,7 @@ const CREATOR = (() => {
     /** opens the creator; done() starts the game once the character is chosen */
     open(done) {
       if (!el) build();
+      layout(null);
       draft = { ...PLAYER_CHAR };
       onDone = done;
       creatorView.h = null; // (the most open side, looked for again)
@@ -277,10 +303,32 @@ const CREATOR = (() => {
       el.style.display = 'flex';
       GAME.state = 'creator';
     },
+    /** v1.4.78: in a shop (12o_aspecto.js): only the rows of what it changes, «Pagar» or «Salir sin cambiar» */
+    shop(o) {
+      if (!el) build();
+      shopMode = o;
+      layout(o);
+      draft = { ...PLAYER_CHAR };
+      before = { ...PLAYER_CHAR };
+      creatorView.h = null;
+      paint();
+      el.style.display = 'flex';
+      document.exitPointerLock?.();
+      GAME.state = 'creator';
+    },
     get open_() {
       return !!el && el.style.display !== 'none';
     }
   };
+  /** the rows and buttons of the creator (o null) or of a shop */
+  function layout(o) {
+    el.querySelector('h2').textContent = o ? o.title : 'TU PERSONAJE';
+    for (const r of rows) r.style.display = !o || o.fields.includes(r._f) ? '' : 'none';
+    for (const id of ['chHrow', 'chNrow']) el.querySelector('#' + id).style.display = o ? 'none' : '';
+    for (const id of ['chRnd', 'chDef', 'chGo']) el.querySelector('#' + id).style.display = o ? 'none' : '';
+    for (const id of ['chNo', 'chPay']) el.querySelector('#' + id).style.display = o ? '' : 'none';
+    if (o) el.querySelector('#chPay').textContent = 'PAGAR ' + eur(o.price);
+  }
 })();
 /** while choosing: the player turned to the most open side (the camera needs room in front of him: at the start a facade
  *  stood a metre away), the camera in front a little to his right so he stands left of the panel */
