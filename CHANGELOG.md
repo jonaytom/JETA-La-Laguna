@@ -3,6 +3,10 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.92 — 2026-12-03 — Alpha 1.4.92: el paseo del creador, de frente
+
+- **El creador de personaje** (Jonay: «mejor si se acerca y aleja, de espaldas, en vez de izquierda-derecha, y basta con dos o tres pasos»): el personaje va y viene hacia la cámara, dos o tres pasos, de espaldas al alejarse y de cara al volver.
+
 ## 1.4.91 — 2026-12-03 — Alpha 1.4.91: la brújula y los círculos de misión, enteros
 
 - **La brújula de los pies, siempre entera** (Jonay: «el hud sigue mal, se corta en el adoquín», C. Adelantado X −760, Y −363): es parte de la interfaz, así que se pinta encima de todo, como ya hacía la del coche. Ningún suelo tapa ya media vuelta.

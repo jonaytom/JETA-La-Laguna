@@ -454,7 +454,7 @@ const CREATOR = (() => {
  *  stood a metre away), the camera in front a little to his right so he stands left of the panel */
 // v1.4.90 (Jonay, 3-dic: «al iniciar pon al personaje más en medio de la calle y con algo de zoom out para la creación… y si
 // camina y se mueve, mejor, para verlo mientras eliges»): he stands in the middle of the nearest street, the camera further
-// back, and he walks to and fro across the view (2,2 m each way, turning at the ends)
+// back, and he walks to and fro towards the camera and away from it (two or three steps)
 const creatorView = { h: null, x: 0, z: 0, t: 0, shop: false };
 function creatorCamera(dt) {
   if (creatorView.h === null) {
@@ -478,18 +478,21 @@ function creatorCamera(dt) {
     rx = Math.cos(h),
     rz = -Math.sin(h); // (to the right of the view)
   creatorView.t += dt;
-  const A = creatorView.shop ? 1.1 : 2.2,
+  // (v1.4.92, Jonay: «mejor si se acerca y aleja, de espaldas, en vez de izquierda-derecha, y basta con dos o tres pasos»)
+  const A = creatorView.shop ? 0.6 : 0.9,
+    fx = Math.sin(h),
+    fz = Math.cos(h), // (towards the camera)
     ph = creatorView.t * 0.45,
     off = Math.sin(ph) * A,
     vel = Math.cos(ph) * A * 0.45, // (m/s along the line)
-    x = creatorView.x + rx * off,
-    z = creatorView.z + rz * off,
+    x = creatorView.x + fx * off,
+    z = creatorView.z + fz * off,
     y = walkGroundY(x, z) - 0.17;
   PLAYER.x = x;
   PLAYER.z = z;
   // (facing the way he walks; standing still a moment at each end, facing the camera)
   const still = Math.abs(vel) < 0.35,
-    face = still ? h : vel > 0 ? Math.atan2(rx, rz) : Math.atan2(-rx, -rz);
+    face = still || vel > 0 ? h : h + Math.PI; // (coming: facing the camera; going: his back to it)
   PLAYER.h = face;
   playerHuman.root.position.set(x, y + 0.17, z);
   playerHuman.root.rotation.y = face;
