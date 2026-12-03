@@ -1,0 +1,10 @@
+prueba_aspecto_1478.py
+prueba_creador.py
+prueba_pendientes_faciles.py
+prueba_recorte.py
+prueba_suelo_genero_1481.py
+prueba_vestuario.py
+audit_obstaculos.py
+prueba_trinidad.py
+prueba_codex_1487.py
+prueba_diario.py

@@ -715,21 +715,25 @@ function buildParkPropsPart2(inst, bin, hedge, bed, flower, o) {
     kinds.forEach((k, i) => {
       const L = by[i];
       if (!L.length) return;
-      const g = arbGeo(S[k]);
-      g.translate(0, 0.32 / 0.56, 0); // (on the soil once scaled ~0.56)
-      g.userData.seto = k; // (tests/herramientas/foto_setos.py)
-      const m = new THREE.InstancedMesh(g, leaf, L.length);
-      L.forEach((q, j) => {
-        o.position.set(q[0], heightAt(q[0], q[1]) + 0.1, q[1]);
-        o.rotation.set(0, q[2], 0);
-        o.scale.setScalar(q[3]);
-        o.updateMatrix();
-        m.setMatrixAt(j, o.matrix);
-        m.setColorAt(j, col.setScalar(0.88 + Math.random() * 0.24));
-      });
-      m.castShadow = true;
-      m.receiveShadow = true;
-      scene.add(m);
+      // (v1.4.89: Codex's shrubs at their middle level when they are there: vegSeto, 05_scenery.js)
+      const parts = vegSeto(k) || [[arbGeo(S[k]), leaf]];
+      const tint = L.map(() => 0.88 + Math.random() * 0.24);
+      for (const [g, mt] of parts) {
+        g.translate(0, 0.32 / 0.56, 0); // (on the soil once scaled ~0.56)
+        g.userData.seto = k; // (tests/herramientas/foto_setos.py)
+        const m = new THREE.InstancedMesh(g, mt, L.length);
+        L.forEach((q, j) => {
+          o.position.set(q[0], heightAt(q[0], q[1]) + 0.1, q[1]);
+          o.rotation.set(0, q[2], 0);
+          o.scale.setScalar(q[3]);
+          o.updateMatrix();
+          m.setMatrixAt(j, o.matrix);
+          m.setColorAt(j, col.setScalar(tint[j]));
+        });
+        m.castShadow = true;
+        m.receiveShadow = true;
+        scene.add(m);
+      }
     });
   } else if (bed.length) {
     const m = new THREE.InstancedMesh(

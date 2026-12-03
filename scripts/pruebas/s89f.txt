@@ -1,0 +1,1 @@
+herramientas/foto_aro_pies.py -541 -366 -564 -344

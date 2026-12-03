@@ -1197,6 +1197,7 @@ function batchTrees(ims) {
     for (const im of list) {
       gs.add(im.geometry);
       if (im.userData.lo) gs.add(im.userData.lo);
+      for (const g of im.userData.levels || []) if (g) gs.add(g); // (v1.4.89: Codex's three levels)
     }
     let common = null;
     for (const g of gs) {
@@ -1237,14 +1238,16 @@ function batchTrees(ims) {
     A.bm.castShadow = false;
     A.bm.receiveShadow = list[0].receiveShadow;
     A.bm.name = 'arbolesBatch';
-    const S = shadow ? make([...new Set(list.map((im) => im.userData.lo || im.geometry))]) : null;
+    // (the shadow: the far crown, or the middle level of Codex's trees)
+    const shGeo = (im) => (im.userData.levels ? im.userData.levels[1] || im.geometry : im.userData.lo || im.geometry);
+    const S = shadow ? make([...new Set(list.filter((im) => im.castShadow).map(shGeo))]) : null;
     if (S) {
       S.bm.castShadow = true;
       S.bm.receiveShadow = false;
       S.bm.layers.set(SHADOW_LAYER);
       S.bm.name = 'arbolesBatchSombra';
     }
-    const set = { A, S, id: [], sid: [], hi: [], lo: [], x: [], z: [], r: [], vis: [], far: [] };
+    const set = { A, S, id: [], sid: [], hi: [], lo: [], x: [], z: [], r: [], vis: [], far: [], lv: [], lod: [], cur: [] };
     for (const im of list) {
       im.updateMatrixWorld(true);
       const hi = A.ids.get(im.geometry),
@@ -1260,8 +1263,8 @@ function batchTrees(ims) {
           A.bm.setColorAt(id, col);
         }
         let sid = -1;
-        if (S) {
-          sid = S.bm.addInstance(S.ids.get(im.userData.lo || im.geometry));
+        if (S && im.castShadow) {
+          sid = S.bm.addInstance(S.ids.get(shGeo(im)));
           S.bm.setMatrixAt(sid, mtx);
           if (im.instanceColor) S.bm.setColorAt(sid, col);
         }
@@ -1276,7 +1279,11 @@ function batchTrees(ims) {
         set.z.push(sph.center.z);
         set.r.push(sph.radius);
         set.vis.push(true);
-        set.far.push(false);
+        set.far.push(!!im.userData.levels);
+        // (v1.4.89: per level, the id of its geometry in this batch, or −1; and where the levels change)
+        set.lv.push(im.userData.levels ? im.userData.levels.map((g) => (g ? A.ids.get(g) : -1)) : null);
+        set.lod.push(im.userData.lod || null);
+        set.cur.push(hi);
         TREEB.n++;
       }
       scene.remove(im);
@@ -1302,10 +1309,36 @@ function treeLOD(x, z, far, force) {
         d2 = dx * dx + dz * dz,
         reach = far + t.r[i],
         vis = d2 < reach * reach;
+      const L = t.lv[i];
+      if (L) {
+        // (v1.4.89: Codex's trees: near, middle or far by distance; a level without this piece hides it; no shadow far)
+        const k = distK(),
+          a1 = t.lod[i][0] * k + t.r[i],
+          a2 = t.lod[i][1] * k + t.r[i],
+          lvl = d2 < a1 * a1 ? 0 : d2 < a2 * a2 ? 1 : 2,
+          gid = L[lvl],
+          show = vis && gid >= 0;
+        if (show !== t.vis[i]) {
+          t.vis[i] = show;
+          A.bm.setVisibleAt(t.id[i], show);
+        }
+        if (S && t.sid[i] >= 0) {
+          const sh = vis && lvl < 2;
+          if (sh !== t.far[i]) {
+            t.far[i] = sh;
+            S.bm.setVisibleAt(t.sid[i], sh);
+          }
+        }
+        if (show && gid !== t.cur[i]) {
+          t.cur[i] = gid;
+          A.bm.setGeometryIdAt(t.id[i], gid);
+        }
+        continue;
+      }
       if (vis !== t.vis[i]) {
         t.vis[i] = vis;
         A.bm.setVisibleAt(t.id[i], vis);
-        if (S) S.bm.setVisibleAt(t.sid[i], vis);
+        if (S && t.sid[i] >= 0) S.bm.setVisibleAt(t.sid[i], vis);
       }
       if (!vis) continue;
       const close = 210 * distK() + t.r[i],

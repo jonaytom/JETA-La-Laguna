@@ -81,7 +81,7 @@ function initPlayer() {
           pants: 0x2b3a55,
           hair: 0x1a1410,
           shoes: 0xf2f2f2,
-          sole: 0xd62828,
+          // (v1.4.89, Codex: the sole as made in Blender, black, the tint only on the upper)
           height: 1.83,
           female: false,
           shoeStyle: 'Running',

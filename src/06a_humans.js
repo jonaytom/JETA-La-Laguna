@@ -249,7 +249,7 @@ function makeHumanSkinned(o = {}) {
   const bt = humanBuild(o);
   const { shirt, pants, shoes, sleeve, longP, mat, outfit } = makeHumanSkinnedPart2(skinCol, o, B, fem);
   const fit = humanClothing(fem, bt.size, outfit, [shirt, pants, shoes], o.sole, mat);
-  let { hairCol, bodyMesh, head, spine, hs, bone } = makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton, fit.geometry);
+  let { hairCol, bodyMesh, head, spine, hs, bone } = makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton, fit.geometry, bt.size);
   const { attachTo, eyeY } = makeHumanSkinnedPart4(fem, o, body, bone);
   makeHumanSkinnedPart5(o, eyeY, attachTo, bone, body);
   const legacyHeight = (fem ? 1.766 * 0.97 : 1.809) * o.scale;
@@ -412,7 +412,7 @@ function makeHumanSkinnedPart4(fem, o, body, bone) {
   return { attachTo, eyeY };
 }
 /** (v1.1.7, code quality) part of makeHumanSkinned: hairstyle(s) rigidly on the head bone */
-function makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton, geometry) {
+function makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton, geometry, size) {
   const hairCol = o.hair ?? pick(HCOL.hair);
   let bodyMesh = null;
   for (const p of B.parts) {
@@ -449,7 +449,8 @@ function makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton, geometry) 
     // v1.4.88 (Codex, Blender: «Gorra de Boca Papa y el Canarión»): the cap made in Blender, with its visor to the front, to a
     // side or back to front (o.capStyle: frontal, lado, reves); its cloth in the person's colour, the seams darker and the
     // lines lighter. Without the data, the old one made of a half sphere and a box
-    const cm = codexCap(o.capStyle || 'frontal', o.cap);
+    const style = o.capStyle || 'frontal',
+      cm = codexCap(style, o.cap, fem ? 'f' : 'm', size);
     if (cm) head.add(cm);
     else {
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(o.cap, 0.8));
@@ -458,7 +459,14 @@ function makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton, geometry) 
       visor.position.set(0, 0.11, 0.1);
       head.add(cap, visor);
     }
-    if (hs === 'Hair_Long' && HUM.hairs[hs]) {
+    // v1.4.89 (Codex, «Gorras y pelo comprimido»): the hair pressed under the cap, for the same hairstyle and way of wearing
+    // it (long hair, parted, buzzed, buns), with the hair's own texture; without one, the long hair as it was
+    const ph = hs && HUM.hairs[hs] && codexCapHair(fem ? 'f' : 'm', size, hs, style);
+    if (ph) {
+      const h = new THREE.Mesh(ph, hairMat(hs));
+      h.castShadow = true;
+      head.add(h);
+    } else if (hs === 'Hair_Long' && HUM.hairs[hs]) {
       const h = new THREE.Mesh(HUM.hairs[hs].geo, hairMat(hs));
       head.add(h);
     }
@@ -469,10 +477,43 @@ function makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton, geometry) 
   return { hairCol, bodyMesh, head, spine, hs, bone };
 }
 // v1.4.88: Codex's cap: one geometry per style (made once), three materials per colour
-const CODEX_CAP = { geo: {}, mats: {} };
-function codexCap(style, color) {
-  const G = DATA.GORRA && (DATA.GORRA[style] || DATA.GORRA.frontal);
+const CODEX_CAP = { geo: {}, mats: {}, hair: {} };
+/** v1.4.89: the entry of DATA.GORRA2[kind] for this body: its size, else its sex's (normal first), else any */
+function codexCapPick(kind, sx, size, rest) {
+  const T = DATA.GORRA2 && DATA.GORRA2[kind];
+  if (!T) return null;
+  const tail = '/' + rest;
+  if (T[sx + '/' + size + tail]) return sx + '/' + size + tail;
+  const keys = Object.keys(T).filter((k) => k.endsWith(tail));
+  return keys.find((k) => k === sx + '/normal' + tail) || keys.find((k) => k.startsWith(sx + '/')) || keys[0] || null;
+}
+/** v1.4.89: the hair pressed under the cap (Codex), in the head bone's frame, with its UV; null if there is none */
+function codexCapHair(sx, size, hs, style) {
+  const key = codexCapPick('pelos', sx, size, hs + '/' + style);
+  if (!key) return null;
+  if (!CODEX_CAP.hair[key]) {
+    const G = DATA.GORRA2.pelos[key],
+      geo = new THREE.BufferGeometry();
+    geo.setAttribute(
+      'position',
+      new THREE.BufferAttribute(
+        Float32Array.from(new Int16Array(HUM.bin(G.p)), (v) => v / 4000),
+        3
+      )
+    );
+    geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(HUM.bin(G.uv_f32)), 2));
+    geo.setIndex(new THREE.BufferAttribute(new Uint16Array(HUM.bin(G.i)), 1));
+    geo.computeVertexNormals();
+    CODEX_CAP.hair[key] = geo;
+  }
+  return CODEX_CAP.hair[key];
+}
+function codexCap(style, color, sx, size) {
+  // (v1.4.89: the cap fitted to this body when Codex made one, else the first one)
+  const key = codexCapPick('gorras', sx, size, style);
+  const G = key ? DATA.GORRA2.gorras[key] : DATA.GORRA && (DATA.GORRA[style] || DATA.GORRA.frontal);
   if (!G) return null;
+  style = key || style;
   let geo = CODEX_CAP.geo[style];
   if (!geo) {
     const p = Float32Array.from(new Int16Array(HUM.bin(G.p)), (v) => v / 4000);

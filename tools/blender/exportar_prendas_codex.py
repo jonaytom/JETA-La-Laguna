@@ -38,6 +38,13 @@ def local_points(ob):
     return pts, me, ev
 
 
+# v1.4.89 (Codex, 3-dic: «el exportador leyó el modificador de esqueleto ya evaluado… el juego aplica sus animaciones una
+# segunda vez»): the rigs to their rest pose before reading, so the garments come out in the bind pose
+for rig in bpy.data.objects:
+    if rig.type == 'ARMATURE':
+        rig.data.pose_position = 'REST'
+bpy.context.view_layer.update()
+
 result = {'sex': sex, 'parts': {}, 'clothes': {}, 'check': {}}
 for ob in bpy.data.objects:
     if ob.type != 'MESH' or 'categoria' not in ob.keys() or ob['categoria'] not in NAMES:

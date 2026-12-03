@@ -1,0 +1,4 @@
+herramientas/foto_tacon.py
+herramientas/foto_ropa_verano.py
+prueba_vestuario.py
+prueba_creador.py

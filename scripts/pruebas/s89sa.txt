@@ -1,0 +1,2 @@
+herramientas/sonda_edificios_cerca.py -592 -300 30
+herramientas/foto_sitios.py -592 -298 60 -585 -305 330

@@ -53,7 +53,8 @@ function humanWardrobeData() {
           if (!b) continue;
           Object.assign(b.clothes, R2.bodies[sx][size]);
           // (the ones that hide nothing get an empty mask; the leggings' and the kilt's are made in humanAtlas)
-          for (const nm in R2.bodies[sx][size]) if (!GARMENT_HIDE[nm]) (b.masks = b.masks || {})[nm] = '';
+          // (v1.4.89: a garment that replaces one of the wardrobe, the skirt refitted by Codex, keeps its mask)
+          for (const nm in R2.bodies[sx][size]) if (!GARMENT_HIDE[nm] && !(b.masks && b.masks[nm])) (b.masks = b.masks || {})[nm] = '';
         }
     }
   }
@@ -65,7 +66,7 @@ const HUMAN_BOTTOMS = ['Vaqueros', 'Corto', 'Falda', 'Leggings', 'Kilt']; // (v1
 // the body's frame (y up, x across); the bikini and the chains hide nothing
 const GARMENT_HIDE = {
   Leggings: (x, y) => y > 0.16 && y < 1.0 && Math.abs(x) < 0.27,
-  Kilt: (x, y) => y > 0.62 && y < 0.98 && Math.abs(x) < 0.2
+  Kilt: (x, y) => y > 0.62 && y < 1.06 && Math.abs(x) < 0.2 // (v1.4.89: Codex raised its waist 4–5 cm, to 1,10 m)
 };
 // the slot of a garment: 0 top, 1 bottom, 2 footwear (its colours: 6 entries per slot in the person's palette)
 const garmentSlot = (name) => (HUMAN_SHOES.includes(name) ? 2 : HUMAN_BOTTOMS.includes(name) ? 1 : 0);

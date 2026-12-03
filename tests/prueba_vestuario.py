@@ -75,7 +75,7 @@ async def run(pg):
     print(result)
     assert len(result["valid"]) == 14 and all(result["valid"]), result
     assert abs(result["player"]["height"] - 1.83) < 1e-6, result
-    assert result["player"]["jacket"] is None and result["player"]["top"] == "Camisa" and result["player"]["shirt"] == 0x1F4D2B and result["player"]["sole"] == 0xD62828, result  # (v1.4.59: camiseta verde, sin chaqueta)
+    assert result["player"]["jacket"] is None and result["player"]["top"] == "Camisa" and result["player"]["shirt"] == 0x1F4D2B and result["player"]["sole"] != 0xD62828, result  # (v1.4.59: camiseta verde, sin chaqueta; v1.4.89: la suela negra de Codex, ya no roja)
     assert result["player"]["shoes"] == "Running" and result["player"]["jeans"] == "Vaqueros", result
 
     assert len(result["bikes"]) == 9, result

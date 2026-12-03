@@ -1,0 +1,1 @@
+herramientas/sonda_edificios_cerca.py -598 -181 40

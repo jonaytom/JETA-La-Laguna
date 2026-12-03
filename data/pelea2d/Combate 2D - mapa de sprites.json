@@ -1,0 +1,513 @@
+{
+  "lienzo": [
+    640,
+    360
+  ],
+  "celda": [
+    192,
+    192
+  ],
+  "columnas": 6,
+  "origenPiesDentroDeCelda": [
+    96,
+    180
+  ],
+  "direccionBase": "derecha",
+  "indiceBase": 0,
+  "filtro": "nearest",
+  "mascara": {
+    "canalesRGB": {
+      "piel": [
+        255,
+        0,
+        0
+      ],
+      "pelo_barba": [
+        0,
+        255,
+        0
+      ],
+      "prenda_superior": [
+        0,
+        0,
+        255
+      ],
+      "prenda_inferior": [
+        255,
+        255,
+        0
+      ],
+      "calzado": [
+        255,
+        0,
+        255
+      ]
+    },
+    "alfaCero": "conservar color original",
+    "luzNeutra": 160,
+    "formula": "RGB = clamp(tinteRGB * luz / 160); alfa = alfa del atlas de color"
+  },
+  "momentoVisualDeContactoEnSecuencia": {
+    "jab": 1,
+    "cross": 1,
+    "kick": 1,
+    "round": 1,
+    "cpunch": 1,
+    "sweep": 1,
+    "jkick": 1
+  },
+  "posesInterfazActual": {
+    "idle0": 0,
+    "idle1": 1,
+    "walk0": 3,
+    "walk1": 4,
+    "walk2": 5,
+    "walk3": 6,
+    "crouch": 11,
+    "block": 14,
+    "cblock": 16,
+    "jump": 40,
+    "hit": 46,
+    "win": 50,
+    "ko": 53,
+    "jab0": 17,
+    "jab1": 18,
+    "cross0": 21,
+    "cross1": 22,
+    "kick0": 25,
+    "kick1": 26,
+    "round0": 29,
+    "round1": 30,
+    "cpunch": 34,
+    "sweep": 37,
+    "jkick": 42
+  },
+  "atlas": {
+    "chopa": {
+      "color": "Combate - chopa.png",
+      "mascara": "Combate - chopa - mascara.png",
+      "luz": "Combate - chopa - luz.png",
+      "filas": 9,
+      "secuencias": {
+        "idle": [
+          0,
+          1,
+          2
+        ],
+        "walk": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "crouch": [
+          9,
+          10,
+          11
+        ],
+        "block": [
+          12,
+          13,
+          14
+        ],
+        "cblock": [
+          15,
+          16
+        ],
+        "jab": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "cross": [
+          21,
+          22,
+          23,
+          24
+        ],
+        "kick": [
+          25,
+          26,
+          27,
+          28
+        ],
+        "round": [
+          29,
+          30,
+          31,
+          32
+        ],
+        "cpunch": [
+          33,
+          34,
+          35
+        ],
+        "sweep": [
+          36,
+          37,
+          38
+        ],
+        "jump": [
+          39,
+          40
+        ],
+        "jkick": [
+          41,
+          42,
+          43
+        ],
+        "hitBody": [
+          44,
+          45
+        ],
+        "hitHead": [
+          46,
+          47
+        ],
+        "win": [
+          48,
+          49,
+          50
+        ],
+        "ko": [
+          51,
+          52,
+          53
+        ]
+      }
+    },
+    "rival": {
+      "color": "Combate - rival.png",
+      "mascara": "Combate - rival - mascara.png",
+      "luz": "Combate - rival - luz.png",
+      "filas": 14,
+      "secuencias": {
+        "idle": [
+          0,
+          1,
+          2
+        ],
+        "walk": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "crouch": [
+          9,
+          10,
+          11
+        ],
+        "block": [
+          12,
+          13,
+          14
+        ],
+        "cblock": [
+          15,
+          16
+        ],
+        "jab": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "cross": [
+          21,
+          22,
+          23,
+          24
+        ],
+        "kick": [
+          25,
+          26,
+          27,
+          28
+        ],
+        "round": [
+          29,
+          30,
+          31,
+          32
+        ],
+        "cpunch": [
+          33,
+          34,
+          35
+        ],
+        "sweep": [
+          36,
+          37,
+          38
+        ],
+        "jump": [
+          39,
+          40
+        ],
+        "jkick": [
+          41,
+          42,
+          43
+        ],
+        "hitBody": [
+          44,
+          45
+        ],
+        "hitHead": [
+          46,
+          47
+        ],
+        "win": [
+          48,
+          49,
+          50
+        ],
+        "ko": [
+          51,
+          52,
+          53
+        ],
+        "gofio": [
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60
+        ],
+        "teide": [
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67
+        ],
+        "gancho": [
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74
+        ],
+        "pastor": [
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81
+        ],
+        "idleExtra": [
+          82,
+          83
+        ]
+      }
+    },
+    "luchadora": {
+      "color": "Combate - luchadora.png",
+      "mascara": "Combate - luchadora - mascara.png",
+      "luz": "Combate - luchadora - luz.png",
+      "filas": 14,
+      "secuencias": {
+        "idle": [
+          0,
+          1,
+          2
+        ],
+        "walk": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "crouch": [
+          9,
+          10,
+          11
+        ],
+        "block": [
+          12,
+          13,
+          14
+        ],
+        "cblock": [
+          15,
+          16
+        ],
+        "jab": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "cross": [
+          21,
+          22,
+          23,
+          24
+        ],
+        "kick": [
+          25,
+          26,
+          27,
+          28
+        ],
+        "round": [
+          29,
+          30,
+          31,
+          32
+        ],
+        "cpunch": [
+          33,
+          34,
+          35
+        ],
+        "sweep": [
+          36,
+          37,
+          38
+        ],
+        "jump": [
+          39,
+          40
+        ],
+        "jkick": [
+          41,
+          42,
+          43
+        ],
+        "hitBody": [
+          44,
+          45
+        ],
+        "hitHead": [
+          46,
+          47
+        ],
+        "win": [
+          48,
+          49,
+          50
+        ],
+        "ko": [
+          51,
+          52,
+          53
+        ],
+        "gofio": [
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60
+        ],
+        "teide": [
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67
+        ],
+        "gancho": [
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74
+        ],
+        "pastor": [
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81
+        ],
+        "idleExtra": [
+          82,
+          83
+        ]
+      }
+    },
+    "especiales": {
+      "color": "Especiales - atlas 640.png",
+      "mascara": "Especiales - mascara.png",
+      "luz": "Especiales - luz.png",
+      "filas": 6,
+      "secuencias": {
+        "gofio": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "teide": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "gancho": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "pastor": [
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ],
+        "idleChopa": [
+          28
+        ],
+        "idleRival": [
+          29
+        ],
+        "walkChopa": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ]
+      }
+    }
+  }
+}

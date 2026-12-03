@@ -1,0 +1,4 @@
+herramientas/sonda_muros_calle.py -569 -333
+herramientas/sonda_muros_calle.py -583 -303
+herramientas/sonda_muros_calle.py -564 -344
+herramientas/sonda_muros_calle.py -564 -239

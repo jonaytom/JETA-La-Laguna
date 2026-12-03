@@ -1,0 +1,8 @@
+herramientas/foto_arboles_codex.py
+prueba_recorte.py
+prueba_trinidad.py
+audit_obstaculos.py
+prueba_vestuario.py
+prueba_creador.py
+prueba_aspecto_1478.py
+prueba_diario.py

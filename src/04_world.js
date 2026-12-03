@@ -2387,6 +2387,64 @@ function computeDepressionsPart5(ncap, sink, push) {
   for (const ri of DEP.keys()) PARKSIDE.delete(DATA.R[ri]); // v1.2.0: asked before the cuttings were known: ask again (no parking lane down a cutting)
   corrShareDepth(); // v1.2.0
   corrCutFootways(); // v1.2.0: no footway over the cuttings of the corridor zones: both halves of a dual road at one height (04c_corredores.js)
+  depthJoinCaps(); // v1.4.89
+}
+// v1.4.89 (Jonay, 1-dic, Autopista del Norte X −749, Y 248 y X −795, Y 208: «un muro en mitad de la autopista que se puede
+// atravesar… un hueco redondo hundido con muro de piedra»; 3-dic: «arregla también lo del bloque que aparece en medio de la
+// autopista por la confluencia de vías»): a sunk road reached the node where it joins another one still deep (the slip
+// road of the TF-5 by El Coromoto, 2,9 m at the motorway it merges into, which is shallower there), and its cut, round at
+// its end, dug a pit with walls in the middle of the other carriageway. The rule: at each end of a sunk road, no deeper
+// than the shallowest road that joins it there, plus a ~12 % ramp from 3 m before the node
+function depthJoinCaps() {
+  const raw = (d) => (d <= 0 ? 0 : d / 1.12 + 0.5);
+  const byNode = new Map();
+  DATA.R.forEach((r, rj) => {
+    if (r[3] & 6) return;
+    const c = r[4];
+    let s = 0;
+    for (let i = 0; i < c.length; i += 2) {
+      if (i) s += hyp(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
+      const k = Math.round(c[i] * 2) + ',' + Math.round(c[i + 1] * 2);
+      let l = byNode.get(k);
+      if (!l) byNode.set(k, (l = []));
+      l.push([rj, s]);
+    }
+  });
+  let n = 0;
+  const caps = [];
+  for (const ri of DEP.keys()) {
+    const rd = DATA.R[ri];
+    if (rd[0] > 12 || rd[3] & 6) continue;
+    const c = rd[4],
+      L = polyLen(c);
+    for (const [x, z, sEnd] of [
+      [c[0], c[1], 0],
+      [c[c.length - 2], c[c.length - 1], L]
+    ]) {
+      const own = depthOf(ri, sEnd);
+      if (own < 0.6) continue;
+      let lo = Infinity;
+      for (const [rj, s2] of byNode.get(Math.round(x * 2) + ',' + Math.round(z * 2)) || []) {
+        if (rj === ri || DATA.R[rj][0] > 12) continue;
+        lo = Math.min(lo, depthOf(rj, s2));
+      }
+      if (lo === Infinity || own - lo < 0.4) continue;
+      caps.push([ri, sEnd, lo]);
+    }
+  }
+  for (const [ri, sEnd, lo] of caps) {
+    const f0 = DEP.get(ri).slice();
+    DEP.set(ri, [
+      (q) => {
+        let d = 0;
+        for (const f of f0) d = Math.max(d, f(q));
+        return Math.min(d, raw(lo + Math.max(0, Math.abs(q - sEnd) - 3) * 0.12));
+      }
+    ]);
+    n++;
+  }
+  window.__depthCaps = caps.map(([ri, s, lo]) => [ri, Math.round(s), +lo.toFixed(1)]); // (tests)
+  console.log('sunk road ends brought to the depth of the road they join', n);
 }
 // v1.1.9 (rampa del HUC, X 2210, Y 3312: «la boca de la rampa empieza 2 m honda justo donde la cruza la calle de servicio,
 // y el coche cae dentro»): where a street at grade crosses an open sunk road that is still too shallow to pass under it

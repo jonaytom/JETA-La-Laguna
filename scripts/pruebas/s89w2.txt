@@ -1,0 +1,3 @@
+herramientas/foto_sitios.py -613 -274 90 -564 -239 0 -564 -239 90
+herramientas/sonda_fachada_acera.py -598 -181 30
+herramientas/sonda_muros_calle.py -564 -239

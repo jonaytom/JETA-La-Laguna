@@ -91,7 +91,7 @@ function charHumanOpts(c) {
     pants: c.pants,
     hair: c.hair,
     shoes: c.shoes,
-    sole: 0xd62828,
+    // (v1.4.89, Codex: «dejar el fondo negro… reservar el tinte para el empeine»: no red sole)
     height: c.height,
     female: c.female,
     shoeStyle: charGarment(c, 'feet'),

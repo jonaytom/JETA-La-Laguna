@@ -1,0 +1,2 @@
+herramientas/foto_sitios.py -598 -181 20 -598 -181 200
+herramientas/sonda_calles_mandan.py

@@ -1001,7 +1001,7 @@ const SIDEWALK_TYPES = new Set([
   'tertiary_link',
   'living_street'
 ]);
-const FRONT = { lines: null, sw: 1.0 }; // (the pavement: 1 m, SIDEWALK_W in 04_world.js)
+const FRONT = { lines: null, sw: 1.0, fwd: 3.5 }; // (the pavement: 1 m, SIDEWALK_W in 04_world.js; fwd: how far back a facade is brought to the line)
 // (the Av. de La Trinidad keeps its own pavement and arcade rule: streetTrim, 05u_trinidad.js)
 const hasSidewalk = (ri) => SIDEWALK_TYPES.has(RTN[DATA.R[ri][0]]) && !(DATA.R[ri][1] >= 0 && STR[DATA.R[ri][1]] === 'Avenida de La Trinidad');
 function frontLines() {
@@ -1070,6 +1070,23 @@ function frontK(s, x, z) {
   const o = frontLines().get(s.ri + (sd > 0 ? '+' : '-'));
   return { k: half + (o === undefined ? FRONT.sw : o), side: Math.sign(sd) || 1 };
 }
+/** v1.4.89: whether moving the edge p–q to p2–q2 takes it closer to another street piece than it was, and to less than 3 m
+ *  past that street's kerb (k0) */
+function fwdHitsOther(G, ids, s0, p, q, p2, q2) {
+  for (const id of ids) {
+    const s = G.raw[id];
+    if (s === s0 || !s.car || (s.ri === s0.ri && Math.abs(s.ux * s0.ux + s.uz * s0.uz) > 0.97)) continue;
+    const dist = (x, z) => {
+      const u = (x - s.ax) * s.ux + (z - s.az) * s.uz;
+      if (u < -1 || u > s.L + 1) return 1e9;
+      return Math.abs((x - s.ax) * -s.uz + (z - s.az) * s.ux);
+    };
+    const before = Math.min(dist(p[0], p[1]), dist(q[0], q[1])),
+      after = Math.min(dist(p2[0], p2[1]), dist(q2[0], q2[1]));
+    if (after < before - 0.05 && after < s.k0 + 3) return true;
+  }
+  return false;
+}
 function streetsRule(P) {
   if (!P || P.length < 3) return P;
   const G = roadClipGrid();
@@ -1133,7 +1150,9 @@ function streetsRule(P) {
     Q = S;
     did++;
   }
-  // bring forward the walls a little behind the line (up to 1.5 m), so the whole side of the street is in line
+  // bring forward the walls a little behind the line, so the whole side of the street is in line (v1.4.89, Jonay, 3-dic, C. Maya
+  // X −598, Y −181: «los edificios deberían seguir el perímetro de la manzana, no tener unos que sobresalgan de golpe e
+  // irrumpan en la acera»: up to 3,5 m, it was 1,5 m: a facade 2 m back beside one on the line made a step in the street)
   let fwd = 0;
   for (const id of ids) {
     const s = G.raw[id];
@@ -1152,13 +1171,20 @@ function streetsRule(P) {
         u = (mx - s.ax) * s.ux + (mz - s.az) * s.uz;
       if (u < 0 || u > s.L) continue;
       const d = (mx - s.ax) * nx + (mz - s.az) * nz; // (distance on this side)
-      if (d <= k + 0.1 || d > k + 1.5) continue;
+      if (d <= k + 0.1 || d > k + FRONT.fwd) continue;
       // the edge must face the street: the building's middle is further from it
       if ((cx - s.ax) * nx + (cz - s.az) * nz < d) continue;
+      const dd = d - k,
+        p2 = [p[0] - nx * dd, p[1] - nz * dd],
+        q2 = [q[0] - nx * dd, q[1] - nz * dd];
+      // (v1.4.89: with up to 3,5 m, a corner brought forward could reach into the other street of the corner —the Av. de
+      // La Trinidad, X −140, Y 296—: no move that takes the wall closer to another street than 3 m past its kerb)
+      if (fwdHitsOther(G, ids, s, p, q, p2, q2)) continue;
+      // (v1.4.89, auditoría 1.4.89: 17 buildings brought forward onto a carriageway, C. Higueras Don Felipe: none ends on one)
+      if ([p2, q2, [(p2[0] + q2[0]) / 2, (p2[1] + q2[1]) / 2]].some((v) => onClipRoad(G, v[0], v[1]))) continue;
       if (Q === P) Q = P.map((v) => v.slice());
-      const dd = d - k;
-      Q[i] = [p[0] - nx * dd, p[1] - nz * dd];
-      Q[(i + 1) % Q.length] = [q[0] - nx * dd, q[1] - nz * dd];
+      Q[i] = p2;
+      Q[(i + 1) % Q.length] = q2;
       fwd++;
     }
   }

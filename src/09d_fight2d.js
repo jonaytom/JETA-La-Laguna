@@ -420,6 +420,11 @@ const FIGHT2D = (() => {
     });
   }
   function warmFigures(look, nose) {
+    // (v1.4.90: the tinted Blender sprites, ahead too; their images may still be decoding: tried again a few times)
+    if (B2D) {
+      const tryTint = (n) => idle(() => !b2dFor(look, nose) && n > 0 && setTimeout(() => tryTint(n - 1), 400));
+      tryTint(15);
+    }
     const key = JSON.stringify(look) + nose;
     if (SPR.has(key) || PREWARM.has(key)) return;
     if (PREWARM.size >= 8) PREWARM.delete(PREWARM.keys().next().value);
@@ -504,10 +509,148 @@ const FIGHT2D = (() => {
     kick: ['round', ...SPECIALS],
     cpunch: ['cpunch', 'sweep', 'gofio', 'gancho']
   };
+  // ---------------- v1.4.90 (Codex, Blender: «Pelea callejera 2D»; Jonay: «ahora sí tenemos mejora… hemos cambiado el
+  // concepto»): the fighters are the bodies of the 3D game rendered in Blender: El Chopa (the player), an athletic rival
+  // (the other men) and a woman fighter (the women), 54 poses each and the four specials, in atlases of 192×192 cells with
+  // the feet at (96, 180), drawn 1:1 on the 640×360 canvas (half a unit of the 320×180 stage per pixel). Each person's
+  // colours go on with the mask (red skin, green hair, blue top, yellow bottom, magenta shoes) and the light (160 neutral):
+  // RGB = tint · light / 160, once per person before the fight (a few tinted sets kept). Without the data, the drawn ones
+  const B2D = DATA.PELEA2D;
+  const B2D_IMG = new Map(); // file → decoded Image
+  const B2D_TINT = new Map(); // body + colours → { main, sp } tinted canvases
+  function b2dImg(f) {
+    let im = B2D_IMG.get(f);
+    if (!im) {
+      im = new Image();
+      im.src = 'data:image/png;base64,' + B2D.img[f];
+      B2D_IMG.set(f, im);
+    }
+    return im;
+  }
+  // (v1.4.89, auditoría: «la pelea empieza a cargar 3 imágenes al abrirse»: all of them, in the background, while it loads)
+  if (B2D) for (const f in B2D.img) b2dImg(f);
+  const b2dReady = (f) => {
+    const im = b2dImg(f);
+    return im.complete && im.naturalWidth > 0;
+  };
+  /** the atlas of this body with these colours (canvas), or null if its images are not decoded yet */
+  function b2dTinted(A, cols) {
+    // (every one asked for, so they start decoding)
+    if (![A.color, A.mascara, A.luz].map(b2dReady).every(Boolean)) return null;
+    const ci = b2dImg(A.color),
+      w = ci.naturalWidth,
+      h = ci.naturalHeight;
+    const read = (f) => {
+      const c = mkCanvas(w, h),
+        x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(b2dImg(f), 0, 0);
+      return x.getImageData(0, 0, w, h);
+    };
+    const out = read(A.color),
+      mk = read(A.mascara).data,
+      lu = read(A.luz).data,
+      px = out.data;
+    // the five regions by the mask's colour: r g b → index in cols
+    for (let i = 0; i < px.length; i += 4) {
+      if (!mk[i + 3]) continue;
+      const r = mk[i] > 127,
+        g = mk[i + 1] > 127,
+        b = mk[i + 2] > 127;
+      const k = r && g ? 3 : r && b ? 4 : r ? 0 : g ? 1 : b ? 2 : -1;
+      if (k < 0) continue;
+      const t = cols[k],
+        l = lu[i] / 160;
+      px[i] = Math.min(255, ((t >> 16) & 255) * l);
+      px[i + 1] = Math.min(255, ((t >> 8) & 255) * l);
+      px[i + 2] = Math.min(255, (t & 255) * l);
+    }
+    const c = mkCanvas(w, h);
+    c.getContext('2d').putImageData(out, 0, 0);
+    return c;
+  }
+  /** the Blender sprites of a fighter (its body and its colours), or null (then the drawn ones) */
+  function b2dFor(look, nose) {
+    if (!B2D) return null;
+    const M = B2D.mapa.atlas,
+      body = look.female ? 'luchadora' : nose ? 'chopa' : 'rival';
+    const cols = [
+      look.skin ?? 0xd9a47c,
+      look.hair ?? 0x2a1a10,
+      look.jacket ?? look.shirt ?? 0x777777,
+      look.pants ?? 0x2b3a55,
+      look.shoes ?? 0xe8e8e8
+    ].map((c) => new THREE.Color(c).getHex());
+    const key = body + cols.join(',');
+    let T = B2D_TINT.get(key);
+    if (!T) {
+      const main = b2dTinted(M[body], cols),
+        sp = body === 'chopa' ? b2dTinted(M.especiales, cols) : main;
+      if (!main || !sp) return null;
+      T = { body, main, sp, seq: M[body].secuencias, spSeq: body === 'chopa' ? M.especiales.secuencias : M[body].secuencias };
+      B2D_TINT.set(key, T);
+      // (a set is 12 MB of canvas: keep the last four)
+      while (B2D_TINT.size > 4) B2D_TINT.delete(B2D_TINT.keys().next().value);
+    }
+    return T;
+  }
+  /** the cell (canvas, index) of a fighter's current pose in the Blender sprites */
+  function b2dFrame(f, T) {
+    const S = T.seq,
+      at = (seq, k) => seq[Math.max(0, Math.min(seq.length - 1, k))],
+      prog = (t, n) => Math.min(n - 1, Math.floor(t * n));
+    if (f.ko) {
+      f.koAt ??= f.t;
+      return [T.main, at(S.ko, Math.floor((f.t - f.koAt) / 8))];
+    }
+    f.koAt = null;
+    if (st.phase === 'end' && st.winner === f) {
+      f.winAt ??= f.t;
+      return [T.main, at(S.win, Math.floor((f.t - f.winAt) / 10))];
+    }
+    f.winAt = null;
+    if (f.stun > 0) {
+      if (f.block) return [T.main, f.crouch ? at(S.cblock, 1) : at(S.block, 2)];
+      const seq = f.hitLv === 'high' ? S.hitHead : S.hitBody;
+      return [T.main, at(seq, f.stun > (f.stun0 || 18) / 2 ? 0 : 1)];
+    }
+    if (f.mv) {
+      const M = MOVES[f.mv],
+        tot = M.su + M.ac + M.re;
+      if (SPECIALS.includes(f.mv)) {
+        const sq = T.spSeq[f.mv];
+        if (M.spin) {
+          // (the Teide kick: the take-off, the five turning views over and over, the landing)
+          if (f.mt <= M.su) return [T.sp, sq[0]];
+          if (f.mt <= M.su + M.ac) return [T.sp, sq[1 + (Math.floor((f.mt - M.su) / 3) % 5)]];
+          return [T.sp, sq[6]];
+        }
+        return [T.sp, sq[prog(f.mt / tot, sq.length)]];
+      }
+      const sq = S[f.mv];
+      if (!sq) return null;
+      // (the frame of the contact, the second, while the hit is active; the run-up before, the recovery after)
+      if (f.mt <= M.su) return [T.main, sq[0]];
+      if (f.mt <= M.su + M.ac) return [T.main, sq[1]];
+      return [T.main, at(sq, 2 + prog((f.mt - M.su - M.ac) / Math.max(1, M.re), sq.length - 2))];
+    }
+    if (f.y < GROUND) return [T.main, f.vy < 0 ? S.jump[0] : S.jump[1]];
+    if (f.crouch) return [T.main, f.block ? at(S.cblock, 1) : at(S.crouch, 2)];
+    if (f.block) return [T.main, at(S.block, 2)];
+    if (Math.abs(f.vx) > 0.1) {
+      // (the walking cycle follows the distance walked, so the foot on the ground stays put; backwards, the other way)
+      const k = Math.floor((f.walkD || 0) / 4);
+      return [T.main, S.walk[((k % 6) + 6) % 6]];
+    }
+    return [T.main, S.idle[Math.floor(f.t / 20) % S.idle.length]];
+  }
   function mkFighter(o, x, dir) {
     return {
       name: o.name,
       spr: spritesFor(o.look, !!o.nose),
+      b2d: b2dFor(o.look, !!o.nose), // (v1.4.90: the Blender sprites)
+      look: o.look,
+      nose: !!o.nose,
+      walkD: 0,
       x,
       y: GROUND,
       vx: 0,
@@ -745,6 +888,7 @@ const FIGHT2D = (() => {
   }
   function stepFighter(f, o, inp) {
     f.t++;
+    f.walkD += f.vx * f.dir; // (v1.4.90: for the walking cycle of the Blender sprites)
     if (f.inv > 0) f.inv--;
     if (f.ko) {
       f.vy += 0.35;
@@ -898,6 +1042,8 @@ const FIGHT2D = (() => {
     o.block = false;
     o.hp -= Math.round((M.dmg || 10) * f.deal * o.recv);
     o.stun = M.hs || 18;
+    o.stun0 = o.stun; // (v1.4.90: the reaction of the Blender sprites: to the head or to the body)
+    o.hitLv = M.lv;
     o.mv = null;
     o.vx = dir * (M.kd ? 3.2 : 2.0);
     if (M.kd) {
@@ -1039,11 +1185,25 @@ const FIGHT2D = (() => {
     }
     // fighters
     for (const f of [st.a, st.b]) {
+      // (if its images were still decoding when the fight began, the Blender sprites come in as soon as they are ready)
+      if (!f.b2d && B2D && st.frame % 20 === 0) f.b2d = b2dFor(f.look, f.nose);
+      const fr = f.b2d && b2dFrame(f, f.b2d);
+      cx.fillStyle = 'rgba(0,0,0,0.35)';
+      cx.fillRect(Math.round(f.x - 11), GROUND - 2, 22, 4);
+      if (fr) {
+        // (v1.4.90: the Blender sprite 1:1 on the 640×360 canvas: a 192 px cell is 96 units, its feet at (96, 180))
+        const [img, i] = fr;
+        cx.save();
+        cx.translate(Math.round(f.x * R) / R, Math.round(f.y * R) / R);
+        cx.scale(f.dir < 0 ? -1 : 1, 1);
+        if (f.stun > 0 && !f.block && st.frame % 4 < 2) cx.globalAlpha = 0.85;
+        cx.drawImage(img, (i % 6) * 192, Math.floor(i / 6) * 192, 192, 192, -48, -90, 96, 96);
+        cx.restore();
+        continue;
+      }
       const s = f.spr[poseOf(f)];
       const w = s.width,
         h = s.height;
-      cx.fillStyle = 'rgba(0,0,0,0.35)';
-      cx.fillRect(Math.round(f.x - 11), GROUND - 2, 22, 4);
       cx.save();
       cx.translate(Math.round(f.x), Math.round(f.y));
       const Mv = f.mv && MOVES[f.mv];
@@ -1053,8 +1213,22 @@ const FIGHT2D = (() => {
       cx.drawImage(s, -Math.round(w / 2), -h + 2 * R);
       cx.restore();
     }
-    // projectiles: balls of gofio
-    for (const p of st.proj) {
+    // projectiles: balls of gofio (v1.4.90: Codex's effect, 96×48 cells with the pivot at (70, 24): three charges, the ball
+    // in flight and the burst)
+    const fxImg = B2D && b2dReady('Bola de gofio - efecto.png') ? b2dImg('Bola de gofio - efecto.png') : null;
+    if (fxImg) {
+      const cell = (k, x, y, d) => {
+        cx.save();
+        cx.translate(Math.round(x * R) / R, Math.round(y * R) / R);
+        cx.scale(d < 0 ? -1 : 1, 1);
+        cx.drawImage(fxImg, k * 96, 0, 96, 48, -35, -12, 48, 24);
+        cx.restore();
+      };
+      for (const f of [st.a, st.b])
+        if (f.mv === 'gofio' && f.mt <= MOVES.gofio.su) cell(Math.min(2, Math.floor((f.mt / MOVES.gofio.su) * 3)), f.x + f.dir * 22, f.y - 56, f.dir);
+      for (const p of st.proj) cell(p.dead ? 4 : 3, p.x, p.y, Math.sign(p.vx) || 1);
+    }
+    for (const p of fxImg ? [] : st.proj) {
       const r = 6 + Math.sin(p.t * 0.6);
       cx.fillStyle = '#e8d8a8';
       cx.beginPath();

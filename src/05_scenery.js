@@ -485,6 +485,8 @@ function buildTreesBlender(types, o, col) {
       .slice(0, 12)
       .map((t) => [Math.round(t[0]), Math.round(t[1]), t[3]])
   };
+  // v1.4.89: Codex's trees, three levels by distance (?arbolesviejos=1: the old ones, to compare)
+  if (DATA.VEG && !/[?&]arbolesviejos=1/.test(location.search)) return buildTreesVeg(types, o, col);
   const bark = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
     leaf = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, flatShading: true, side: THREE.DoubleSide });
   ARB_KINDS.forEach((k, ti) => {
@@ -517,6 +519,108 @@ function buildTreesBlender(types, o, col) {
     });
     if (lo) cm.userData.lo = lo; // far crowns with few triangles (05w_optimiza.js)
     tm.userData.lo = arbTrunkLo(trunk); // and far trunks: a plain 5-sided post
+  });
+}
+// v1.4.89 (Codex, «Vegetación aprobada y niveles de distancia»; Jonay: «hay versiones para usar según distancia para evitar
+// caídas de fps, intenta que no afecte demasiado al rendimiento»): each kind in three levels, near, middle and far (three
+// crossed cards of the far atlas; the street tree, a light 3D one), each level up to three pieces by material: vc (colour
+// per vertex: trunks, branches, rosettes), leaf (the leaf atlas, alpha cut, both faces) and far (the far atlas). One
+// InstancedMesh per kind and material, with its geometry for each level (userData.levels, null: nothing at that level) and
+// the two distances where the level changes (userData.lod): batchTrees and treeLOD (05w_optimiza.js) pick it tree by tree.
+// The heavy kinds (the pine, the palm and the big drago: 14 000–21 000 triangles near) change sooner
+const VEG = { mats: null, geo: new Map() };
+function vegGeo(d, mat) {
+  const g = new THREE.BufferGeometry(),
+    P = new Int16Array(HUM.bin(d.p)),
+    pos = new Float32Array(P.length);
+  for (let i = 0; i < P.length; i++) pos[i] = P[i] / 1000;
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  if (d.c) {
+    const C = new Uint8Array(HUM.bin(d.c)),
+      col = new Float32Array(C.length);
+    for (let i = 0; i < C.length; i++) col[i] = Math.pow(C[i] / 255, 2.2); // (sRGB → linear)
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  }
+  if (d.uv)
+    g.setAttribute(
+      'uv',
+      new THREE.BufferAttribute(
+        Float32Array.from(new Uint16Array(HUM.bin(d.uv)), (v) => v / 65535),
+        2
+      )
+    );
+  const I = new Uint32Array(HUM.bin(d.i));
+  g.setIndex(new THREE.BufferAttribute(P.length / 3 < 65536 ? Uint16Array.from(I) : I, 1));
+  if (mat === 'far') {
+    // (the cards carry their light in the atlas: lit from above, the same from every side)
+    const n = new Float32Array(pos.length);
+    for (let i = 1; i < n.length; i += 3) n[i] = 1;
+    g.setAttribute('normal', new THREE.BufferAttribute(n, 3));
+  } else g.computeVertexNormals();
+  g.computeBoundingSphere();
+  return g;
+}
+function vegMats() {
+  if (VEG.mats) return VEG.mats;
+  const tex = (b64) => {
+    const t = new THREE.TextureLoader().load('data:image/png;base64,' + b64);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  };
+  VEG.mats = {
+    vc: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }),
+    leaf: new THREE.MeshStandardMaterial({ map: tex(DATA.VEG.atlas.leaf), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 }),
+    far: new THREE.MeshStandardMaterial({ map: tex(DATA.VEG.atlas.far), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1 })
+  };
+  return VEG.mats;
+}
+/** v1.4.89: the pieces of a shrub of Codex's (boxwood, bougainvillea, yellow flowers) at its middle level, as
+ *  [geometry, material] (its stems and leaves in colour per vertex, its leaf clusters on the leaf atlas); null without it */
+function vegSeto(k) {
+  const K = DATA.VEG && DATA.VEG.kinds[k];
+  if (!K || !K.mid) return null;
+  const M = vegMats();
+  return Object.entries(K.mid).map(([m, d]) => [vegGeo(d, m), M[m]]);
+}
+function buildTreesVeg(types, o, col) {
+  window.__arb = { n: types.map((l) => l.length), tris: {}, veg: true, dragos: [] };
+  const M = vegMats();
+  ARB_KINDS.forEach((k, ti) => {
+    const list = types[ti],
+      K = DATA.VEG.kinds[k];
+    if (!list || !list.length || !K) return;
+    const lv = ['near', 'mid', 'far'].map((l) => K[l] || {}),
+      heavy = ((K.near && K.near.vc && K.near.vc.tris) || 0) > 8000,
+      lod = k === 'gen' ? [30, 90] : heavy ? [18, 55] : [35, 100];
+    window.__arb.tris[k] = [lv.map((L) => Object.values(L).reduce((s, p) => s + p.tris, 0)), list.length, lod];
+    // the placement of each tree, the same for all its pieces
+    const mats = list.map((t) => {
+      o.position.set(t[0], heightAt(t[0], t[1]), t[1]);
+      o.rotation.y = Math.random() * 6.28;
+      o.scale.setScalar(t[3]);
+      o.updateMatrix();
+      return o.matrix.clone();
+    });
+    const tint = list.map(() => 0.88 + Math.random() * 0.24);
+    const drago = ti >= 4;
+    list.forEach((t) => COL.addCirc(t[0], t[1], (ti === 3 ? 0.3 : drago ? [0.45, 0.65, 1.0][ti - 4] : ti === 1 ? 0.6 : 0.45) * t[3]));
+    for (const m of ['vc', 'leaf', 'far']) {
+      const levels = lv.map((L) => (L[m] ? vegGeo(L[m], m) : null));
+      const first = levels.find(Boolean);
+      if (!first) continue;
+      const im = new THREE.InstancedMesh(first, M[m], list.length);
+      mats.forEach((mx, i) => {
+        im.setMatrixAt(i, mx);
+        if (m !== 'vc') im.setColorAt(i, col.setScalar(tint[i]));
+      });
+      im.castShadow = m !== 'far';
+      im.receiveShadow = true;
+      im.userData.tree = true;
+      im.userData.levels = levels;
+      im.userData.lod = lod;
+      scene.add(im);
+    }
   });
 }
 // a far trunk: a 5-sided post as tall as the trunk's first 3/4 and as thick as its foot

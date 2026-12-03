@@ -3,6 +3,46 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.89 — 2026-12-03 — Alpha 1.4.89: muros solo en los solares de verdad, fachadas en línea y la revisión de vestuario de Codex
+
+- **Manzanas cerradas, regla nueva de los muros** (Jonay: «busco que no queden huecos por los que colarse dentro de manzanas… siempre los muros enrasados con las fachadas… la excepción es una entrada definida por un camino, callejuela o portal»; «no para ponerlos delante de la iglesia»):
+  - Una rejilla de 1 m del casco y la ciudad densa marca qué es calle, acera, plaza o parque, qué es edificio y qué queda dentro.
+  - Un trozo que queda dentro y que está rodeado sobre todo por casas es el interior de una manzana, y se cierra.
+  - Cada calle que lo toca lleva un muro de 2,5 m sobre su línea de fachadas, recto y a haz de las casas, que se mete 0,6 m en la casa o el muro de cada extremo.
+  - No hay muro donde hay una casa hasta 10 m detrás (patios delanteros, el atrio de La Concepción), ni a lo largo de caminos, callejones y pasos de servicio, que son las entradas.
+  - Frente a plazas y parques, el muro sigue su borde.
+  - Resultado: 1.982 interiores de manzana cerrados con unos 3.750 tramos de muro, que sustituyen a los muros de solar de antes. Con esto, el muro de la calle San Antonio sigue por la esquina de la zona peatonal de La Concepción hasta el siguiente edificio.
+  - Se calcula al cargar, en unos 0,9 s.
+- **Árboles nuevos de Codex, en tres niveles por distancia** (Jonay: «hay versiones para usar según distancia para evitar caídas de fps»):
+  - Los siete árboles del juego (laurel de Indias, palmera canaria, pino canario, árbol de calle y los tres dragos) son los de Codex, con hojas de verdad (un atlas con transparencia).
+  - Cada árbol cambia de nivel con la distancia: de cerca, el modelo completo; a media distancia, uno más ligero; de lejos, tres planos cruzados con su foto (el árbol de calle, una copa 3D ligera).
+  - Los pesados (pino, palmera y drago grande: 14.000–21.000 triángulos de cerca) pasan a media distancia a los 18 m y a planos a los 55 m; el resto, a los 35 m y a los 100 m (el árbol de calle, a los 30 m y a los 90 m), según la distancia de dibujado.
+  - Todos van en el mismo lote por material que antes, sin llamadas de dibujo nuevas; las sombras salen del nivel medio, y de lejos no hay.
+  - `?arbolesviejos=1` pone los de antes, para comparar.
+  - Exportador: `tools/blender/exportar_vegetacion_codex.py` → `data/vegetacion.json`. Las jardineras y las hierbas nuevas ya están exportadas, pero aún no están en el juego.
+- **Pelea callejera con los luchadores de Blender** (Codex; Jonay: «ahora sí tenemos mejora… hemos cambiado el concepto»):
+  - Los luchadores son los cuerpos del juego renderizados en Blender: El Chopa, un rival atlético para los hombres y una luchadora para las mujeres, cada uno con 54 poses (guardia, paso, agacharse, bloqueos, puñetazos, patadas, barrido, salto, reacciones, victoria y KO) y los cuatro especiales.
+  - Se pintan 1:1 en el lienzo de 640 × 360, nítidos.
+  - Cada persona lleva sus colores de piel, pelo, ropa y calzado, teñidos con las máscaras de Codex antes de la pelea.
+  - El paso sigue la distancia andada, para que el pie apoyado no patine.
+  - La reacción va a la cabeza o al cuerpo según el golpe.
+  - La bola de gofio, también de Codex: se ve cómo se carga en la mano y la bola es más grande.
+- **Jardineras y hierba nuevas** (Codex):
+  - El boj, la buganvilla y la flor amarilla de las jardineras, a su nivel medio.
+  - La hierba verde, la seca y el matojo van en 3D cerca de la cámara (las nueve celdas de 40 m de alrededor) y en tarjetas planas más allá. Sale más barata que antes, cuando eran todas en 3D hasta 110 m.
+- **El foso y el muro en mitad de la autopista junto al Coromoto** (Jonay: «el bloque que aparece en medio de la autopista por la confluencia de vías»): el ramal de enlace llegaba 2,9 m hondo al cruce con la autopista y su corte, redondo al final, cavaba un pozo con muro dentro de la calzada. Regla nueva para todo el mapa: una calle hundida no llega a un cruce más honda que la calle más alta que se une allí, y sube con una rampa del 12 % (7 extremos corregidos). El foso de ese sitio, en concreto, lo hacen los cortes de los corredores, con su propio fondo: queda para el repaso de túneles y puentes.
+- **Fachadas en línea** (Jonay: «los edificios deberían seguir el perímetro de la manzana, no tener unos que sobresalgan de golpe»): una fachada hasta 3,5 m más atrás que la línea de la calle se adelanta hasta ella (antes, hasta 1,5 m). Así no quedan escalones como el de la calle Maya.
+- **Revisión de vestuario de Codex**:
+  - Las cadenas, el kilt y el bikini, exportados de nuevo en la postura de reposo. Los anteriores salían ya posados y el juego los animaba dos veces. El exportador ya pone los esqueletos en reposo antes de leer.
+  - El kilt tiene la cintura 4–5 cm más alta.
+  - El cordón del bikini va más bajo.
+  - La falda de siempre, reajustada en las siete tallas para que no la atraviese el muslo.
+  - Gorras ajustadas a cada cuerpo, con el pelo aplastado debajo (largo, con raya, rapado y moños) en lugar de quitarlo.
+- **Barrido de posturas de Codex**: 13 prendas reajustadas en las tallas donde cruzaban menos el cuerpo al moverse (camiseta, vaqueros, tirantes, bikini, cadenas, kilt, pantalón corto). Deportivas con la puntera continua y tacones con la puntera fina. La suela es negra, como en Blender, y el tinte va solo en el empeine (antes, la del protagonista era roja).
+- **Datos de la versión web en varios archivos**: Cloudflare no admite archivos de más de 25 MiB, y `datos/mapa.js` llegaba a 31 MB. Ahora se reparte en `mapa.js`, `personajes.js`, `coches.js`, `vegetacion.js`, `pelea.js` y `motos.js` (el mayor, 9,8 MB).
+- **Límite de FPS**: la nota «tu pantalla: 60 Hz» va a la derecha del control y ya no lo desplaza.
+- Herramientas nuevas: `sonda_aro_pies.py`, `foto_aro_pies.py`, `sonda_fachada_acera.py`, `sonda_edificios_cerca.py`, `foto_sitios.py`.
+
 ## 1.4.88 — 2026-12-02 — Alpha 1.4.88: ropa de verano, gorras y la falda sentada en moto, de Codex
 
 - **Ropa de verano** (encargo de Codex, Blender; Jonay: «leggins y bikini para chicas, kilt y cadenas para hombre»): bikini y leggings para ella; kilt escocés y cadenas de oro (van sin camiseta, como prenda de arriba) para él, en las siete tallas. Se eligen en el creador de personaje y en la tienda de ropa. El kilt aún es de un solo color (falta el cuadro escocés).

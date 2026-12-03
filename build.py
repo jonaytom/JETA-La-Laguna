@@ -84,9 +84,20 @@ for body in D['HUM']['bodies'].values(): body.pop('morph', None)
 D['ROPA']=json.load(open('data/vestuario.json',encoding='utf-8'))
 # v1.4.88: the summer clothes of Codex (bikini, leggings, kilt, gold chains: tools/blender/exportar_prendas_codex.py)
 D['GORRA']=json.load(open('data/gorra_codex.json',encoding='utf-8')) if os.path.exists('data/gorra_codex.json') else None  # v1.4.88: Codex's cap (tools/blender/exportar_gorra_codex.py)
+D['GORRA2']=json.load(open('data/gorra_pelo_codex.json',encoding='utf-8')) if os.path.exists('data/gorra_pelo_codex.json') else None  # v1.4.89: Codex's caps by body and the hair pressed under them
 D['ROPA2']=json.load(open('data/vestuario_codex.json',encoding='utf-8')) if os.path.exists('data/vestuario_codex.json') else None
 # v1.3.0: the trees made in Blender (tools/blender/arboles_blender.py + exportar_arboles.py): trunk, crown and far crown per kind
+D['VEG']=json.load(open('data/vegetacion.json',encoding='utf-8')) if os.path.exists('data/vegetacion.json') else None  # v1.4.89: Codex's trees in three levels by distance (tools/blender/exportar_vegetacion_codex.py)
 D['ARB']=json.load(open('data/arboles.json',encoding='utf-8')) if os.path.exists('data/arboles.json') else None
+# v1.4.90: the 2D street fight drawn from Blender by Codex (data/pelea2d: atlases of colour, mask and light, the map of sprites)
+def _pelea2d():
+    import base64 as _b64
+    d = 'data/pelea2d'
+    if not os.path.exists(d): return None
+    m = json.load(open(d + '/Combate 2D - mapa de sprites.json', encoding='utf-8'))
+    img = {f: _b64.b64encode(open(d + '/' + f, 'rb').read()).decode('ascii') for f in sorted(os.listdir(d)) if f.endswith('.png')}
+    return {'mapa': m, 'img': img}
+D['PELEA2D']=_pelea2d()
 D['VIRGEN']=json.load(open('data/virgen.json',encoding='utf-8')) if os.path.exists('data/virgen.json') else None  # v1.4.54: la Virgen de la Milagrosa (Blender)
 # v1.3.3: barrancos and slopes from the IGN 5 m DEM where the game's 16 m relief was furthest off (data/terreno_mdt.json:
 # cell indexes of the heightmap and the change in decimetres; made with tests/herramientas/mdt_zonas.py from data/mdt/)
@@ -132,12 +143,19 @@ def make_folder():
     shutil.rmtree(J, ignore_errors=True)
     for d in ('js', 'datos', 'lib', 'lanzador'): os.makedirs(os.path.join(G, d))
     s = make('./lib/three.module.min.js', False)
-    s = s.replace('<script id="mapdata" type="application/json">' + data + '</script>', '<script src="datos/mapa.js"></script><script src="datos/motos.js"></script>', 1)
+    # v1.4.89 (Cloudflare no admite archivos de más de 25 MiB: datos/mapa.js llegó a 31 MB): the data in several files by use
+    GROUPS = {'personajes': ('HUM', 'ROPA', 'ROPA2', 'TACON', 'FALDA', 'GORRA', 'GORRA2'), 'coches': ('CM',), 'vegetacion': ('VEG', 'ARB'), 'pelea': ('PELEA2D',)}
+    tags = '<script src="datos/mapa.js"></script>' + ''.join('<script src="datos/%s.js"></script>' % g for g in GROUPS) + '<script src="datos/motos.js"></script>'
+    s = s.replace('<script id="mapdata" type="application/json">' + data + '</script>', tags, 1)
     s = s.replace('<script type="module">\n' + js + '\n</script>', '<script type="module" src="js/juego.js"></script>', 1)
     assert 'datos/mapa.js' in s and 'js/juego.js' in s, 'make_folder: la plantilla ha cambiado'
     open(os.path.join(G, 'index.html'), 'w', encoding='utf-8').write(s)
-    map_data = json.dumps({k: v for k, v in D.items() if k != 'MOTO'}, separators=(',', ':'), ensure_ascii=False)
+    grouped = {k for ks in GROUPS.values() for k in ks}
+    map_data = json.dumps({k: v for k, v in D.items() if k != 'MOTO' and k not in grouped}, separators=(',', ':'), ensure_ascii=False)
     open(os.path.join(G, 'datos', 'mapa.js'), 'w', encoding='utf-8').write('window.__MAPDATA = ' + map_data + ';\n')
+    for g, ks in GROUPS.items():
+        part = json.dumps({k: D[k] for k in ks if k in D}, separators=(',', ':'), ensure_ascii=False)
+        open(os.path.join(G, 'datos', g + '.js'), 'w', encoding='utf-8').write('Object.assign(window.__MAPDATA, ' + part + ');\n')
     open(os.path.join(G, 'datos', 'motos.js'), 'w', encoding='utf-8').write('window.__MAPDATA.MOTO = ' + json.dumps(moto_data, separators=(',', ':')) + ';\n')
     # the game in one module (all src/ files share one scope), with a line-by-line source map back to src/
     files = sorted(glob.glob('src/*.js')); parts = []; maps = []; B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'

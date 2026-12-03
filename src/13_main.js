@@ -781,7 +781,9 @@ function measureScreenHz(now) {
 function fpsLabel() {
   const v = +$('fpscap').value,
     hz = SCREEN_HZ.hz;
-  $('fpsv').textContent = hz && v > hz ? `${v} (tu pantalla: ${hz} Hz)` : String(v);
+  // (v1.4.89, Jonay: «al poner la aclaración desplazas el control deslizante… ponla a la derecha del control»)
+  $('fpsv').textContent = String(v);
+  $('fpshz').textContent = hz && v > hz ? `tu pantalla: ${hz} Hz` : '';
 }
 const cityFrameDue = makeFrameGate(() => fpsCap('city')); // v1.4.44: the Opciones bar (SETTINGS.fps); 30 on phones by default
 function loop(now = performance.now()) {
@@ -1615,7 +1617,13 @@ window.__dbg = {
         motorSynthSets,
         handMade,
         humanAtlas,
-        humanAtlasHeels
+        humanAtlasHeels,
+        frontK,
+        hasSidewalk,
+        solarWhy,
+        MANZ,
+        TREES,
+        TREEB
       }
     : {}), // (only for the tests: foto_baliza.py, sonda_peds_isla.py, prueba_motor_grabado.py, prueba_danos_coche.py…)
   VMODELS,

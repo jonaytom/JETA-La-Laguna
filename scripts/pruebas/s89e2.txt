@@ -1,0 +1,2 @@
+herramientas/sonda_muros_calle.py -613 -274
+herramientas/foto_sitios.py -600 -285 0 -569 -333 0

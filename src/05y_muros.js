@@ -321,16 +321,21 @@ function solarCtx() {
 // para tapar huecos»; Calle San Antonio X −632, Y −243: «los muros deberían ir a ras con la casa, no dejar eso entre la casa
 // y el muro»): a house up to 4 m behind the wall's line is a house set back, not a plot; SOLAR_BK says how far behind it
 // stands, so the wall that ends beside it goes on back to its facade (no gap to walk through)
+// v1.4.89 (Jonay, 3-dic, C. Hermanos Marrero X −569, Y −333, delante de La Concepción: «¿qué regla hace que aparezca un muro
+// aquí? Los muros eran para cerrar espacios entre edificios… no para ponerlos delante de la iglesia y otros edificios»;
+// X −564, Y −239: «el muro debería ir a haz de las casas, no por delante»): the facade is found every 0,3 m (it was every
+// 1,2 m), and a house further back, up to 10 m behind (R), is a house with a front yard or an atrium, not a plot: no wall
 let SOLAR_BK = 0;
 function solarWhy(x, z, nx, nz, ri) {
   const S = solarCtx();
   if (!denseTown(x, z)) return 'D';
-  for (const k of [0, 1.2, 2.4, 3.2, 4]) {
+  for (let k = 0; k <= 4.01; k += 0.3) {
     if (inAnyBuilding(x + nx * k, z + nz * k)) {
       SOLAR_BK = k;
       return 'B';
     }
   }
+  for (let k = 5; k <= 10; k += 1) if (inAnyBuilding(x + nx * k, z + nz * k)) return 'R';
   if (onCarriagewayEarly(x, z, 0.2)) return 'C';
   if (onAnyPaved(x + nx * 1.5, z + nz * 1.5, 0.3)) return 'P';
   if (S.inOpen(x + nx * 2, z + nz * 2)) return 'O';
@@ -361,6 +366,286 @@ function solaresWhy(ri) {
     }
     out[sd > 0 ? 'izq' : 'der'] = { s, desde: pts[0], hasta: pts[pts.length - 1] };
   }
+  return out;
+}
+// v1.4.89 (Jonay, 3-dic: «busco que no queden huecos por los que colarse dentro de manzanas y que corras por la cara interior
+// de los edificios»; «el giro con la zona peatonal frente a La Concepción no sigue hasta unir con el siguiente edificio… la
+// manzana debe quedar cerrada»): the blocks are closed, whatever street they face. In the dense town, a 1 m grid marks what
+// is street (the carriageway and its pavement, pedestrian streets, paths, squares, parks, car parks), what is a building and
+// what is left (the inside of the blocks, the plots). Each piece of what is left that is mostly surrounded by buildings (a
+// block's inside; a leftover of a wide square is mostly surrounded by street) and goes more than 10 m in from the street
+// (less is a front yard or the atrium of a church: Jonay, «no para ponerlos delante de la iglesia») gets a wall wherever it
+// touches the street: the wall closes the block from one building to the next, on its line
+const MANZ = { cs: 1, tile: 32, walls: 0, pieces: 0 };
+function manzanasCerradas() {
+  const t0 = performance.now(),
+    T = MANZ.tile,
+    tiles = new Map(),
+    key = (a, b) => a * 100003 + b;
+  // the domain: the 32 m tiles of the dense town
+  denseTown(0, 0);
+  for (const k of DENSE.keys()) {
+    const a = Math.round(k / 100003),
+      b = k - a * 100003;
+    for (let i = -2; i <= 2; i++)
+      for (let j = -2; j <= 2; j++) {
+        const x0 = (a + i) * 30,
+          z0 = (b + j) * 30;
+        for (let ta = Math.floor(x0 / T); ta <= Math.floor((x0 + 29) / T); ta++)
+          for (let tb = Math.floor(z0 / T); tb <= Math.floor((z0 + 29) / T); tb++) {
+            const tk = key(ta, tb);
+            if (tiles.has(tk)) continue;
+            if (!denseTown(ta * T + T / 2, tb * T + T / 2)) {
+              tiles.set(tk, null);
+              continue;
+            }
+            tiles.set(tk, new Uint8Array(T * T).fill(1)); // 1 left (inside of a block), 2 building, 3 street, 5 a way in (6, 7: reached)
+          }
+      }
+  }
+  for (const [k, v] of tiles) if (!v) tiles.delete(k);
+  const get = (x, z) => {
+    const t = tiles.get(key(Math.floor(x / T), Math.floor(z / T)));
+    return t ? t[(z - Math.floor(z / T) * T) * T + (x - Math.floor(x / T) * T)] : 0;
+  };
+  const set = (x, z, v) => {
+    const t = tiles.get(key(Math.floor(x / T), Math.floor(z / T)));
+    if (t) t[(z - Math.floor(z / T) * T) * T + (x - Math.floor(x / T) * T)] = v;
+  };
+  // a polygon (flat x, z list) filled with v (the cells whose centre is inside)
+  const fillPoly = (c, v, only) => {
+    let x0 = 1e9,
+      x1 = -1e9,
+      z0 = 1e9,
+      z1 = -1e9;
+    for (let i = 0; i < c.length; i += 2) {
+      x0 = Math.min(x0, c[i]);
+      x1 = Math.max(x1, c[i]);
+      z0 = Math.min(z0, c[i + 1]);
+      z1 = Math.max(z1, c[i + 1]);
+    }
+    if (x1 - x0 > 800 || z1 - z0 > 800) return;
+    for (let z = Math.floor(z0); z <= Math.ceil(z1); z++) {
+      const zc = z + 0.5,
+        xs = [];
+      for (let i = 0, j = c.length - 2; i < c.length; j = i, i += 2) {
+        const zi = c[i + 1],
+          zj = c[j + 1];
+        if (zi > zc !== zj > zc) xs.push(c[i] + ((zc - zi) * (c[j] - c[i])) / (zj - zi));
+      }
+      xs.sort((p, q) => p - q);
+      for (let k = 0; k + 1 < xs.length; k += 2)
+        for (let x = Math.ceil(xs[k] - 0.5); x + 0.5 <= xs[k + 1]; x++) {
+          const g = get(x, z);
+          if (g && (!only || g === only)) set(x, z, v);
+        }
+    }
+  };
+  // streets: each piece as a band up to the facade line of each side (Jonay: «siempre los muros enrasados con las fachadas
+  // de los edificios de la manzana»: half the way + its pavement as the buildings were fitted to it, frontLines,
+  // 04b_recorte.js; + 0,3 m without pavement), not the bridges and tunnels. The paths, alleys and service ways are the
+  // ways into a block (Jonay: «la excepción es que a la manzana haya una entrada definida por un camino o callejuela o un
+  // portal; por ahí sí se podrá entrar»): marked apart (5), no wall along them
+  const FL = frontLines(),
+    INWAY = new Set(['footway', 'path', 'steps', 'service', 'cycleway']);
+  DATA.R.forEach((rd, ri) => {
+    if (rd[3] & 6 || RTN[rd[0]] === 'track') return;
+    const c = rd[4],
+      sw = rd[0] <= 12 && hasSidewalk(ri),
+      hp = rd[2] / 2 + (sw ? (FL.get(ri + '+') ?? SIDEWALK_W) : 0.3),
+      hm = rd[2] / 2 + (sw ? (FL.get(ri + '-') ?? SIDEWALK_W) : 0.3),
+      half = Math.max(hp, hm),
+      code = INWAY.has(RTN[rd[0]]) ? 5 : 3;
+    for (let i = 0; i + 3 < c.length; i += 2) {
+      const ax = c[i],
+        az = c[i + 1],
+        bx = c[i + 2],
+        bz = c[i + 3],
+        L = hyp(bx - ax, bz - az);
+      if (L < 0.05) continue;
+      if (!tiles.has(key(Math.floor(ax / T), Math.floor(az / T))) && !tiles.has(key(Math.floor(bx / T), Math.floor(bz / T)))) continue;
+      const ux = (bx - ax) / L,
+        uz = (bz - az) / L;
+      for (let z = Math.floor(Math.min(az, bz) - half); z <= Math.ceil(Math.max(az, bz) + half); z++)
+        for (let x = Math.floor(Math.min(ax, bx) - half); x <= Math.ceil(Math.max(ax, bx) + half); x++) {
+          const px = x + 0.5 - ax,
+            pz = z + 0.5 - az,
+            u = Math.max(0, Math.min(L, px * ux + pz * uz)),
+            g = get(x, z);
+          if (g && g !== 3 && hyp(px - ux * u, pz - uz * u) <= (px * -uz + pz * ux > 0 ? hp : hm)) set(x, z, code);
+        }
+    }
+  });
+  // squares, parks, playgrounds, pitches, car parks, cemeteries: street (gardens and grass are often inside the blocks)
+  const pub = new Set(['park', 'pitch', 'playground', 'parking', 'square', 'sports', 'cemetery']);
+  for (const a of DATA.A) if (pub.has(DATA.AT[a[0]]) && a[2].length >= 6) fillPoly(a[2], 4); // (4: an open area)
+  const MAXCODE = 5; // (the ways in)
+  // buildings (as built: clipped by the streets) over everything
+  for (const b of DATA.B) if (b[6] && b[6].length >= 6) fillPoly(b[6], 2);
+  // the pieces left: flood fill; a piece is a block's inside when buildings are at least 35 % of its edge, it does not reach
+  // the edge of the dense town (the country) and it is not a crumb (under 12 m²)
+  // (the cells of a piece are marked 6 as they are reached: no set of visited cells; a stack of numbers, no arrays)
+  const edges = [],
+    DX = [1, -1, 0, 0],
+    DZ = [0, 0, 1, -1];
+  let SX = new Int32Array(4096),
+    SZ = new Int32Array(4096);
+  for (const [tk, arr] of tiles) {
+    const ta = Math.round(tk / 100003),
+      tb = tk - ta * 100003;
+    for (let i = 0; i < T * T; i++) {
+      if (arr[i] !== 1) continue;
+      arr[i] = 6;
+      SX[0] = ta * T + (i % T);
+      SZ[0] = tb * T + Math.floor(i / T);
+      let n = 1,
+        nB = 0,
+        nS = 0,
+        open = false;
+      const cut = [];
+      for (let q = 0; q < n && n < 60000; q++) {
+        const x = SX[q],
+          z = SZ[q];
+        for (let d = 0; d < 4; d++) {
+          const x2 = x + DX[d],
+            z2 = z + DZ[d],
+            g = get(x2, z2);
+          if (g === 1) {
+            set(x2, z2, 6);
+            if (n === SX.length) {
+              const nx = new Int32Array(n * 2),
+                nz = new Int32Array(n * 2);
+              nx.set(SX);
+              nz.set(SZ);
+              SX = nx;
+              SZ = nz;
+            }
+            SX[n] = x2;
+            SZ[n++] = z2;
+          } else if (g === 6) continue;
+          else if (g === 2 || g === MAXCODE)
+            nB++; // (a way in counts as closed)
+          else if (g === 3) nS++;
+          else if (g === 4) {
+            nS++;
+            cut.push(x, z, DX[d], DZ[d]); // (against a square or a park: a wall on the grid's edge, below)
+          } else open = true;
+        }
+      }
+      if (open || n < 12 || n >= 60000 || !nS || nB < (nB + nS) * 0.35) continue;
+      // (the cells of a closed piece marked 8: the walls along the streets look for them)
+      for (let k = 0; k < n; k++) set(SX[k], SZ[k], 8);
+      MANZ.pieces++;
+      for (let k = 0; k < cut.length; k += 4) edges.push([cut[k], cut[k + 1], cut[k + 2], cut[k + 3]]);
+    }
+  }
+  // the edges between a block's inside and a square or a park, joined into lines on the grid and straightened (0,75 m)
+  const segs = new Map(),
+    vk = (x, z) => x * 1000003 + z;
+  const addSeg = (ax, az, bx, bz) => {
+    const s = { a: [ax, az], b: [bx, bz], used: false };
+    for (const p of [s.a, s.b]) {
+      const k = vk(p[0], p[1]);
+      let l = segs.get(k);
+      if (!l) segs.set(k, (l = []));
+      l.push(s);
+    }
+  };
+  for (const [x, z, dx, dz] of edges) {
+    if (dx === 1) addSeg(x + 1, z, x + 1, z + 1);
+    else if (dx === -1) addSeg(x, z, x, z + 1);
+    else if (dz === 1) addSeg(x, z + 1, x + 1, z + 1);
+    else addSeg(x, z, x + 1, z);
+  }
+  const out = [];
+  const simplify = (P, tol) => {
+    if (P.length < 3) return P;
+    let mx = 0,
+      mi = 0;
+    const [ax, az] = P[0],
+      [bx, bz] = P[P.length - 1],
+      L = hyp(bx - ax, bz - az) || 1;
+    for (let i = 1; i < P.length - 1; i++) {
+      const d = Math.abs((P[i][0] - ax) * (bz - az) - (P[i][1] - az) * (bx - ax)) / L;
+      if (d > mx) ((mx = d), (mi = i));
+    }
+    if (mx <= tol) return [P[0], P[P.length - 1]];
+    return simplify(P.slice(0, mi + 1), tol)
+      .slice(0, -1)
+      .concat(simplify(P.slice(mi), tol));
+  };
+  for (const l of segs.values())
+    for (const s0 of l) {
+      if (s0.used) continue;
+      s0.used = true;
+      const line = [s0.a, s0.b];
+      for (const end of [1, 0]) {
+        for (;;) {
+          const p = end ? line[line.length - 1] : line[0],
+            nx = (segs.get(vk(p[0], p[1])) || []).find((s) => !s.used);
+          if (!nx) break;
+          nx.used = true;
+          const q = nx.a[0] === p[0] && nx.a[1] === p[1] ? nx.b : nx.a;
+          if (end) line.push(q);
+          else line.unshift(q);
+        }
+      }
+      const P = simplify(line, 0.75);
+      let L = 0;
+      for (let i = 1; i < P.length; i++) L += hyp(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+      if (L < 1.5) continue;
+      out.push(['tapia', 2.5, '', P.flat()]);
+      MANZ.walls++;
+    }
+  // along the streets: each side walked on its facade line every 0,5 m; where just behind it is a closed block's inside
+  // and no house stands within 10 m behind (a front yard, the atrium of a church), a wall flush with the facades (its front
+  // face on their line), following the street; its ends go 0,6 m on, into the house or the next wall
+  DATA.R.forEach((rd, ri) => {
+    if (rd[3] & 6 || rd[0] > 13) return;
+    const c = rd[4],
+      sw = rd[0] <= 12 && hasSidewalk(ri);
+    for (const sd of [1, -1]) {
+      const h = rd[2] / 2 + (sw ? (FL.get(ri + (sd > 0 ? '+' : '-')) ?? SIDEWALK_W) : 0.3);
+      let run = [];
+      const flush = () => {
+        if (run.length >= 3) {
+          const [a0, a1] = [run[0], run[1]],
+            [b0, b1] = [run[run.length - 1], run[run.length - 2]],
+            ea = hyp(a0[0] - a1[0], a0[1] - a1[1]) || 1,
+            eb = hyp(b0[0] - b1[0], b0[1] - b1[1]) || 1;
+          run.unshift([a0[0] + ((a0[0] - a1[0]) / ea) * 0.6, a0[1] + ((a0[1] - a1[1]) / ea) * 0.6]);
+          run.push([b0[0] + ((b0[0] - b1[0]) / eb) * 0.6, b0[1] + ((b0[1] - b1[1]) / eb) * 0.6]);
+          out.push(['tapia', 2.5, '', simplify(run, 0.08).flat()]);
+          MANZ.walls++;
+        }
+        run = [];
+      };
+      for (let i = 0; i + 3 < c.length; i += 2) {
+        const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+        if (L < 0.3) continue;
+        const ux = (c[i + 2] - c[i]) / L,
+          uz = (c[i + 3] - c[i + 1]) / L,
+          nx = -uz * sd,
+          nz = ux * sd;
+        for (let t = 0; t < L; t += 0.5) {
+          const x = c[i] + ux * t + nx * h,
+            z = c[i + 1] + uz * t + nz * h;
+          let ok = get(Math.floor(x + nx * 0.6), Math.floor(z + nz * 0.6)) === 8;
+          if (ok)
+            for (let k = 0.6; k <= 10; k += 0.5)
+              if (get(Math.floor(x + nx * k), Math.floor(z + nz * k)) === 2) {
+                ok = false;
+                break;
+              }
+          if (ok) run.push([x + nx * 0.15, z + nz * 0.15]);
+          else flush();
+        }
+      }
+      flush();
+    }
+  });
+  window.__manzanas = { muros: MANZ.walls, interiores: MANZ.pieces, teselas: tiles.size, ms: Math.round(performance.now() - t0) }; // (tests)
+  if (window.__JETA_TEST) MANZ.get = get; // (sonda_manzana.py)
   return out;
 }
 function cascoSolares() {
@@ -395,10 +680,18 @@ function cascoSolares() {
           // drawn a little short and the corner, and 34 km of them came out: they wait for Jonay, foto_muros_esquina.py)
           const cn = a.corner || b.corner;
           if (L >= (cn ? 15 : 3) && L <= (cn ? 80 : 120) && (a.b || a.corner) && (b.b || b.corner) && (a.b || b.b)) {
-            // (v1.4.82: an end beside a house set back goes on to its facade, 0,5 m into it)
-            const pts = run.flatMap((p) => [p[0], p[1]]);
-            if (a.b && a.bk > 0.5) pts.unshift(a[0] + a.nx * (a.bk + 0.5), a[1] + a.nz * (a.bk + 0.5));
-            if (b.b && b.bk > 0.5) pts.push(b[0] + b.nx * (b.bk + 0.5), b[1] + b.nz * (b.bk + 0.5));
+            // (v1.4.89: the whole wall on the line of the facades of the houses at its ends —flush with them, its front face
+            // on their facades—, going from the depth of one to the other; a corner end takes the depth of the house)
+            const dA = a.b ? a.bk : b.bk,
+              dB = b.b ? b.bk : a.bk,
+              pts = [];
+            let acc = 0;
+            for (let i = 0; i < run.length; i++) {
+              if (i) acc += hyp(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
+              const dd = dA + ((dB - dA) * acc) / L + 0.15,
+                p = run[i];
+              pts.push(p[0] + p.nx * dd, p[1] + p.nz * dd);
+            }
             out.push(['tapia', 2.5, '', pts]);
             if (window.__JETA_TEST && (a.corner || b.corner))
               (window.__solaresEsquina = window.__solaresEsquina || []).push([ri, a[0], a[1], b[0], b[1], L]);
@@ -435,6 +728,12 @@ function cascoSolares() {
             corner = false;
             continue;
           }
+          if (why === 'R') {
+            // (v1.4.89: a house set back up to 10 m: no wall in front of it, but a street corner just before still counts
+            // for the plot that comes after it)
+            run = [];
+            continue;
+          }
           if (why) {
             // a side street or the carriageway of a junction: a corner (the run from a house ends here); paving or an
             // open area behind: no wall
@@ -447,9 +746,9 @@ function cascoSolares() {
             corner = isCorner;
             continue;
           }
-          if (run.length && (run[0].b || run[0].corner)) run.push([x, z]);
+          if (run.length && (run[0].b || run[0].corner)) run.push(Object.assign([x, z], { nx, nz }));
           else if (!run.length && corner) {
-            const p = [x, z];
+            const p = Object.assign([x, z], { nx, nz });
             p.corner = true;
             run = [p];
           }
@@ -778,7 +1077,8 @@ function buildWallsPart1() {
     console.error('tapias', e);
   }
   try {
-    for (const w of cascoSolares()) list.push(w); // v1.4.50
+    // (v1.4.89: the closed blocks instead of the plots along the streets: manzanasCerradas)
+    for (const w of manzanasCerradas()) list.push(w); // v1.4.50
   } catch (e) {
     console.error('solares', e);
   }

@@ -1,0 +1,3 @@
+herramientas/foto_sitios.py -595 -290 360 -564 -239 360 -598 -181 360 -605 -282 330 -569 -333 0
+prueba_trinidad.py
+prueba_recorte.py

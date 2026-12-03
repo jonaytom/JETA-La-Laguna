@@ -1,0 +1,6 @@
+herramientas/foto_gorra.py
+herramientas/foto_ropa_verano.py
+herramientas/foto_pelea_blender.py
+herramientas/foto_arboles_codex.py
+prueba_pelea_especiales.py
+prueba_pelea_atras.py

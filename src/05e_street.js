@@ -128,10 +128,13 @@ function buildStreetPropsPart3(mk, wood, lists, iron, stoneL) {
       by = kinds.map(() => []);
     lists.planter.forEach((p) => by[Math.floor(Math.random() * kinds.length)].push(p));
     kinds.forEach((k, i) => {
-      const g = arbGeo(S[k]);
-      g.translate(0, 0.56, 0);
-      g.userData.seto = k; // (tests/herramientas/foto_setos.py; the meshes are split by cells later, the geometry stays)
-      mk(g, leaf, by[i], null, () => new THREE.Color().setScalar(0.88 + Math.random() * 0.24));
+      // (v1.4.89: Codex's shrubs at their middle level when they are there: vegSeto, 05_scenery.js)
+      const parts = vegSeto(k) || [[arbGeo(S[k]), leaf]];
+      for (const [g, mt] of parts) {
+        g.translate(0, 0.56, 0);
+        g.userData.seto = k; // (tests/herramientas/foto_setos.py; the meshes are split by cells later, the geometry stays)
+        mk(g, mt, by[i], null, () => new THREE.Color().setScalar(0.88 + Math.random() * 0.24));
+      }
     });
   } else {
     const bush = jitterGeo(new THREE.IcosahedronGeometry(0.6, 1), 0.2, 33);

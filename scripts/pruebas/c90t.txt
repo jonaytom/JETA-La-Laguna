@@ -1,0 +1,5 @@
+herramientas/sonda_fondos_cruce.py
+herramientas/sonda_cortes_en.py -795 208 20
+herramientas/foto_sitios.py -795 208 360 -770 230 300
+prueba_coromoto.py
+prueba_conduccion_tuneles_puentes.py

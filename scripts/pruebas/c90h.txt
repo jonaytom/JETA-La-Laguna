@@ -1,0 +1,2 @@
+herramientas/sonda_hierba.py -552 240
+herramientas/foto_sitios.py -552 240 90 -540 250 200

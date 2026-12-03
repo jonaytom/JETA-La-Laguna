@@ -177,6 +177,32 @@ function buildHierba() {
   HIERBA.raster = hierbaRaster();
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide });
   const CAP = [12000, 9000, 1500];
+  // v1.4.89 (Codex, «Vegetación aprobada y niveles de distancia»; Jonay: «las jardineras y las hierbas nuevas mételas de
+  // paso»): Codex's tufts, the middle level in the 3×3 cells round the camera and his far cards (6 triangles, the far atlas)
+  // beyond: meshes 0–2 near, 3–5 far. Cheaper than before (every tuft was 3D up to 110 m)
+  const V = DATA.VEG && DATA.VEG.kinds;
+  HIERBA.veg = !!(V && HIERBA.kinds.every((k) => V[k] && V[k].mid && V[k].far));
+  if (HIERBA.veg) {
+    const VM = vegMats();
+    const mk = (g, m, cap) => {
+      const im = new THREE.InstancedMesh(g, m, cap);
+      im.count = 0;
+      im.castShadow = false;
+      im.receiveShadow = true;
+      im.frustumCulled = false;
+      im.userData.noMerge = true;
+      im.name = 'hierba';
+      scene.add(im);
+      return im;
+    };
+    HIERBA.meshes = [
+      ...HIERBA.kinds.map((k, i) => mk(vegGeo(V[k].mid.vc, 'vc'), mat, CAP[i])),
+      ...HIERBA.kinds.map((k, i) => mk(vegGeo(V[k].far.far, 'far'), VM.far, CAP[i]))
+    ];
+    HIERBA.on = true;
+    updateHierba(true);
+    return;
+  }
   HIERBA.meshes = HIERBA.kinds.map((k, i) => {
     const g = arbGeo(H[k]),
       m = new THREE.InstancedMesh(g, mat, CAP[i]);
@@ -224,16 +250,17 @@ function updateHierba(force) {
   HIERBA.cx = ci;
   HIERBA.cz = cj;
   const n = Math.ceil(HIERBA.radius / S),
-    cnt = HIERBA.cnt || (HIERBA.cnt = [0, 0, 0]),
+    cnt = HIERBA.cnt || (HIERBA.cnt = [0, 0, 0, 0, 0, 0]),
     M = HIERBA.meshes;
-  cnt[0] = cnt[1] = cnt[2] = 0;
+  cnt.fill(0);
   for (let a = -n; a <= n; a++)
     for (let b = -n; b <= n; b++) {
       if ((a * a + b * b) * S * S > (HIERBA.radius + S) * (HIERBA.radius + S)) continue;
-      const L = hierbaCell(ci + a, cj + b);
+      const L = hierbaCell(ci + a, cj + b),
+        far = HIERBA.veg && (a < -1 || a > 1 || b < -1 || b > 1) ? 3 : 0; // (v1.4.89: the far cards beyond the 3×3 cells)
       for (let k = 0; k < L.length; k++) {
         const t = L[k],
-          kind = t[0],
+          kind = t[0] + far,
           m = M[kind];
         if (cnt[kind] >= m.instanceMatrix.count) continue;
         // (the same matrix as Object3D with rotation (0, turn, 0) and a uniform scale)
