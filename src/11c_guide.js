@@ -19,7 +19,9 @@ const GUIDE = (() => {
       polygonOffset: true,
       polygonOffsetFactor: -4,
       polygonOffsetUnits: -4,
-      depthTest: !onTop
+      // v1.4.91 (Jonay, 3-dic, C. Adelantado X −760, Y −363: «el hud sigue mal, se corta en el adoquín»): the compass is part
+      // of the interface: always drawn over everything, at its feet as in the car (no ground can hide half of it)
+      depthTest: false
     }));
   const rmats = {};
   const ringMat = (css) => rmats[css] || (rmats[css] = Object.assign(mat(css).clone(), { opacity: 0.5 }));
@@ -89,7 +91,7 @@ const GUIDE = (() => {
     scene.add(carArrow);
     g = new THREE.Group();
     ring = new THREE.Mesh(rg, ringMat('#f5b72e'));
-    ring.renderOrder = 2;
+    ring.renderOrder = 20;
     g.add(ring);
     g.visible = false;
     scene.add(g);
@@ -97,7 +99,7 @@ const GUIDE = (() => {
   function tip(i) {
     while (tips.length <= i) {
       const m = new THREE.Mesh(tipGeo, mat('#f5b72e'));
-      m.renderOrder = onTop ? 20 : 2;
+      m.renderOrder = 20;
       g.add(m);
       tips.push(m);
     }
@@ -194,11 +196,11 @@ const GUIDE = (() => {
       if (onTop !== !!car) {
         onTop = !!car;
         for (const m of [...Object.values(mats), ...Object.values(rmats)]) {
-          m.depthTest = !onTop;
+          m.depthTest = false;
           m.needsUpdate = true;
         }
         g.traverse((o2) => {
-          o2.renderOrder = onTop ? 20 : 2;
+          o2.renderOrder = 20;
         });
         ring.geometry = onTop ? rgCar : rgFoot;
       }

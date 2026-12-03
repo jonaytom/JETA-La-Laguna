@@ -77,6 +77,16 @@ const BEACON = (() => {
       b.userData.t += dt;
       b.children[0].material.opacity = 0.25 + Math.sin(b.userData.t * 3) * 0.1;
       b.rotation.y += dt;
+      // v1.4.91 (Jonay, 3-dic, Plaza de la Concepción X −530, Y −357: «aquí lo mismo, cortado… cerca de la iglesia»): the
+      // ground ring is drawn over everything while the camera is within 30 m (a step, a kerb or the base of the tower hid
+      // half of it); further away it hides behind the buildings as before. The light column, as it was
+      const rg = b.children[1],
+        near = hyp(camera.position.x - b.position.x, camera.position.z - b.position.z) < 30;
+      if (rg && rg.material.depthTest === near) {
+        rg.material.depthTest = !near;
+        rg.renderOrder = near ? 19 : 0;
+        rg.material.needsUpdate = true;
+      }
     }
   };
 })();

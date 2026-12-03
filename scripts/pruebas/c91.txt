@@ -1,0 +1,2 @@
+herramientas/foto_aro_pies.py -530 -357 -541 -366
+prueba_prologo_1427.py

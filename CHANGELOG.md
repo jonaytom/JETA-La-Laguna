@@ -3,6 +3,11 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.91 — 2026-12-03 — Alpha 1.4.91: la brújula y los círculos de misión, enteros
+
+- **La brújula de los pies, siempre entera** (Jonay: «el hud sigue mal, se corta en el adoquín», C. Adelantado X −760, Y −363): es parte de la interfaz, así que se pinta encima de todo, como ya hacía la del coche. Ningún suelo tapa ya media vuelta.
+- **El aro de los círculos de misión, entero de cerca** (Jonay: «aquí lo mismo, cortado… cerca de la iglesia», Plaza de la Concepción X −530, Y −357): con la cámara a menos de 30 m se pinta encima de todo (un escalón, un bordillo o la base de la torre tapaban la mitad); más lejos se esconde tras los edificios como antes. La columna de luz, igual.
+
 ## 1.4.90 — 2026-12-03 — Alpha 1.4.90: fuera los muros de manzana y la trinchera del Coromoto, pareja
 
 - **Fuera los muros de solar y de manzana** (Jonay: «está todo lleno de muros… olvida la maldita regla de los muros, es un desastre… habrá que pensarla de otra manera; por ahora quítala, molesta más de lo que aporta»): no se pone ningún muro para tapar solares ni para cerrar manzanas. Las dos reglas siguen escritas, sin usarse, para pensar la nueva. Los muros, vallas y tapias reales del mapa siguen.
