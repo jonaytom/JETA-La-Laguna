@@ -1,0 +1,2 @@
+herramientas/foto_sitios.py -795 208 360 -793 209 220
+herramientas/foto_camara.py -775 215 2.5 -800 205 -810 230 30 -795 208

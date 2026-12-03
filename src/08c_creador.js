@@ -417,6 +417,7 @@ const CREATOR = (() => {
       draft = { ...PLAYER_CHAR };
       onDone = done;
       creatorView.h = null; // (the most open side, looked for again)
+      creatorView.shop = false;
       paint();
       el.style.display = 'flex';
       GAME.state = 'creator';
@@ -429,6 +430,7 @@ const CREATOR = (() => {
       draft = { ...PLAYER_CHAR };
       before = { ...PLAYER_CHAR };
       creatorView.h = null;
+      creatorView.shop = true; // (in a shop: where he is, and a shorter walk)
       paint();
       el.style.display = 'flex';
       document.exitPointerLock?.();
@@ -450,34 +452,57 @@ const CREATOR = (() => {
 })();
 /** while choosing: the player turned to the most open side (the camera needs room in front of him: at the start a facade
  *  stood a metre away), the camera in front a little to his right so he stands left of the panel */
-const creatorView = { h: null };
+// v1.4.90 (Jonay, 3-dic: «al iniciar pon al personaje más en medio de la calle y con algo de zoom out para la creación… y si
+// camina y se mueve, mejor, para verlo mientras eliges»): he stands in the middle of the nearest street, the camera further
+// back, and he walks to and fro across the view (2,2 m each way, turning at the ends)
+const creatorView = { h: null, x: 0, z: 0, t: 0, shop: false };
 function creatorCamera(dt) {
-  const x = PLAYER.x,
-    z = PLAYER.z,
-    y = heightAt(x, z);
   if (creatorView.h === null) {
+    let x = PLAYER.x,
+      z = PLAYER.z;
+    const rd = ROADSEG.nearest(x, z, (r) => r[0] <= 13 && !(r[3] & 6));
+    if (rd && rd.d < 14 && !creatorView.shop) ((x = rd.x), (z = rd.z));
     let best = PLAYER.h,
       bd = -1;
     for (let k = 0; k < 16; k++) {
       const a = (k / 16) * Math.PI * 2,
-        d = COL.raycast(x, z, x + Math.sin(a) * 8, z + Math.cos(a) * 8);
+        d = COL.raycast(x, z, x + Math.sin(a) * 10, z + Math.cos(a) * 10);
       if (d > bd + 0.01) ((bd = d), (best = a));
     }
     creatorView.h = best;
+    creatorView.x = x;
+    creatorView.z = z;
+    creatorView.t = 0;
   }
-  const h = creatorView.h;
-  PLAYER.h = h;
+  const h = creatorView.h,
+    rx = Math.cos(h),
+    rz = -Math.sin(h); // (to the right of the view)
+  creatorView.t += dt;
+  const A = creatorView.shop ? 1.1 : 2.2,
+    ph = creatorView.t * 0.45,
+    off = Math.sin(ph) * A,
+    vel = Math.cos(ph) * A * 0.45, // (m/s along the line)
+    x = creatorView.x + rx * off,
+    z = creatorView.z + rz * off,
+    y = walkGroundY(x, z) - 0.17;
+  PLAYER.x = x;
+  PLAYER.z = z;
+  // (facing the way he walks; standing still a moment at each end, facing the camera)
+  const still = Math.abs(vel) < 0.35,
+    face = still ? h : vel > 0 ? Math.atan2(rx, rz) : Math.atan2(-rx, -rz);
+  PLAYER.h = face;
   playerHuman.root.position.set(x, y + 0.17, z);
-  playerHuman.root.rotation.y = h;
-  animHuman(playerHuman, dt, 0);
-  const rx = Math.cos(h),
-    rz = -Math.sin(h); // (his right)
+  playerHuman.root.rotation.y = face;
+  animHuman(playerHuman, dt, still ? 0 : Math.abs(vel));
   // v1.4.81 (Jonay: «usa más espacio, la mitad de la pantalla, y a la izquierda se vea el PJ»): the panel takes the right
-  // half of the screen, so the camera looks a quarter of the screen to his right (whatever the screen and its shape)
-  const D = 3.4,
-    side = D * Math.tan(((camera.fov / 2) * Math.PI) / 180) * camera.aspect * 0.5;
-  camera.position.set(x + Math.sin(h) * D + rx * side, y + 1.25, z + Math.cos(h) * D + rz * side);
-  camera.lookAt(x + rx * side, y + 0.95, z + rz * side);
+  // half of the screen, so the camera looks a quarter of the screen to his right; it stays on the middle of his walk
+  const D = 5.6,
+    side = D * Math.tan(((camera.fov / 2) * Math.PI) / 180) * camera.aspect * 0.5,
+    cx = creatorView.x,
+    cz = creatorView.z,
+    cy = walkGroundY(cx, cz) - 0.17;
+  camera.position.set(cx + Math.sin(h) * D + rx * side, cy + 1.7, cz + Math.cos(h) * D + rz * side);
+  camera.lookAt(cx + rx * side, cy + 0.95, cz + rz * side);
   bgCamera.position.copy(camera.position);
   bgCamera.quaternion.copy(camera.quaternion);
 }

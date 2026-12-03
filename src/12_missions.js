@@ -19,6 +19,21 @@ const BEACON = (() => {
       // v1.4.84 (Jonay, 2-dic, X −780, Y −272: «no se ve bien la zona roja, es raro todo»): a 6 m circle in a 4 m street was
       // cut by the walls into a strip. The circle drawn reaches no further than the walls round it (at least 1,2 m); the
       // distance to arrive (data.goal) is still r
+      // v1.4.90 (Jonay, 3-dic: «los círculos de misión no pueden meterse dentro de edificios»): a centre inside a building or
+      // against a wall goes to the nearest free ground (nearest first; the race checkpoints on the road stay where they are)
+      if (inAnyBuilding(x, z) || COL.nearSeg(x, z, 0.5)) {
+        search: for (let rr = 0.5; rr <= 25; rr += 0.5)
+          for (let k = 0; k < 24; k++) {
+            const a = (k / 24) * Math.PI * 2,
+              px = x + Math.cos(a) * rr,
+              pz = z + Math.sin(a) * rr;
+            if (!inAnyBuilding(px, pz) && !COL.nearSeg(px, pz, 0.8)) {
+              x = px;
+              z = pz;
+              break search;
+            }
+          }
+      }
       const r0 = r;
       for (let k = 0; k < 12; k++) {
         const a = (k / 12) * Math.PI * 2,
@@ -813,7 +828,11 @@ const MISSIONS = (() => {
     active.start();
     diaryHint(3200);
   }
+  // v1.4.90 (Jonay, 3-dic: «la aceptas diciendo que vas a pagar… te vuelve a preguntar… entra en bucle hasta que contestas
+  // alejado»): a mission called off from its own circle does not start again until the player has stepped out of it
+  let rearm = true;
   function abort(msg) {
+    rearm = false;
     finish();
     if (msg) HUD.toast(msg, '#f5b72e', 4);
     setTimeout(placeStarts, 1500);
@@ -1454,6 +1473,32 @@ const MISSIONS = (() => {
       update() {}
     }
   ];
+  /** v1.4.90: near which end of the Av. de La Trinidad the Canarión waits: the two points farthest apart of its ways, 18 %
+   *  in from each; the one whose nearest carriageway heads towards the other end */
+  function canarionSpot() {
+    const P = [];
+    for (const r of DATA.R)
+      if (r[1] >= 0 && STR[r[1]] === 'Avenida de La Trinidad' && r[0] <= 12) for (let i = 0; i < r[4].length; i += 2) P.push([r[4][i], r[4][i + 1]]);
+    if (P.length < 4) return null;
+    let A = P[0],
+      B = P[0],
+      bd = 0;
+    for (const p of P) if (hyp(p[0] - P[0][0], p[1] - P[0][1]) > bd) ((bd = hyp(p[0] - P[0][0], p[1] - P[0][1])), (A = p));
+    bd = 0;
+    for (const p of P) if (hyp(p[0] - A[0], p[1] - A[1]) > bd) ((bd = hyp(p[0] - A[0], p[1] - A[1])), (B = p));
+    for (const [E, F] of [
+      [A, B],
+      [B, A]
+    ]) {
+      const x = E[0] + (F[0] - E[0]) * 0.18,
+        z = E[1] + (F[1] - E[1]) * 0.18,
+        rd = ROADSEG.nearest(x, z, (r) => r[0] <= 12 && !(r[3] & 6) && r[1] >= 0 && STR[r[1]] === 'Avenida de La Trinidad');
+      if (!rd) continue;
+      const one = DATA.R[rd.ri][3] & 1;
+      if (!one || rd.dx * (F[0] - E[0]) + rd.dz * (F[1] - E[1]) > 0) return [x, z];
+    }
+    return null;
+  }
   // ===== the Canarión's time trial (story mission + repeatable rematch when you're short of money for Sastrón)
   // Place the grid downstream from the parked car, on the same directed carriageway.
   function canarionRunup() {
@@ -2220,8 +2265,12 @@ const MISSIONS = (() => {
       NPC.sastron.place = ss.n;
       // El Canarión: Gran Canaria swagger, yellow & blue, next to his car on Avenida de La Trinidad
       {
-        const pt = centroidOfNamedWays('Avenida de La Trinidad') || [200, 600];
-        const rd = ROADSEG.nearest(pt[0], pt[1], (r) => r[0] <= 12 && !(r[3] & 6));
+        // v1.4.90 (Jonay, 3-dic: «pon al personaje más al principio, para disfrutar la carrera por la avenida, que si no sale
+        // enseguida de ella»): not in the middle of the avenue but near one end (18 % of its length in, ~115 m from the car park ramps at both ends: Jonay, «cuidado, que en un extremo está el parking»), the end from which
+        // the carriageway beside him runs along the avenue (canarionSpot)
+        const pt = canarionSpot() || centroidOfNamedWays('Avenida de La Trinidad') || [200, 600];
+        const isAv = (r) => r[0] <= 12 && !(r[3] & 6) && r[1] >= 0 && STR[r[1]] === 'Avenida de La Trinidad';
+        const rd = ROADSEG.nearest(pt[0], pt[1], isAv) || ROADSEG.nearest(pt[0], pt[1], (r) => r[0] <= 12 && !(r[3] & 6));
         const rx = rd ? rd.x : pt[0],
           rz = rd ? rd.z : pt[1];
         const L = rd ? hyp(rd.dx, rd.dz) || 1 : 1,
@@ -2313,7 +2362,16 @@ const MISSIONS = (() => {
             bk = k;
           }
         }
-        if (bk) begin(TRACKS[bk].list[TRACKS[bk].idx], bk);
+        if (bk && rearm) begin(TRACKS[bk].list[TRACKS[bk].idx], bk);
+        else if (!bk) {
+          // (out of every circle, more than 3 m away: they can start again)
+          let far = true;
+          for (const k in TRACKS) {
+            const b = TRACKS[k].beacon;
+            if (b && hyp(PLAYER.x - b.position.x, PLAYER.z - b.position.z) < 3) far = false;
+          }
+          if (far) rearm = true;
+        }
       }
       if (active) {
         if (timer > 0) {

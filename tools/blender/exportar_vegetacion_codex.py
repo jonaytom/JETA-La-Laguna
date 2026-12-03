@@ -25,7 +25,8 @@ KEYS = {
     'Drago mediano': 'dragom', 'Drago grande': 'dragol', 'Boj': 'seto_boj', 'Buganvilla': 'seto_bug',
     'Flor amarilla': 'seto_flor', 'Hierba verde': 'hierba_verde', 'Hierba seca': 'hierba_seca', 'Matojo': 'matojo',
 }
-LEVELS = {'propuesta': 'near', 'media': 'mid', 'lejana': 'far'}
+# (v1.4.90, Jonay: the near level is not used: the middle one from the foot of the tree)
+LEVELS = {'media': 'mid', 'lejana': 'far'}
 MATS = {'Vegetación por color de vértice': 'vc', 'Hojas | atlas con transparencia': 'leaf', 'Vegetación lejana | atlas RGBA': 'far'}
 
 
@@ -112,7 +113,7 @@ for col in bpy.data.collections:
 G = json.loads(gen_path.read_text(encoding='utf-8'))
 sc = G.get('escala_posicion', 100)
 gen = {}
-for lvl, key in (('cerca', 'near'), ('medio', 'mid'), ('lejos', 'far')):
+for lvl, key in (('medio', 'mid'), ('lejos', 'far')):
     parts = {}
     for piece, mat in (('trunk', 'vc'), ('crown', 'leaf')):
         d = G['niveles'][lvl][piece]

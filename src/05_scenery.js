@@ -590,9 +590,12 @@ function buildTreesVeg(types, o, col) {
     const list = types[ti],
       K = DATA.VEG.kinds[k];
     if (!list || !list.length || !K) return;
-    const lv = ['near', 'mid', 'far'].map((l) => K[l] || {}),
-      heavy = ((K.near && K.near.vc && K.near.vc.tris) || 0) > 8000,
-      lod = k === 'gen' ? [30, 90] : heavy ? [18, 55] : [35, 100];
+    // (v1.4.90, Jonay: «los árboles a media distancia ya tienen suficiente calidad, no usemos los de más calidad, así nos
+    // ahorramos cargarlos cerca»: the middle level from the foot of the tree, the far cards beyond; the near ones are not
+    // even in the data now)
+    const lv = [K.mid || {}, K.mid || {}, K.far || {}],
+      heavy = ((K.mid && K.mid.vc && K.mid.vc.tris) || 0) > 4000,
+      lod = k === 'gen' ? [0, 90] : heavy ? [0, 55] : [0, 100];
     window.__arb.tris[k] = [lv.map((L) => Object.values(L).reduce((s, p) => s + p.tris, 0)), list.length, lod];
     // the placement of each tree, the same for all its pieces
     const mats = list.map((t) => {
@@ -606,7 +609,8 @@ function buildTreesVeg(types, o, col) {
     const drago = ti >= 4;
     list.forEach((t) => COL.addCirc(t[0], t[1], (ti === 3 ? 0.3 : drago ? [0.45, 0.65, 1.0][ti - 4] : ti === 1 ? 0.6 : 0.45) * t[3]));
     for (const m of ['vc', 'leaf', 'far']) {
-      const levels = lv.map((L) => (L[m] ? vegGeo(L[m], m) : null));
+      const made = new Map(),
+        levels = lv.map((L) => (L[m] ? made.get(L[m]) || made.set(L[m], vegGeo(L[m], m)).get(L[m]) : null));
       const first = levels.find(Boolean);
       if (!first) continue;
       const im = new THREE.InstancedMesh(first, M[m], list.length);

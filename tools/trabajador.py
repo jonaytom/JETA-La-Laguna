@@ -5,6 +5,7 @@
 #
 # Órdenes (una por línea; '#' = comentario):
 #   build                      python build.py (juego + documentación)
+#   escritorio                 la versión en carpeta (dist/JETA La Laguna) a la del Escritorio de Jonay (v1.4.89)
 #   pruebas [listas…]          tools/pruebas_locales.py  (sin nada = cambios + version; base, pelea, misiones, coches, mapa, otros, todas)
 #   prep                       python prep.py  (regenera data/data.json desde OSM)
 #   merge_zona <zona>          python tools/merge_zona.py <zona>
@@ -143,6 +144,20 @@ def orden(linea):
         doc = os.path.join(ROOT, 'dist', 'Documentacion tecnica.html')
         if os.path.exists(doc): shutil.copy(doc, os.path.join(JUEGO, 'Documentación técnica.html'))
         return 0, 'copiados a ' + JUEGO, int(time.time() - t0)
+    if o == 'escritorio':  # v1.4.89 (Jonay, 3-dic: «tengo una versión con .bat que arranca todo, pero está obsoleta… déjala a
+        # la última y a partir de ahora actualízala al publicar»): the folder version (dist/JETA La Laguna: Jugar.bat, LEEME,
+        # juego/) copied over the one on his Desktop; what the new one no longer has goes to OLD-Borrar (never deleted)
+        t0 = time.time(); src = os.path.join(ROOT, 'dist', 'JETA La Laguna'); dst = r'E:\users\Jonay\OneDrive\Escritorio\JETA La Laguna'
+        if not os.path.isdir(src): return 1, 'falta ' + src + ' (lanzar build antes)', 0
+        old = os.path.join(JUEGO, 'OLD-Borrar', 'Escritorio JETA ' + time.strftime('%Y%m%d%H%M%S')); viejos = []
+        if os.path.isdir(os.path.join(dst, 'juego')):
+            for d, _, fs in os.walk(os.path.join(dst, 'juego')):
+                for f in fs:
+                    p = os.path.join(d, f); rel = os.path.relpath(p, dst)
+                    if not os.path.exists(os.path.join(src, rel)):
+                        os.makedirs(os.path.dirname(os.path.join(old, rel)), exist_ok=True); shutil.move(p, os.path.join(old, rel)); viejos.append(rel)
+        shutil.copytree(src, dst, dirs_exist_ok=True)
+        return 0, f'copiada la versión en carpeta a {dst}' + (f'\nmovidos a {old}: ' + ', '.join(viejos) if viejos else ''), int(time.time() - t0)
     if o == 'publicar' and len(a) == 1:
         open(os.path.join(ROOT, 'scripts', 'PUBLICAR.txt'), 'w').write(a[0] + '\n'); return 0, 'PUBLICAR.txt = ' + a[0], 0
     if o == 'esperar' and len(a) == 1 and a[0].isdigit(): time.sleep(min(600, int(a[0]))); return 0, '', int(a[0])

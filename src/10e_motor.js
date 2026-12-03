@@ -345,7 +345,8 @@ const ENGINE = (() => {
       while (i < set.length - 2 && hz > set[i + 1].hz) i++;
       const j = Math.min(set.length - 1, i + 1),
         w = j === i ? 0 : Math.min(1, Math.max(0, (hz - set[i].hz) / (set[j].hz - set[i].hz)));
-      const lv = (k === 'moto' ? 0.55 : k === 'bigdiesel' ? 0.6 : 0.45) * (0.6 + 0.4 * L) * (S.shiftT > 0.12 ? 0.7 : 1);
+      // (v1.4.90, Jonay: «los coches y motos sí suenan, pero está bajísimo»: the synthesized loops, ×2,5)
+      const lv = 2.5 * (k === 'moto' ? 0.55 : k === 'bigdiesel' ? 0.6 : 0.45) * (0.6 + 0.4 * L) * (S.shiftT > 0.12 ? 0.7 : 1);
       recVoice(ctx, N.rv[0], set, i, hz / set[i].hz, lv * (1 - w), t);
       recVoice(ctx, N.rv[1], set, j, hz / set[j].hz, lv * w, t);
       N.rlp.frequency.setTargetAtTime(1800 + 7000 * L + 3000 * rn, t, 0.05);
@@ -499,14 +500,14 @@ const NEAR_ENGINES = (() => {
         v.o1.frequency.setTargetAtTime((180 + rpm * 0.09) * dop, t, 0.05);
         v.o2.frequency.setTargetAtTime((180 + rpm * 0.09) * 0.5 * dop, t, 0.05);
         v.lp.frequency.setTargetAtTime(900, t, 0.1);
-        v.g.gain.setTargetAtTime(0.006 * near * fade * Math.min(1, sp / 4), t, 0.1);
+        v.g.gain.setTargetAtTime(0.012 * near * fade * Math.min(1, sp / 4), t, 0.1); // (v1.4.90: ×2, the traffic)
       } else {
         const f = (rpm / 60) * (P.cyl / 2) * dop * ENG_PITCH;
         v.o1.frequency.setTargetAtTime(f, t, 0.05);
         v.o2.frequency.setTargetAtTime(f * 0.5, t, 0.05);
         v.lp.frequency.setTargetAtTime((220 + 900 * ((rpm - P.idle) / (P.red - P.idle)) + 500 * thr) * (P.kind === 'bigdiesel' ? 0.7 : 1), t, 0.08);
         const big = P.kind === 'bigdiesel' ? 1.6 : P.kind === 'v8' ? 1.4 : P.kind === 'moto' ? 1.2 : 1;
-        v.g.gain.setTargetAtTime(0.012 * big * (0.5 + 0.5 * thr) * near * fade, t, 0.1);
+        v.g.gain.setTargetAtTime(0.024 * big * (0.5 + 0.5 * thr) * near * fade, t, 0.1);
       }
       if (v.pan) v.pan.pan.setTargetAtTime(clamp((dx * rx + dz * rz) / d, -0.85, 0.85), t, 0.1);
     }

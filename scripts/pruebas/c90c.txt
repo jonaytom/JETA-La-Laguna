@@ -1,0 +1,1 @@
+herramientas/foto_sitios.py -795 208 45 -793 209 220 -749 248 30

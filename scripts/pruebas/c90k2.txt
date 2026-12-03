@@ -1,0 +1,2 @@
+herramientas/sonda_cortes_en.py -368 -284 15
+herramientas/sonda_cortes_en.py -259 -242 15

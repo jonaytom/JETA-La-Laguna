@@ -1,0 +1,7 @@
+herramientas/foto_arboles_codex.py
+herramientas/foto_creador_baliza.py
+prueba_prologo_1427.py
+prueba_coromoto.py
+prueba_conduccion_tuneles_puentes.py
+prueba_motor_grabado.py
+prueba_pelea_especiales.py

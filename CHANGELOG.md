@@ -3,6 +3,21 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.90 — 2026-12-03 — Alpha 1.4.90: fuera los muros de manzana y la trinchera del Coromoto, pareja
+
+- **Fuera los muros de solar y de manzana** (Jonay: «está todo lleno de muros… olvida la maldita regla de los muros, es un desastre… habrá que pensarla de otra manera; por ahora quítala, molesta más de lo que aporta»): no se pone ningún muro para tapar solares ni para cerrar manzanas. Las dos reglas siguen escritas, sin usarse, para pensar la nueva. Los muros, vallas y tapias reales del mapa siguen.
+- **La trinchera de la autopista junto al Coromoto, pareja** (X −749, Y 248 y X −795, Y 208): la hondura iba según la X y la autopista va en diagonal, así que sus dos calzadas, una al lado de la otra, quedaban a distinta hondura (3,3 y 2,4 m en el mismo punto). Ahora la hondura va a lo largo de la autopista: las dos calzadas y los ramales, a la misma (`sonda_nudo_fondos.py`, `sonda_perfil_calles.py`).
+- Preparada, sin activar: la tira entre dos calles hundidas que van juntas (el triángulo donde un ramal se separa de la autopista), con su suelo y sin muros entre ellas. Hay que comprobarla en el juego antes de encenderla.
+- **La brújula de los pies y los círculos de misión se ven en el adoquín y en las aceras con WebGPU** (Jonay: «el hud sigue sin verse en esta textura… ni los círculos de misión»): con WebGPU el suelo de aceras, caminos y adoquinado iba en «bundles», que se pintan después de lo transparente, y tapaba todo lo que se dibuja encima sin escribir profundidad (la brújula, los círculos, los charcos de luz de las farolas). Ahora el suelo no va en bundles (`?suelobundle=1` para comparar; `foto_aro_webgpu.py`).
+- **Los círculos de misión, nunca dentro de un edificio** (Jonay): si su centro cae dentro de uno o pegado a una pared, va al suelo libre más cercano.
+- **Sin bucles al cancelar una misión** (Jonay: «la aceptas… te vuelve a preguntar… entra en bucle hasta que contestas alejado»): una misión cancelada desde su círculo (como la de Sastrón cuando no te llega el dinero) no vuelve a saltar hasta que sales del círculo.
+- **La carrera del Canarión, más avenida** (Jonay: «pon al personaje más al principio, para disfrutar la carrera por la avenida»): el Canarión espera cerca del extremo norte de la Av. de La Trinidad, a unos 115 m de la rampa del aparcamiento, con la carretera hacia la avenida por delante.
+- **El creador de personaje** (Jonay: «pon al personaje más en medio de la calle y con algo de zoom out… y si camina y se mueve, mejor»): en medio de la calle, la cámara más lejos y el personaje andando de un lado a otro mientras eliges (en las tiendas, en su sitio y con un paseo más corto).
+- **Los árboles, desde el nivel medio** (Jonay: «los árboles a media distancia ya tienen suficiente calidad… así nos ahorramos cargarlos cerca»): el nivel de cerca ya no se usa ni se carga; `vegetacion.json` pasa de 4 a 1,7 MB.
+- **Los motores, más fuertes** (Jonay: «los coches y motos sí suenan, pero está bajísimo»): los bucles sintetizados de la 1.4.83 sonaban mucho más flojos que las grabaciones a las que sustituyeron: el de tu vehículo, ×2,5; el del tráfico, ×2.
+- **La carpeta del Escritorio**: la versión con `Jugar.bat` del Escritorio se pone al día en cada publicación (orden `escritorio` del trabajador).
+- Herramientas nuevas: `sonda_nudo_fondos.py`, `sonda_perfil_calles.py`, `sonda_gores.py`, `foto_camara.py`, `sonda_manzana.py`.
+
 ## 1.4.89 — 2026-12-03 — Alpha 1.4.89: muros solo en los solares de verdad, fachadas en línea y la revisión de vestuario de Codex
 
 - **Manzanas cerradas, regla nueva de los muros** (Jonay: «busco que no queden huecos por los que colarse dentro de manzanas… siempre los muros enrasados con las fachadas… la excepción es una entrada definida por un camino, callejuela o portal»; «no para ponerlos delante de la iglesia»):

@@ -108,7 +108,7 @@ Seguirlas en todo lo que se escriba o se toque, salvo donde choquen con el proce
 `scripts\TRABAJADOR.bat` (ventana abierta en el PC de Jonay) ejecuta los encargos que Claude deja en
 `E:\Claude\GTA La Laguna\repo\cola\<id>.txt` y escribe el resultado en `cola\hecho\<id>.md`. Solo órdenes de una lista
 cerrada (`tools/trabajador.py`): `build`, `pruebas [listas…]` (sin nada = `cambios version`), `prep`, `merge_zona <zona>`, `copiar_html`,
-`publicar <versión>` (escribe `PUBLICAR.txt`: siempre la última), `esperar <s>`, `zip_testers` (v1.4.13: la versión web para
+`publicar <versión>` (escribe `PUBLICAR.txt`: siempre la última), `escritorio` (v1.4.89: copia la versión en carpeta a `E:\users\Jonay\OneDrive\Escritorio\JETA La Laguna`, la del `.bat` de Jonay; lo que ya no existe va a `OLD-Borrar`), `esperar <s>`, `zip_testers` (v1.4.13: la versión web para
 Cloudflare Pages en `E:\Claude\GTA La Laguna\Cloudflare\` y su zip; Jonay la sube a mano. Ya no se hace el zip con `Jugar.bat`), `catastro` y `barreras` (v1.0.4: bajan los edificios del Catastro y los muros y vallas de OSM a `data/`) y `mover_old` (v1.0.1: mueve a `OLD-Borrar\` lo de `scripts/old_borrar.txt`; nunca borra). Si no está abierto, pedirle a Jonay que
 lo abra (o que lance el `.bat` que toque).
 
@@ -139,7 +139,7 @@ Más adelante habrá una **Beta 1.0** y luego la **Final 1.0** (lo decide Jonay)
    `scripts/pruebas/categorias.json` + `PRUEBAS_LISTA.txt`, con una sola carga del juego; `pruebas base` o `todas` cuando
    se toque algo general). Leer `cola\hecho\<id>.md` y `reportes\pruebas\ULTIMO.md` (y fotos de
    `tests\shots\` si hace falta). Si algo falla: arreglar y repetir.
-3. Todo OK → encargo `auditar` y, **después**, `copiar_html` + `zip_testers` + `publicar <versión>` + `subir_git`
+3. Todo OK → encargo `auditar` y, **después**, `copiar_html` + `zip_testers` + `escritorio` + `publicar <versión>` + `subir_git`
    (sube a GitHub en el momento; la tarea programada solo corre un par de veces al día). **Desde la v0.91.1 la auditoría
    va antes de publicar**: el trabajador se para si sale NO APTO, así no se sube una versión rota (la 0.91.0 se subió y
    luego salió NO APTO). El Artifact de claude.ai ya no se publica (límite de 16 MB): los testers juegan en Cloudflare

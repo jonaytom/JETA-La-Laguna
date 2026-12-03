@@ -1622,6 +1622,7 @@ window.__dbg = {
         hasSidewalk,
         solarWhy,
         MANZ,
+        GORE,
         TREES,
         TREEB
       }

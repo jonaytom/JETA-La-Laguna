@@ -1,0 +1,4 @@
+herramientas/sonda_nudo_fondos.py -793 209 14
+herramientas/foto_sitios.py -795 208 45 -793 209 220 -749 248 30
+prueba_coromoto.py
+prueba_conduccion_tuneles_puentes.py

@@ -2507,7 +2507,20 @@ function shallowCrossCaps() {
 // v1.1.9 (Jonay, X −3292, Y −161: «me he caído por aquí con el coche… me dejó bloqueado»): by the airport exit the bridge from
 // the roundabout had to climb 5 m over the motorway in 15 m and the car fell into the step; there the motorway sinks too
 // Puente del Coromoto: the avenue follows the local grade and the TF-5 passes through an open cutting.
-const COROMOTO_CUT = { x0: -846, x1: -553, z0: 200, z1: 510, ramp: 105, D: 6.5 };
+// v1.4.90 (Jonay, 1-dic y 3-dic, X −749, Y 248 y X −795, Y 208: «dos calzadas superpuestas, un muro en medio… un hueco
+// redondo hundido con muro de piedra»; sonda_nudo_fondos.py): here the motorway runs diagonally, and its depth went by x
+// alone, so its two carriageways, side by side, were at different depths (3,3 and 2,4 m at the same point), each in its
+// own cutting with walls: a pit with a round wall between them. Now by the distance along the motorway (axis: from its
+// node at X −793, Y 209 towards X −579, Y 447), the same for both carriageways and the slip roads; the same slopes as before
+const COROMOTO_CUT = {
+  x0: -846,
+  x1: -553,
+  z0: 200,
+  z1: 510,
+  ramp: 105,
+  D: 6.5,
+  axis: { ox: -793, oz: 209, ux: 0.669, uz: 0.744, s0: -79, s1: 359, ramp: 157 }
+};
 const isCoromotoCut = (x, z) => x > COROMOTO_CUT.x0 && x < COROMOTO_CUT.x1 && z > COROMOTO_CUT.z0 && z < COROMOTO_CUT.z1;
 const isCoromotoBridge = (rd) => rd[3] & 2 && STR[rd[1]] === 'Avenida República de Venezuela' && polyMinDist(rd[4], -703, 323) < 38;
 
@@ -2528,7 +2541,13 @@ function tf5Trench() {
     depthX = (x, z) => {
       let d = 0;
       for (const Z of TF5T.zones)
-        if (z > Z.z0 - 40 && z < Z.z1 + 40) d = Math.max(d, Z.D * smooth(0, 1, (x - Z.x0) / Z.ramp) * smooth(0, 1, (Z.x1 - x) / Z.ramp));
+        if (z > Z.z0 - 40 && z < Z.z1 + 40) {
+          const A = Z.axis;
+          if (A) {
+            const t = (x - A.ox) * A.ux + (z - A.oz) * A.uz;
+            d = Math.max(d, Z.D * smooth(0, 1, (t - A.s0) / A.ramp) * smooth(0, 1, (A.s1 - t) / A.ramp));
+          } else d = Math.max(d, Z.D * smooth(0, 1, (x - Z.x0) / Z.ramp) * smooth(0, 1, (Z.x1 - x) / Z.ramp));
+        }
       return d;
     };
   const inZone = (c, zones = TF5T.zones) => {
@@ -4057,8 +4076,146 @@ function depressedHF(ri) {
 let TUN_RI = -1,
   DEP_SEGS = null,
   DEP_YF = null;
+// v1.4.90 (Jonay, Autopista del Norte junto al Coromoto, X −795, Y 208: «un hueco redondo hundido con muro de piedra… un
+// muro en mitad de la autopista»; foto_camara.py): where two sunk roads run side by side at about the same level a few
+// metres apart (a slip road leaving the motorway, the gore between them), each one had its own cutting with walls, and
+// the strip between them stayed at ground level: an island with a stone wall round it in the middle of the motorway,
+// and seen from above a pit. Now that strip, up to 10 m wide, goes down with them: a floor at their level, the ground
+// cut away over it and no walls between them (twinWall)
+const GORE = { strips: null, grid: new Map(), n: 0, on: false }; // (on: not yet, until it is checked in the game)
+function goreStrips() {
+  if (GORE.strips) return GORE.strips;
+  GORE.strips = [];
+  const segs = [],
+    yf = new Map(),
+    Y = (ri, s, x, z) => {
+      let f = yf.get(ri);
+      if (!f) yf.set(ri, (f = roadYFn(ri)));
+      return f(s, x, z);
+    };
+  for (const ri of DEP.keys()) {
+    const rd = DATA.R[ri];
+    if (rd[3] & 4 || rd[0] > 12) continue; // (open cuttings of roads; tunnels are covered)
+    const c = rd[4];
+    let s0 = 0;
+    for (let i = 0; i + 3 < c.length; i += 2) {
+      const L = hyp(c[i + 2] - c[i], c[i + 3] - c[i + 1]);
+      if (L > 0.05) segs.push({ ax: c[i], az: c[i + 1], ux: (c[i + 2] - c[i]) / L, uz: (c[i + 3] - c[i + 1]) / L, L, hw: rd[2] / 2, ri, s0 });
+      s0 += L;
+    }
+  }
+  const CS = 40,
+    G = new Map();
+  segs.forEach((g, k) => {
+    for (let a = Math.floor((Math.min(g.ax, g.ax + g.ux * g.L) - 20) / CS); a <= Math.floor((Math.max(g.ax, g.ax + g.ux * g.L) + 20) / CS); a++)
+      for (let b = Math.floor((Math.min(g.az, g.az + g.uz * g.L) - 20) / CS); b <= Math.floor((Math.max(g.az, g.az + g.uz * g.L) + 20) / CS); b++) {
+        const kk = a * 100003 + b;
+        let l = G.get(kk);
+        if (!l) G.set(kk, (l = []));
+        l.push(k);
+      }
+  });
+  for (const A of segs) {
+    let strip = null;
+    for (let t = 0; t <= A.L; t += 2) {
+      const x = A.ax + A.ux * t,
+        z = A.az + A.uz * t,
+        yA = Y(A.ri, A.s0 + t, x, z);
+      let best = null;
+      for (const k of G.get(Math.floor(x / CS) * 100003 + Math.floor(z / CS)) || []) {
+        const B = segs[k];
+        if (B.ri <= A.ri || Math.abs(A.ux * B.ux + A.uz * B.uz) < 0.77) continue; // (each pair once, nearly parallel)
+        const u = clamp((x - B.ax) * B.ux + (z - B.az) * B.uz, 0, B.L),
+          bx = B.ax + B.ux * u,
+          bz = B.az + B.uz * u,
+          d = hyp(x - bx, z - bz),
+          gap = d - A.hw - B.hw;
+        if (gap < 0.4 || gap > 10 || (best && d >= best.d)) continue;
+        const yB = Y(B.ri, B.s0 + u, bx, bz);
+        if (Math.abs(yA - yB) > 0.8 || yA > heightAt(x, z) - 1) continue; // (at about the same level, and really sunk)
+        best = { d, bx, bz, hwB: B.hw, yB };
+      }
+      if (!best) {
+        if (strip && strip.length >= 3) GORE.strips.push(strip);
+        strip = null;
+        continue;
+      }
+      const nx = (best.bx - x) / best.d,
+        nz = (best.bz - z) / best.d;
+      (strip = strip || []).push([x + nx * A.hw, z + nz * A.hw, yA, best.bx - nx * best.hwB, best.bz - nz * best.hwB, best.yB]);
+    }
+    if (strip && strip.length >= 3) GORE.strips.push(strip);
+  }
+  // the edges, for twinWall (a 4 m grid of the points along both edges)
+  for (const st of GORE.strips)
+    for (const q of st)
+      for (const [x, z] of [
+        [q[0], q[1]],
+        [q[3], q[4]]
+      ]) {
+        const k = Math.floor(x / 4) * 100003 + Math.floor(z / 4);
+        let l = GORE.grid.get(k);
+        if (!l) GORE.grid.set(k, (l = []));
+        l.push(x, z);
+      }
+  GORE.n = GORE.strips.length;
+  return GORE.strips;
+}
+/** whether (x, z) is on the edge of a road along a gore strip (its wall is not built) */
+function onGoreEdge(x, z) {
+  if (!GORE.on) return false;
+  goreStrips();
+  for (let a = -1; a <= 1; a++)
+    for (let b = -1; b <= 1; b++) {
+      const l = GORE.grid.get((Math.floor(x / 4) + a) * 100003 + Math.floor(z / 4) + b);
+      if (l) for (let i = 0; i < l.length; i += 2) if (hyp(l[i] - x, l[i + 1] - z) < 1.6) return true;
+    }
+  return false;
+}
+/** the gore strips: a floor at the roads' level and the ground cut away over them (called once the cuttings are built) */
+function buildGores() {
+  if (!GORE.on) return;
+  const strips = goreStrips();
+  if (!strips.length) return;
+  const P = [],
+    UV = [];
+  const v = (x, y, z) => {
+    P.push(x, y - 0.03, z);
+    UV.push(x / 6, z / 6);
+  };
+  let gid = 9800;
+  for (const st of strips) {
+    for (let i = 0; i + 1 < st.length; i++) {
+      const a = st[i],
+        b = st[i + 1];
+      v(a[0], a[2], a[1]);
+      v(a[3], a[5], a[4]);
+      v(b[3], b[5], b[4]);
+      v(a[0], a[2], a[1]);
+      v(b[3], b[5], b[4]);
+      v(b[0], b[2], b[1]);
+      const mx0 = (a[0] + a[3]) / 2,
+        mz0 = (a[1] + a[4]) / 2,
+        mx1 = (b[0] + b[3]) / 2,
+        mz1 = (b[1] + b[4]) / 2,
+        r = hyp(a[3] - a[0], a[4] - a[1]) / 2 + 0.5;
+      TCUTS.push([mx0, mz0, mx1, mz1, r, gid]);
+    }
+    gid++;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: MAT.asphalt.map, roughness: 0.92, side: THREE.DoubleSide }));
+  m.receiveShadow = true;
+  m.name = 'arcenes';
+  scene.add(m);
+  window.__gores = { tiras: strips.length, puntos: strips.reduce((s, q) => s + q.length, 0) }; // (tests)
+}
 function twinWall(x, z, y0, y1) {
   if (TUN_RI < 0) return false;
+  if (onGoreEdge(x, z)) return true; // (v1.4.90: the inner side of a gore strip)
   if (!DEP_SEGS) {
     DEP_SEGS = [];
     DEP_YF = new Map();

@@ -1077,8 +1077,11 @@ function buildWallsPart1() {
     console.error('tapias', e);
   }
   try {
-    // (v1.4.89: the closed blocks instead of the plots along the streets: manzanasCerradas)
-    for (const w of manzanasCerradas()) list.push(w); // v1.4.50
+    // (v1.4.90, Jonay, 3-dic: «está todo lleno de muros… olvida la maldita regla de los muros, es un desastre… habrá que
+    // pensarla de otra manera; por ahora quítala, molesta más de lo que aporta»): no walls of plots or closed blocks.
+    // manzanasCerradas and cascoSolares stay written, unused, for the new rule
+    void manzanasCerradas;
+    void cascoSolares;
   } catch (e) {
     console.error('solares', e);
   }

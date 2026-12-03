@@ -542,6 +542,11 @@ function buildSports() {
     console.error('rios tejera', e);
   } // v0.76
   try {
+    buildGores(); // v1.4.90: the strips between sunk roads side by side (04_world.js)
+  } catch (e) {
+    console.error('arcenes hundidos', e);
+  }
+  try {
     finalizeCuts(); // v1.4.51: the cuts of the dug-out pitches, to the terrain's shader
   } catch (e) {
     console.error('finalizeCuts campos', e);

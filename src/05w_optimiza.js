@@ -776,7 +776,11 @@ function buildBundles() {
 // v1.4.68 (paso 2 del orden de rendimiento; sonda_coste_grupos.py: the street's own ground —asphalt, pavements, junction
 // discs and road marks, chunk:* with renderOrder 1— was ~130 pieces drawn one by one per frame, ~1 ms): opaque, writing
 // depth and layered by their depth offset, they can go in a bundle. ?sinsuelobundle=1 to compare
-const GROUND_BUNDLE = !/[?&]sinsuelobundle=1/.test(location.search);
+// v1.4.90 (Jonay, 3-dic: «el hud sigue sin verse en esta textura… ni los círculos de misión», en el adoquín; foto_aro_webgpu.py):
+// the bundles are drawn after what does not write depth, so everything laid over the pavements, the paving and the paths
+// that writes no depth —the compass at the feet, the mission circles and their columns, the lamps' pools of light— was
+// drawn over by them (on the asphalt, not in a bundle, it showed). The ground stays out of the bundles (?suelobundle=1: in)
+const GROUND_BUNDLE = /[?&]suelobundle=1/.test(location.search);
 // (only the pavements, paths, dirt, grass and paving: with the asphalt, its junction discs and its lines in a bundle too, the
 // road marks drawn over them —STOP, zebra crossings, arrows— vanished, as in v1.4.44: foto_webgpu.py --variante)
 const GROUND_KINDS = new Set(['chunk:sidewalk', 'chunk:footway', 'chunk:dirt', 'chunk:grass', 'chunk:paving', 'chunk:discPave']);

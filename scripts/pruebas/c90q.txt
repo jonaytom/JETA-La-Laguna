@@ -1,0 +1,6 @@
+herramientas/foto_sitios.py -763 -358 0
+prueba_recorte.py
+audit_obstaculos.py
+prueba_coromoto.py
+prueba_conduccion_tuneles_puentes.py
+prueba_trinidad.py
