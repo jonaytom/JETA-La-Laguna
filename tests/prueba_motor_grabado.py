@@ -7,6 +7,7 @@ import json
 
 
 async def run(pg) -> None:
+    await pg.mouse.click(4, 4)
     r = json.loads(await pg.evaluate("""async () => { const d = __dbg, out = {};
       // (v1.4.83: the loops are synthesized, 10f_motor_sintesis.js; the recordings are gone)
       const ctx = new OfflineAudioContext(1, 32000, 32000), sets = d.motorSynthSets(ctx);
@@ -26,10 +27,33 @@ async def run(pg) -> None:
       d.exitCar(); c.remove();
       // v1.4.71: a car too, with its own family
       const c2 = new d.Car(null, 0x215e90, P.x + 3, P.z, 0, d.VMODELS.troceen);
-      d.enterCar(c2); c2.ctl.thr = 1;
-      for (let i = 0; i < 20; i++) { d.ENGINE.update(1 / 30, c2, d.AUDIO.ctx ? d.AUDIO.ctx.currentTime : 0); await new Promise((r) => setTimeout(r, 20)); }
-      out.oyeCoche = d.ENGINE.state.rec;
-      d.exitCar(); c2.remove();
+      const audio = d.AUDIO.ctx;
+      await Promise.race([audio.resume(), new Promise((_, reject) => setTimeout(() => reject(new Error('Audio suspendido')), 2500))]);
+      d.enterCar(c2); c2.ctl.thr = 0.83; c2.fwdV = 19;
+      d.ENGINE.update(1 / 30, c2, audio.currentTime);
+      const bus = d.ENGINE.output, meter = audio.createAnalyser();
+      bus.connect(meter);
+      const samples = new Float32Array(meter.fftSize);
+      let energy = 0, count = 0, peak = 0;
+      try {
+        for (let i = 0; i < 40; i++) {
+          d.ENGINE.update(1 / 30, c2, audio.currentTime);
+          await new Promise((resolve) => setTimeout(resolve, 45));
+          if (i < 25) continue;
+          meter.getFloatTimeDomainData(samples);
+          for (const sample of samples) {
+            energy += sample * sample;
+            peak = Math.max(peak, Math.abs(sample));
+            count++;
+          }
+        }
+        out.oyeCoche = d.ENGINE.state.rec;
+        out.rmsCoche = Math.sqrt(energy / count);
+        out.picoCoche = peak;
+      } finally {
+        bus.disconnect(meter);
+        d.exitCar(); c2.remove();
+      }
       return JSON.stringify(out); }"""))
     print('motor', r)
     fam = r['familias']
@@ -39,5 +63,7 @@ async def run(pg) -> None:
     # (the family really heard: in v1.4.68 the oscillators were turned up again over the recording)
     ok3 = r['estado'] == 2 and r['oye'] == 'moto_4c' and r['oyeCoche'] in fam
     print('BUCLES', 'OK' if ok1 else 'FALLA', '· FAMILIAS', 'OK' if ok2 else 'FALLA', '· CARGADOS EN EL JUEGO', 'OK' if ok3 else 'FALLA')
-    if not (ok1 and ok2 and ok3):
-        raise SystemExit('FALLA: motor grabado de las motos')
+    ok4 = r['rmsCoche'] >= 0.018 and r['picoCoche'] < 0.35
+    print('NIVEL MOTOR COCHE', 'OK' if ok4 else 'FALLA')
+    if not (ok1 and ok2 and ok3 and ok4):
+        raise SystemExit('FALLA: bucles, familias o nivel del motor')

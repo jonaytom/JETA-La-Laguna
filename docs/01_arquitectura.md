@@ -1,8 +1,8 @@
 # 1. Arquitectura y construcción
 
-## Un solo HTML
+## Salidas de compilación
 
-El juego se distribuye como **un único archivo HTML** autocontenido. `build.py`:
+`build.py` prepara el HTML local, el HTML de pruebas y las versiones por carpetas del Escritorio y la web:
 
 1. Lee `template.html` (HTML + CSS del HUD, menús y controles táctiles).
 2. Concatena **todos** los `src/*.js` en orden alfabético en un solo `<script type="module">`. Por eso los
@@ -12,11 +12,12 @@ El juego se distribuye como **un único archivo HTML** autocontenido. `build.py`
 3. Carga `data/data.json` (mapa), añade los comercios (`data/shops*.txt`), la tabla de parodias de marcas
    (`BRAND`), los coches (`data/kenney_cars.json`), los personajes (`data/chars.json`) y las texturas de
    enlucido (base64), y lo incrusta todo como JSON en `<script id="mapdata" type="application/json">`.
-4. Sustituye `__THREE__` por un *import map* que apunta a Three.js r160 (CDN o copia local para pruebas).
-5. Escribe las tres salidas de `dist/` (ver README).
+4. Sustituye `__THREE__` por un *import map* para Three.js r187. El HTML local incorpora la biblioteca.
+5. En las versiones por carpetas escribe `js/juego.js` y los datos en `datos/mapa.js`, `coches.js`,
+   `motos.js`, `vegetacion.js`, `personajes.js` y `pelea.js`. Las pistas MP3 se copian a `radio/`.
 
-`const DATA = JSON.parse(document.getElementById('mapdata').textContent)` (en `01_core.js`) es el punto de
-entrada de todos los datos.
+`01_core.js` lee los datos de `window.__MAPDATA` en las versiones por carpetas y del bloque JSON
+`mapdata` en las versiones HTML.
 
 > Regla práctica: si un archivo usa algo de otro *en tiempo de carga* (fuera de una función), el otro tiene que
 > ir antes en el orden. Dentro de funciones da igual, porque se ejecutan cuando todo el módulo ya está cargado.

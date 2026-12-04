@@ -3,6 +3,12 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.93 — 2026-12-04 — Alpha 1.4.93: vuelve a oírse el motor de los coches
+
+- Sube unos 10 dB la ganancia de los bucles de combustión del coche que conduces. El volumen había bajado al pasar a grabaciones en la 1.4.70 y siguió bajo al volver a los bucles sintetizados en la 1.4.83.
+- La prueba de motor mide la señal a la salida del motor del coche, antes del volumen general y separada de la música y del ambiente.
+- Actualizadas las guías de compilación y publicación para el HTML local, el ZIP web y la copia del Escritorio con `Jugar.bat`.
+
 ## 1.4.92 — 2026-12-03 — Alpha 1.4.92: el paseo del creador, de frente
 
 - **El creador de personaje** (Jonay: «mejor si se acerca y aleja, de espaldas, en vez de izquierda-derecha, y basta con dos o tres pasos»): el personaje va y viene hacia la cámara, dos o tres pasos, de espaldas al alejarse y de cara al volver.

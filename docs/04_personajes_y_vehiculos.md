@@ -22,14 +22,15 @@ Los garajes subterráneos usan el mismo catálogo y acceso que los aparcamientos
   Las opciones antiguas `build`, `fat` y `thin` se traducen a una de las tallas.
 - La malla tiene la silueta definitiva antes de animarse. Cada personaje usa el mismo esqueleto y sus
   animaciones originales con una escala uniforme para la estatura. El Chopa mide 1,83 m y mantiene su pelo,
-  tono de piel asignado, chaqueta verde, camiseta clara y accesorios. Lleva vaqueros y deportivas con suela roja.
+  tono de piel asignado, chaqueta verde, camiseta clara y accesorios. Lleva vaqueros y deportivas con suela negra.
   La chaqueta especial se sigue dibujando por regiones de la malla.
 - **Piel**. Seis tonos con pesos 8, 34, 26, 14, 11 y 7 % de más claro a más oscuro. Los dos tonos cálidos
   de mayor peso suman el 60 %. `skin` fija el tono de los personajes con apariencia definida.
-- **Vestuario**. Camiseta básica o camiseta de baloncesto/tirantes, vaqueros o pantalón corto/falda,
-  y deportivas o zapatos de diario/tacones. La prenda y el color se eligen por separado para cada zona.
-  El calzado de diario es masculino y el tacón femenino. Las prendas y el calzado tienen pesos de hueso.
-  Se ocultan las caras interiores cubiertas y se reutilizan las mallas ligeras a distancia.
+- **Vestuario**. El creador y las tiendas comparten el catálogo por cuerpo de `08c_creador.js`. Incluye
+  camisetas, camisas sin mangas, bikini, cadenas, vaqueros, pantalón corto, falda, leggings, kilt y calzado.
+  La prenda y el color se eligen por separado. Las deportivas son comunes, el zapato de diario es masculino
+  y el tacón femenino. Los peatones eligen prendas mediante el constructor de `06a_humans.js`.
+  Las prendas tienen pesos de hueso y máscaras que ocultan las caras cubiertas del cuerpo.
 - `H.look` guarda la apariencia resuelta: el motor de pelea 2D la usa para dibujar el sprite pixel-art del mismo
   personaje.
 - `animHuman(H, dt, velocidad, estado)` elige el clip (parado / andar / correr / aire / caído / sentado).

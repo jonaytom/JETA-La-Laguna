@@ -78,6 +78,10 @@ audita y publica. Al terminar cada encargo, dejar dicho qué archivos cambian y 
 
 - **[Falda lisa de calle · propuesta de malla base](../Blender/Encargos%20para%20programador/Patada%203D/LEEME.md#comparativa-de-la-falda-y-nueva-malla-base)**. Comparación con el original y la moto, prueba de pesos en siete animaciones y cruces residuales por revisar antes de sustituir la instalada.
 
+- **Estado de integración revisado el 4-dic.** La 1.4.89 ya lleva los atlas base de pelea 2D y sus máscaras de color. La selección femenina sigue usando un atlas único. La copia de trabajo contiene las variantes de moños y rapado, junto con otros sprites revisados. Falta conectar la selección por peinado, comprobar la caché de tintes y validar el combate antes de publicar esos cambios.
+
+- **[Minipantalón vaquero y pantalón pescador](../Blender/Encargos%20para%20programador/Patada%203D/LEEME.md)**. Diseños aprobados y exportados en siete tallas. En el vaquero queda contacto interior en XXL y contacto de pelvis al caminar en talla estándar. Para ambos, aplicar las máscaras exportadas, registrar prenda y tinte en creador, tiendas y peatones, y comprobar en juego las posturas y las partidas guardadas. Se conserva la falda lisa de calle. La propuesta de minifalda se descartó.
+
 <!-- /ENTREGA_CODEX_BLENDER -->
 
 ## Plan de trabajo autónomo (Jonay, 2-dic: «un plan que tenga todo lo pendiente… lo que requiera mi ayuda lo dejas para mi vuelta»)
@@ -104,6 +108,11 @@ Versión a versión, en este orden. Cada una con su rutina (pruebas, auditoría,
 
 ## Pendientes por categoría
 
+
+### Avisos de auditoría v1.4.93 (APTO CON AVISOS)
+
+- GPU RX 6600. Cuatro pruebas aprobadas. Pintado a 720p 13,3 → 12,3 ms. Sin nuevos avisos críticos o altos en el código por fotograma.
+- El auditor midió 0,1 ms más en pelea (0,1 → 0,2), fútbol y naves (0,2 → 0,3) y Guanche (0,3 → 0,4). Sigue el aviso anterior de preparación de lienzos al arrancar el baloncesto.
 
 ### Avisos de auditoría v1.4.74–1.4.75 (APTO CON AVISOS)
 
@@ -777,7 +786,6 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
 
 ### Sonido de los vehículos
 
-- [ ] ⚡ **No se oyen los coches** (Jonay, 2-dic, 1.4.80: «creo que no se oyen los coches ahora»): comprobar el motor del coche que conduces y el de los de alrededor (`10e_motor.js`, grabaciones de `assets/motor/` en la versión de Cloudflare). Va con el sonido de motor hecho por Claude.
 - [~] ◐ v1.4.84 (fanfarria propia de logro; tonos de móvil a elegir en Opciones: clásico, marimba, timple y vibración; falta que Jonay elija) **Sonido de los logros y del móvil** (Jonay, 2-dic: «el sonido de los logros es parecido al del móvil, un pitido; me gustaría más una musiquita estilo la de misión completada pero distinta; y el ruido del móvil no me gusta: sugiéreme varios y elegimos»): una fanfarria corta propia para el logro, y 3–4 tonos de móvil para elegir.
 - [~] ● v1.4.83 (14 motores sintetizados en bucles —gasolina 4, 3 cil., GTI turbo, 6 en línea, V6, V8, V8 plano, V12, diésel, camión, scooter 2T, bicilíndrica en V, moto de 4— y eléctrico propio; cada modelo el suyo por categoría; Freesound fuera; falta que Jonay los oiga jugando y retocar) **Sonido de motor hecho por Claude, por modelo** (Jonay, 2-dic, 1.4.80: «los ruidos de coche son una birria… tanto trabajo para nada… haz los sonidos tú mismo para coches y motos, tú eres capaz, no es un sonido tan difícil; haz varios según modelos para que se acerquen a la realidad»): dejar las grabaciones de Freesound (`assets/motor/`, `MOTOR_REC`) y sintetizar cada motor (explosiones por cilindro según el régimen, número de cilindros y su orden, escape, admisión y carga; ralentí irregular; cambio de marcha): utilitario de 3–4 cilindros, diésel, deportivo de 4 en línea, V8, guagua y camión diésel, scooter de 2 tiempos, moto de 2 cilindros y de 4. Hacerlos como bucles generados al cargar (o en tiempo real con Web Audio) y probarlos con Jonay uno a uno. `10e_motor.js`.
 
@@ -991,7 +999,7 @@ Los coches nuevos se modelan con la biblioteca de Blender y se prueban con Jonay
 
 ### Rendimiento, auditorías y código
 - [ ] ⚡ **Auditoría 1.4.90 con Blender abierto: repetir la medida** (3-dic, publicada sin esperar por decisión de Jonay): pintar 10,2 → 15,1 ms y la lógica 1,56 → 2,36 ms, con Blender trabajando a la vez (Jonay: «puede bajar rendimiento porque está usándose Blender»). Bajan los triángulos (1,24 → 1,13 M), la geometría en RAM (113 → 98 MB) y las llamadas (410 → 403). Volver a auditar con el PC libre; si sigue alto, mirar el suelo fuera de los bundles (~1 ms de procesador esperado) y probar `?suelobundle=1`.
-- [ ] ◐ **Separar los datos y los minijuegos en archivos aparte, y comprimir la radio** (Jonay, 3-dic: «¿no es más lógico tener más cosas separadas?… y los minijuegos 2D ¿no merece separarlos también?… las canciones quizá se puedan comprimir un poco más»; «me parece bien todo»): en la versión por carpetas (Cloudflare), `datos/mapa.js` (23 MB) lleva casi todo. Repartir por uso: mapa, coches, motos, personajes y ropa, vegetación y pelea 2D, con los PNG como archivos `.png` (no base64). Cada minijuego 2D (recreativas: `09jy_sprx_data.js` de 1,8 MB, fondos, baloncesto, fútbol, Guanche, naves, Bencomo, la pelea con sus sprites de 3,3 MB) en su archivo, cargado al acercarse (máquina, cancha, pelea). La radio: 18 MP3 a 128 kbps y 48 kHz (41 MB), a 96 kbps y 44,1 kHz (~30 MB; hace falta ffmpeg; originales a `OLD-Borrar`). El HTML de un solo archivo sigue igual.
+- [~] ◐ **Separar datos y minijuegos, y comprimir la radio.** Desde la 1.4.89, las versiones por carpetas reparten los datos entre `mapa.js`, `coches.js`, `motos.js`, `vegetacion.js`, `personajes.js` y `pelea.js`. Los datos se cargan al abrir el juego. Queda estudiar los PNG separados, la carga de cada minijuego al acercarse y la compresión de la radio.
 - [ ] ⚡ **Auditoría 1.4.89 (APTO CON AVISOS)** (3-dic): falsos avisos alloc-geo de `vegGeo`, `vegMats`, `codexCapHair` (se hacen una vez y se guardan); 3 «obstáculos en la calzada» en la Plaza del Adelantado (X 104–105, Y 26–33: árboles, mirar si son los troncos nuevos de Codex, más anchos); el juego pasa de 38,5 a 47,8 MB (árboles, pelea, gorras: el reparto de datos de arriba lo arregla en parte); pintar 10,1 → 10,6 ms, carga 27 → 23 s. Segunda pasada (tras no dejar fachadas sobre la calzada): 18 invasiones menos; queda 1 en la Av. de los Menceyes (X 563, Y 1210, 2,76 m; ya salía en `sonda_fachada_acera.py`); la fuga de siempre (spawnPed).
 - [ ] ⚡ **Auditoría 1.4.88: `codexCap` alloc-geo** (2-dic): el análisis estático marca la geometría de la gorra (`06a_humans.js`), pero se hace una vez por estilo y se guarda (`CODEX_CAP`): falso aviso; enseñarle al auditor la caché o pasarla a la carga.
 
@@ -1115,7 +1123,13 @@ En cada paso: interruptor para medirlo, benchmark alterno, prueba con `?gpu=webg
   - Idea: generarlas antes, en el PC de Jonay, con un modelo de voz libre que se ejecute en local, y meterlas en el juego como archivos de audio (las frases del juego son fijas). Una voz por personaje (clonada de una muestra corta) y la emoción de cada frase.
   - Candidatos que conozco (a junio de 2026; comprobar licencia, calidad en español y si va con la tarjeta AMD RX 6600 antes de decidir): Chatterbox Multilingual (Resemble AI, licencia MIT, español, clona una voz con unos segundos de muestra y tiene un control de «exageración» de la emoción); Kokoro (Apache 2.0, muy ligero, voces en español, pero poca emoción); XTTS-v2 de Coqui y F5-TTS (buena calidad y emoción copiando la de la muestra, pero sus modelos son de uso no comercial). Las risas, gritos y llantos salen mejor dando como muestra una grabación con esa emoción.
   - Pasos: probar 2 o 3 frases de El Blanco con cada modelo (normal, gritando, riendo) y que Jonay elija; luego una herramienta que lea los diálogos de `12_*.js`, genere los audios por personaje y emoción y los deje junto a la radio; el juego los reproduce con el subtítulo.
+### Seguimiento del HUD en adoquines
+
+- [ ] **Brújula de los pies y aros de misión.** Jonay observa que ahora parecen flotar. La 1.4.91 desactivó la prueba de profundidad de la brújula y la del aro a menos de 30 m. La prueba `c91` tomó fotos de la brújula en X −530, Y −357 y X −541, Y −366. Falta reproducir el corte original en X −760, Y −363 y el aro real de Boca Papa, identificar la superficie que los oculta y comparar WebGL y WebGPU con el marcador pegado al suelo y con oclusión.
+
 ## Hecho
+
+- [x] **1.4.93 — Volumen del coche que conduces.** Calibrados los bucles sintetizados de combustión. El motor del tráfico sigue su propia ruta (`NEAR_ENGINES` en `10e_motor.js`); en las versiones comparadas el salto de volumen se produjo en el vehículo conducido.
 
 - [x] v1.4.77 (11 × 9 m: salón con cocina, dormitorio y baño, tabique con dos puertas de 1 m, todo con choque; las cuatro casas con el mismo plano a su tamaño; `sonda_casa_mapa.py`) **El pisito alquilado, más grande y con habitaciones** (Jonay, 3-nov: «la casa alquilada debería ser un poquito más
   grande por dentro y tener zonas separadas: la habitación, la zona de estar con la tele, un baño y una cocina, que si

@@ -115,7 +115,7 @@ epo` directamente. Otros chats y Jonay pueden tocar los mismos
    - escribe la entrada de `CHANGELOG.md` (fecha, «Alpha X.Y.Z: título», qué y por qué, citando a Jonay);
    - apunta en `PENDIENTES.md` lo hecho y lo nuevo.
 2. **Encargo** `cola\pubXXXX.orden` (ver sección 3), con una orden por línea:
-   `build`, `pruebas`, `pruebas <lista>`, `auditar`, `copiar_html`, `publicar X.Y.Z`, `subir_git`, `zip_testers`.
+   `build`, `pruebas` (o `pruebas <lista>`), `auditar`, `copiar_html`, `zip_testers`, `escritorio`, `publicar X.Y.Z`, `subir_git`.
    - `pruebas` sin nada son las pruebas de los archivos tocados. Para coches, `pruebas propios144` saca la foto de
      todos los coches propios en fila.
    - La auditoría va **después** de las pruebas, en el mismo encargo y nunca a la vez.

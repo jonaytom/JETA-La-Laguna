@@ -1,6 +1,16 @@
 # 8. Versiones y publicación en GitHub
 
-## Flujo
+## Flujo actual en Windows
+
+El trabajador del PC ejecuta `build`, las pruebas de la versión y `auditar` en ese orden. Un
+dictamen **NO APTO** detiene la publicación. Con **APTO CON AVISOS** se anotan los avisos nuevos
+en `PENDIENTES.md`. Consulta `CLAUDE.md` y `TRASPASO.md` para el procedimiento completo.
+
+Después se ejecutan `copiar_html`, `zip_testers`, `escritorio`, `publicar <versión>` y `subir_git`.
+Se actualizan el HTML local, el ZIP web y la copia del Escritorio con `Jugar.bat`. El ZIP contiene los
+datos separados por familia. Jonay sube la versión web a Cloudflare.
+
+## Esquema histórico de la publicación desde la nube
 
 ```
 Claude (nube)                                 Tu PC (E:\Claude\GTA La Laguna\repo)            GitHub

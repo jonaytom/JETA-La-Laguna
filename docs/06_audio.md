@@ -5,13 +5,19 @@ Los efectos se sintetizan con Web Audio. Las tres emisoras reproducen canciones 
 ## Efectos (`10_audio.js`, objeto `AUDIO`)
 
 - Se inicializa con el primer clic (los navegadores no dejan sonar audio antes).
-- `master` (volumen general) ← motor (diente de sierra + cuadrada por un pasa-bajos que sigue revoluciones y marchas),
+- `master` (volumen general) recibe el motor del vehículo conducido, el
   derrape (ruido filtrado), sirena (cuadrada modulada, atenuada con la distancia a la patrulla más cercana),
   ambiente urbano y pájaros de día.
 - Utilidades: `burst(dur, frec, vol, tipo)` (ruido filtrado con envolvente) y `tone(frec, dur, vol, forma, retraso)`.
 - Efectos: `crash`, `thud`, `horn`, `door`, `shot`, `clink`, `cash`, `pickup`, `fail`, `wanted`, `bell`, `swing`,
   `mumble` (murmullo de voz), **`footstep(correr, blando, suelo, volumen)`**, **`jump`** (barrido de aire +
   gruñido) y **`land(velocidad)`** (golpe sordo + los dos pies).
+
+## Motor del vehículo conducido (`10e_motor.js` y `10f_motor_sintesis.js`)
+
+- Los coches de combustión y las motos mezclan dos bucles generados con Web Audio según las revoluciones y la carga. Los osciladores de combustión sirven de respaldo mientras los bucles no estén disponibles. Los eléctricos usan tonos de inversor y ruido de rodadura.
+- En la 1.4.93 se recalibró la ganancia de los bucles de coche antes de su bus de salida. `prueba_motor_grabado.py` mide ese bus con un coche en marcha y verifica que se seleccionan las familias correctas en coches y motos.
+- Los coches cercanos controlados por el tráfico usan voces propias (`NEAR_ENGINES`).
 
 ## Pasos (`10c_steps.js`, objeto `STEPS` y función `footContacts`)
 

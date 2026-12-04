@@ -79,7 +79,8 @@
 
 - Al pegar a un peatón empieza una pelea pixel-art (escenario lógico de 320×180, dibujado al doble, 640×360: sprites
   con cara —ojo, ceja, boca, oreja—, pelo con mechones, pliegues, cinturón, suela; fondo con el doble de píxeles): el fondo es una captura lateral de la
-  escena 3D real posterizada con *dithering*; los luchadores se dibujan proceduralmente a partir de su `look`.
+  escena 3D real posterizada con *dithering*. El combate usa los atlas de El Chopa, rival y luchadora.
+  Las máscaras aplican los colores del personaje. La selección de atlas usa el cuerpo y el tipo de luchador.
 - Controles (v0.64, configurables en Opciones › Controles, grupo Pelea): puñetazo = `E` / clic izq. (mando X); patada =
   `Espacio` / clic dcho. (mando A); saltar = `↑` / `W` (mando Y); moverse y agacharse con las teclas de andar (A/D, S).
   El salto espera 2 fotogramas (10 justo después de «abajo») para que «abajo, arriba + golpe» haga el especial.

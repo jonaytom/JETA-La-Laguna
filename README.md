@@ -1,8 +1,8 @@
 # JETA La Laguna
 
 Juego de mundo abierto estilo GTA ambientado en **San Cristóbal de La Laguna (Tenerife)**, construido sobre el
-trazado real de OpenStreetMap. Todo el juego es **un único archivo HTML** (Three.js r160 + JavaScript), sin servidor:
-se abre con doble clic en `dist/JETA La Laguna.html`.
+trazado real de OpenStreetMap. Usa Three.js r187 y JavaScript. El build genera un HTML para abrir
+directamente y una versión por carpetas para el Escritorio y la web.
 
 Protagonista: Ayoze «El Chopa», recién salido de la cárcel, que reúne a su banda (Boca Papa, El Blanco, Sastrón y Coco).
 Los comercios son siempre **parodias** (nunca marcas reales) y la interfaz está en español con habla canaria.
@@ -15,8 +15,9 @@ Los comercios son siempre **parodias** (nunca marcas reales) y la interfaz está
 ## Jugar
 
 - El juego compilado no se guarda en el repositorio (desde la 1.4.57): genéralo con `python build.py` y abre
-  `dist/JETA La Laguna.html` en Chrome / Edge / Firefox (PC o móvil). Necesita conexión la primera vez para
-  descargar Three.js y las fuentes desde CDN. Los testers juegan la versión web publicada en Cloudflare.
+  `dist/JETA La Laguna.html` en Chrome, Edge o Firefox. Ese HTML lleva Three.js incorporado y lee la música
+  de la carpeta `radio/` contigua. En Windows, la copia del Escritorio se abre con `Jugar.bat`. Los testers
+  juegan en Cloudflare.
 - Controles principales (PC): `WASD` moverse · `Shift` correr · `Espacio` saltar · ratón cámara · `E` usar / entrar ·
   `F` coche · `Q` puñetazo a pie / cambiar emisora en coche · `Tab` pistola / puños · clic dcho. apuntar · `M` mapa · `G` brújula sí/no · `J` diario de misiones ·
   `Esc` pausa (guardar / cargar, opciones). Mando y pantalla táctil también funcionan.
@@ -38,6 +39,8 @@ Genera en `dist/`:
 |---|---|
 | `JETA La Laguna.html` | Juego completo para abrir en local (el que se reparte). |
 | `gta-la-laguna.html` | Misma versión sin `<html>/<head>` para publicarla como Artifact de Claude. |
+| `JETA La Laguna/` | Versión por carpetas con `Jugar.bat`, radio y datos separados. |
+| `web/` | Versión para Cloudflare, con los mismos datos separados. |
 | `test.html` + `three.module.min.js` | Versión que carga Three.js local, para las pruebas automáticas sin red. |
 
 ## Estructura del repositorio
@@ -63,7 +66,7 @@ dist/               resultado de la construcción
 3. [Mundo 3D: terreno, carreteras, puentes, túneles, edificios, plazas](docs/03_mundo_3d.md)
 4. [Personajes, vehículos, tráfico y colisiones](docs/04_personajes_y_vehiculos.md)
 5. [Jugabilidad: misiones, peleas 2D, armas, policía, guardado](docs/05_jugabilidad.md)
-6. [Audio y radio procedural](docs/06_audio.md)
+6. [Audio y radio](docs/06_audio.md)
 7. [Pruebas y auditorías](docs/07_pruebas.md)
 8. [Versiones y publicación en GitHub](docs/08_publicacion.md)
 9. [Licencias y créditos](docs/09_licencias.md)

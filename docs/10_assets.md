@@ -9,9 +9,8 @@ que el cambio no obligue a tocar la lógica del juego.
 
 - **La lógica no depende del arte.** Colisiones, alturas, rutas, misiones y física leen datos del mapa y medidas
   (ancho/largo de coches, altura de plantas…), no la malla. Un modelo nuevo debe respetar esas medidas.
-- **Un único HTML.** Hoy todo se incrusta en el HTML (`build.py`). Si los assets nuevos pesan mucho, la
-  alternativa prevista es cargar un paquete aparte (`.glb`, `.ktx2`, audio) junto al HTML; habría que añadir un
-  cargador y una pantalla de carga, sin cambiar el resto.
+- **Formatos de entrega.** El HTML local incrusta los datos del juego. Las versiones por carpetas agrupan
+  los assets en los JS de `datos/` que genera `build.py`. La radio va en archivos MP3 junto a las salidas.
 - **Mantener los nombres de los puntos de anclaje** (huesos del esqueleto, nombres de piezas de los coches) o
   adaptar el convertidor (`tools/`) para que la salida tenga el mismo formato.
 
@@ -28,13 +27,13 @@ que el cambio no obligue a tocar la lógica del juego.
 | **Terreno** | Mezcla procedural por usos del suelo | `04_world.js` (`buildTerrain`, máscara `SPLAT`) | Se puede sustituir por texturas por capa (césped, tierra, roca, pavimento) manteniendo la máscara. |
 | **Edificios singulares** | Modelados en código (Catedral, La Concepción, Anchieta, Intercambiador…) | `05c_churches.js`, `05f_anchieta.js`, `05k_landmarks.js` | Modelo con la planta OSM como huella; mismas coordenadas. |
 | **Mobiliario y plazas** | Geometría simple en código (bancos, farolas, fuentes, parques infantiles, patos) | `05e_street.js`, `05n_plazas.js`, `05_scenery.js` | Un modelo por tipo instanciable (`InstancedMesh`); la colocación ya está resuelta. |
-| **Árboles** | 4 tipos en código (laurel, palmera canaria, pino canario, genérico) | `05_scenery.js` (`buildTrees`) | Tronco + copa por tipo, escala 1 ≈ árbol medio; se instancian. |
-| **Pelea 2D** | Sprites pixel-art generados del `look` | `09d_fight2d.js` (`spritesFor`, `drawFigure`) | Hojas de sprites por personaje con las poses de `POSES`. |
+| **Árboles** | Siete tipos de Blender con tres niveles de detalle | `data/vegetacion.json` → `DATA.VEG` → `05_scenery.js` | Mantener las dimensiones del tronco, los tres niveles y el atlas de follaje. `?arbolesviejos=1` selecciona los modelos anteriores para comparar. |
+| **Pelea 2D** | Atlas de El Chopa, rival y luchadora, con máscaras de color | `data/pelea2d/` → `DATA.PELEA2D` → `09d_fight2d.js` | Mantener los índices de pose, los pivotes y la alineación de color, máscara y luz. |
 | **Interfaz** | HTML/CSS, fuentes Google | `template.html` | Libre; los IDs de los elementos los usa el código. |
 | **Logotipo / icono** | SVG provisional (atardecer, Teide y «J») | `assets/logo/`, incrustado en `template.html` | PNG 64 y 180 px. |
 | **Efectos de sonido** | Sintetizados | `10_audio.js` | Sustituir el cuerpo de cada método (`footstep`, `shot`, `crash`…) por la reproducción de un `AudioBuffer`; los puntos de llamada no cambian. |
 | **Pasos** | Muestras sintetizadas al iniciar (5 suelos × andar/correr × 6 variantes) | `10c_steps.js` (`bank`) | Sustituir el contenido de `bank[suelo][ritmo]` por grabaciones (varias por suelo, mono, ~0,25 s, el impacto al principio del archivo). La sincronía y la reverberación siguen igual. |
-| **Música y voces** | Hip hop procedural + voz del sistema | `10b_music.js` | `MUSIC` puede reproducir pistas grabadas por emisora manteniendo `update`, `next`, `jingle`. |
+| **Radio y voces** | Canciones en MP3 y voz del sistema | `data/radio.json`, `assets/radio/`, `10b_music.js` | Conservar la lista de pistas por emisora y copiar los MP3 a `radio/` al compilar. |
 
 ## Exportar el vestuario de Blender
 

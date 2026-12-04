@@ -10,7 +10,7 @@
 | **Kenney Car Kit** (kenney.nl) | Base de todos los coches | **CC0** (dominio público). Ver `LICENSE_kenney.txt`. |
 | **Quaternius** Universal Base Characters y Universal Animation Library | Personajes y animaciones | **CC0**. |
 | **Poly Haven** (polyhaven.com): white_stucco, painted_plaster_wall, worn_plaster_wall | Textura de enlucido de las fachadas | **CC0**. |
-| **Three.js** r160 | Motor 3D (se carga desde cdnjs) | MIT. |
+| **Three.js** r187 | Motor 3D | MIT. |
 | Fuentes Google (Oswald, Barlow, Audiowide, Russo One, Yellowtail, Press Start 2P) | Interfaz | SIL Open Font License. |
 
 Todo lo demás (código, texturas procedurales, música y efectos sintetizados, letras de la radio, historia,
