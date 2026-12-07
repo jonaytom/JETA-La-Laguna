@@ -54,6 +54,9 @@ function humanWardrobeData() {
           Object.assign(b.clothes, R2.bodies[sx][size]);
           // (the ones that hide nothing get an empty mask; the leggings' and the kilt's are made in humanAtlas)
           // (v1.4.89: a garment that replaces one of the wardrobe, the skirt refitted by Codex, keeps its mask)
+          // (v1.4.95: the masks that come made, Codex's minipantalón and pirate trousers)
+          const mk = R2.masks && R2.masks[sx] && R2.masks[sx][size];
+          if (mk) Object.assign((b.masks = b.masks || {}), mk);
           for (const nm in R2.bodies[sx][size]) if (!GARMENT_HIDE[nm] && !(b.masks && b.masks[nm])) (b.masks = b.masks || {})[nm] = '';
         }
     }
@@ -61,7 +64,7 @@ function humanWardrobeData() {
   return humanWardrobe;
 }
 const HUMAN_SHOES = ['Running', 'Diario', 'Tacón'];
-const HUMAN_BOTTOMS = ['Vaqueros', 'Corto', 'Falda', 'Leggings', 'Kilt']; // (v1.4.88: + Codex's)
+const HUMAN_BOTTOMS = ['Vaqueros', 'Corto', 'Falda', 'Leggings', 'Kilt', 'MinipantalonVaquero', 'PantalonPescador']; // (v1.4.88, v1.4.95: + Codex's)
 // v1.4.88: what each new garment hides of the body (as the masks of the wardrobe's own: the body's triangles inside), in
 // the body's frame (y up, x across); the bikini and the chains hide nothing
 const GARMENT_HIDE = {
@@ -99,6 +102,12 @@ function garmentColors(part, name, color, sole) {
   return part.c.map((rgb, index) => {
     const c = new THREE.Color(...rgb);
     if (name === 'Cadenas') return c.getHex(); // (v1.4.88: the gold chains keep their gold)
+    // (v1.4.95, Codex: the denim of the minipantalón, pieces 0–1; the cloth, back, turn-up and its edge of the pirate trousers,
+    // 0, 1, 4 and 5; the seams and the rivets keep theirs)
+    if (name === 'MinipantalonVaquero' || name === 'PantalonPescador') {
+      const k = [1, 0.78, -1, -1, 0.7, 0.6][index] ?? -1;
+      return k < 0 ? c.getHex() : c.copy(tint).multiplyScalar(k).getHex();
+    }
     if (shoe && index === 3 && sole !== undefined) c.set(sole);
     else if (index === 0) c.copy(tint);
     else if ((name === 'Running' || name === 'Diario') && index < 2) c.copy(tint).multiplyScalar(0.69);

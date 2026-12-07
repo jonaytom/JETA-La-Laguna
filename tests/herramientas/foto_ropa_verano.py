@@ -8,6 +8,9 @@ async def run(pg) -> None:
     for who, ch in (('ella', "{ female: true, top: 'Bikini', bottom: 'Leggings', feet: 'Running', shirt: 0xd81b60, pants: 0x222222, height: 1.66 }"),
                     ('el', "{ female: false, top: 'Cadenas', bottom: 'Kilt', feet: 'Diario', pants: 0x2e7d32, height: 1.80 }"),
                     # (v1.4.89: the skirt refitted by Codex, on the biggest body, where the thighs went through it)
+                    # (v1.4.95: Codex's minipantalón and pirate trousers)
+                    ('mini', "{ female: true, size: 'normal', top: 'Tirantes', bottom: 'MinipantalonVaquero', feet: 'Running', pants: 0x3f6fb5, height: 1.66, capStyle: null }"),
+                    ('pirata', "{ female: false, size: 'normal', top: 'Camisa', bottom: 'PantalonPescador', feet: 'Diario', pants: 0x8a7a5a, height: 1.8, capStyle: null }"),
                     ('falda', "{ female: true, size: 'extraFat', top: 'Tirantes', bottom: 'Falda', feet: 'Running', pants: 0x1a237e, height: 1.66, capStyle: null }")):
         await pg.evaluate(f"(()=>{{ const d=__dbg; d.rebuildPlayer({{ ...d.PLAYER_CHAR, ...{ch} }}); __step(5); }})()")
         for side, a in (('frente', 0), ('espalda', 3.1416)):

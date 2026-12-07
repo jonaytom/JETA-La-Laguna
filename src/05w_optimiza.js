@@ -780,7 +780,9 @@ function buildBundles() {
 // the bundles are drawn after what does not write depth, so everything laid over the pavements, the paving and the paths
 // that writes no depth —the compass at the feet, the mission circles and their columns, the lamps' pools of light— was
 // drawn over by them (on the asphalt, not in a bundle, it showed). The ground stays out of the bundles (?suelobundle=1: in)
-const GROUND_BUNDLE = /[?&]suelobundle=1/.test(location.search);
+// v1.4.94: back into the bundles (?sinsuelobundle=1 to compare): the marks over the ground now have a pass of their own
+// after the scene, so nothing in a bundle paints over them (marksScene, 01_core.js)
+const GROUND_BUNDLE = !/[?&]sinsuelobundle=1/.test(location.search);
 // (only the pavements, paths, dirt, grass and paving: with the asphalt, its junction discs and its lines in a bundle too, the
 // road marks drawn over them —STOP, zebra crossings, arrows— vanished, as in v1.4.44: foto_webgpu.py --variante)
 const GROUND_KINDS = new Set(['chunk:sidewalk', 'chunk:footway', 'chunk:dirt', 'chunk:grass', 'chunk:paving', 'chunk:discPave']);

@@ -52,16 +52,11 @@ const BEACON = (() => {
       // v1.4.81 (Jonay, 2-dic: «el círculo de misión no se ve… el del Canarión sí se ve pero sale cortado»): on the drawn
       // paving (paintedGround, 04_world.js), and at the highest ground under its edge (a tram platform or a kerb on one side
       // hid half of it)
-      let gy = paintedGround(x, z, heightAt(x, z));
-      for (let k = 0; k < 12; k++) {
-        const a = (k / 12) * Math.PI * 2,
-          px = x + Math.cos(a) * r,
-          pz = z + Math.sin(a) * r,
-          h = heightAt(px, pz);
-        gy = Math.max(gy, Math.min(paintedGround(px, pz, h), gy + 0.6));
-      }
+      // (v1.4.94, Jonay: «tú habías elevado el círculo; le pedí a Codex que lo dejara como estaba inicialmente»: back on the
+      // terrain, as before the 1.4.81; what hid it was the terrain in a bundle, now solved by the pass of the marks)
+      const gy = heightAt(x, z);
       grp.position.set(x, gy + 0.1, z);
-      scene.add(grp);
+      marksScene.add(grp); // (v1.4.94: in the pass of the marks, 01_core.js)
       grp.userData.t = Math.random() * 6;
       return grp;
     },
@@ -77,16 +72,8 @@ const BEACON = (() => {
       b.userData.t += dt;
       b.children[0].material.opacity = 0.25 + Math.sin(b.userData.t * 3) * 0.1;
       b.rotation.y += dt;
-      // v1.4.91 (Jonay, 3-dic, Plaza de la Concepción X −530, Y −357: «aquí lo mismo, cortado… cerca de la iglesia»): the
-      // ground ring is drawn over everything while the camera is within 30 m (a step, a kerb or the base of the tower hid
-      // half of it); further away it hides behind the buildings as before. The light column, as it was
-      const rg = b.children[1],
-        near = hyp(camera.position.x - b.position.x, camera.position.z - b.position.z) < 30;
-      if (rg && rg.material.depthTest === near) {
-        rg.material.depthTest = !near;
-        rg.renderOrder = near ? 19 : 0;
-        rg.material.needsUpdate = true;
-      }
+      // (v1.4.94: the ring over everything within 30 m, of the 1.4.91, is gone: it looked like floating; the terrain in a
+      // bundle was what hid it, 05w_optimiza.js)
     }
   };
 })();

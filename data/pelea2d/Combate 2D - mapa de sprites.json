@@ -56,6 +56,11 @@
     "sweep": 1,
     "jkick": 1
   },
+  "atlasFemeninoPorPelo": {
+    "Hair_Long": "luchadora",
+    "Hair_Buns": "luchadora-monos",
+    "Hair_BuzzedFemale": "luchadora-rapada"
+  },
   "posesInterfazActual": {
     "idle0": 0,
     "idle1": 1,
@@ -506,6 +511,278 @@
           33,
           34,
           35
+        ]
+      }
+    },
+    "luchadora-monos": {
+      "color": "Combate - luchadora-monos.png",
+      "mascara": "Combate - luchadora-monos - mascara.png",
+      "luz": "Combate - luchadora-monos - luz.png",
+      "filas": 14,
+      "secuencias": {
+        "idle": [
+          0,
+          1,
+          2
+        ],
+        "walk": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "crouch": [
+          9,
+          10,
+          11
+        ],
+        "block": [
+          12,
+          13,
+          14
+        ],
+        "cblock": [
+          15,
+          16
+        ],
+        "jab": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "cross": [
+          21,
+          22,
+          23,
+          24
+        ],
+        "kick": [
+          25,
+          26,
+          27,
+          28
+        ],
+        "round": [
+          29,
+          30,
+          31,
+          32
+        ],
+        "cpunch": [
+          33,
+          34,
+          35
+        ],
+        "sweep": [
+          36,
+          37,
+          38
+        ],
+        "jump": [
+          39,
+          40
+        ],
+        "jkick": [
+          41,
+          42,
+          43
+        ],
+        "hitBody": [
+          44,
+          45
+        ],
+        "hitHead": [
+          46,
+          47
+        ],
+        "win": [
+          48,
+          49,
+          50
+        ],
+        "ko": [
+          51,
+          52,
+          53
+        ],
+        "gofio": [
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60
+        ],
+        "teide": [
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67
+        ],
+        "gancho": [
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74
+        ],
+        "pastor": [
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81
+        ],
+        "idleExtra": [
+          82,
+          83
+        ]
+      }
+    },
+    "luchadora-rapada": {
+      "color": "Combate - luchadora-rapada.png",
+      "mascara": "Combate - luchadora-rapada - mascara.png",
+      "luz": "Combate - luchadora-rapada - luz.png",
+      "filas": 14,
+      "secuencias": {
+        "idle": [
+          0,
+          1,
+          2
+        ],
+        "walk": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "crouch": [
+          9,
+          10,
+          11
+        ],
+        "block": [
+          12,
+          13,
+          14
+        ],
+        "cblock": [
+          15,
+          16
+        ],
+        "jab": [
+          17,
+          18,
+          19,
+          20
+        ],
+        "cross": [
+          21,
+          22,
+          23,
+          24
+        ],
+        "kick": [
+          25,
+          26,
+          27,
+          28
+        ],
+        "round": [
+          29,
+          30,
+          31,
+          32
+        ],
+        "cpunch": [
+          33,
+          34,
+          35
+        ],
+        "sweep": [
+          36,
+          37,
+          38
+        ],
+        "jump": [
+          39,
+          40
+        ],
+        "jkick": [
+          41,
+          42,
+          43
+        ],
+        "hitBody": [
+          44,
+          45
+        ],
+        "hitHead": [
+          46,
+          47
+        ],
+        "win": [
+          48,
+          49,
+          50
+        ],
+        "ko": [
+          51,
+          52,
+          53
+        ],
+        "gofio": [
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60
+        ],
+        "teide": [
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67
+        ],
+        "gancho": [
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74
+        ],
+        "pastor": [
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81
+        ],
+        "idleExtra": [
+          82,
+          83
         ]
       }
     }

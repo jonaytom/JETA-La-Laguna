@@ -3,6 +3,13 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 1.4.94 — 2026-12-07 — Alpha 1.4.94: la pelea 2D revisada de Codex
+
+- **Pelea 2D, revisión de Codex**: el barrido bajo, la patada media y la alta, redibujados en los cinco atlas (más flexión, la cadera más baja, la pierna recta en el contacto).
+- **La luchadora, según su peinado**: pelo largo, moños o rapado, cada uno con su atlas completo (antes, una sola silueta para todas).
+- **La brújula de los pies y los círculos de misión, por fin bien con WebGPU** (Jonay; diagnóstico de Codex: «three.js ejecuta los bundles opacos al final de la pasada y el terreno tapaba los marcadores»): las marcas sobre el suelo (la brújula, la flecha del coche y los círculos de misión) se pintan en una pasada propia, justo después de la escena y contra su profundidad. Nada de lo grabado en bundles (terreno, adoquín, aceras o edificios) las tapa ya, y siguen ocultas tras lo que de verdad tienen delante. Vuelven a su altura y a su prueba de profundidad de antes: se quitan el «encima de todo» de la 1.4.91 (parecían flotar) y la subida del círculo de la 1.4.81. El suelo vuelve a los bundles, que es más rápido (`foto_aro_webgpu.py`).
+- **La bola de gofio, en línea**: la carga en las manos sale a la misma altura y en el mismo sitio desde donde luego vuela la bola, sin salto entre las dos.
+
 ## 1.4.93 — 2026-12-04 — Alpha 1.4.93: vuelve a oírse el motor de los coches
 
 - Sube unos 10 dB la ganancia de los bucles de combustión del coche que conduces. El volumen había bajado al pasar a grabaciones en la 1.4.70 y siguió bajo al volver a los bucles sintetizados en la 1.4.83.

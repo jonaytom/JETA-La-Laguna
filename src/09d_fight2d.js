@@ -572,7 +572,8 @@ const FIGHT2D = (() => {
   function b2dFor(look, nose) {
     if (!B2D) return null;
     const M = B2D.mapa.atlas,
-      body = look.female ? 'luchadora' : nose ? 'chopa' : 'rival';
+      // (v1.4.94, Codex: a woman fighter's atlas by her hairstyle: long hair, buns or buzzed; atlasFemeninoPorPelo)
+      body = look.female ? (B2D.mapa.atlasFemeninoPorPelo || {})[look.hairStyle] || 'luchadora' : nose ? 'chopa' : 'rival';
     const cols = [
       look.skin ?? 0xd9a47c,
       look.hair ?? 0x2a1a10,
@@ -586,7 +587,13 @@ const FIGHT2D = (() => {
       const main = b2dTinted(M[body], cols),
         sp = body === 'chopa' ? b2dTinted(M.especiales, cols) : main;
       if (!main || !sp) return null;
-      T = { body, main, sp, seq: M[body].secuencias, spSeq: body === 'chopa' ? M.especiales.secuencias : M[body].secuencias };
+      T = {
+        body,
+        main,
+        sp,
+        seq: M[body].secuencias,
+        spSeq: body === 'chopa' ? M.especiales.secuencias : M[body].secuencias || M.luchadora.secuencias
+      };
       B2D_TINT.set(key, T);
       // (a set is 12 MB of canvas: keep the last four)
       while (B2D_TINT.size > 4) B2D_TINT.delete(B2D_TINT.keys().next().value);
@@ -1225,7 +1232,9 @@ const FIGHT2D = (() => {
         cx.restore();
       };
       for (const f of [st.a, st.b])
-        if (f.mv === 'gofio' && f.mt <= MOVES.gofio.su) cell(Math.min(2, Math.floor((f.mt / MOVES.gofio.su) * 3)), f.x + f.dir * 22, f.y - 56, f.dir);
+        // (v1.4.94, Codex: the charge in the hands at the very height and place where the ball then sets off: one ball, a straight line)
+        if (f.mv === 'gofio' && f.mt < MOVES.gofio.su)
+          cell(Math.min(2, Math.floor((f.mt / MOVES.gofio.su) * 3)), f.x + f.dir * 26 * SZ, f.y - 52 * SZ, f.dir);
       for (const p of st.proj) cell(p.dead ? 4 : 3, p.x, p.y, Math.sign(p.vx) || 1);
     }
     for (const p of fxImg ? [] : st.proj) {

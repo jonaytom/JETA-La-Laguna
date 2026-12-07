@@ -42,7 +42,9 @@ const CHAR_GARMENTS = {
     ['Falda', 'Falda', 'f', 'Corto'],
     ['Corto', 'Pantalón corto', 'm', 'Falda'],
     ['Leggings', 'Leggings', 'f', 'Kilt'],
-    ['Kilt', 'Kilt escocés', 'm', 'Leggings']
+    ['Kilt', 'Kilt escocés', 'm', 'Leggings'],
+    ['MinipantalonVaquero', 'Minipantalón', 'f', 'PantalonPescador'], // v1.4.95: Codex's
+    ['PantalonPescador', 'Pantalón pirata', 'm', 'MinipantalonVaquero']
   ],
   feet: [
     ['Running', 'Zapatillas', ''],

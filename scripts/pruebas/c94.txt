@@ -1,0 +1,4 @@
+herramientas/foto_pelea_blender.py
+prueba_pelea_especiales.py
+prueba_prologo_1427.py
+herramientas/foto_aro_pies.py -541 -366

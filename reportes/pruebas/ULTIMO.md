@@ -1,41 +1,47 @@
-# Pruebas 1.4.93 — 2026-12-04 20:27 — 4/4 OK
+# Pruebas 1.4.94 — 2026-12-07 19:24 — 4/4 OK
 
-Listas: version. En el PC de Jonay (`scripts\PRUEBAS*.bat`), 532 s en total.
+Listas: c94. En el PC de Jonay (`scripts\PRUEBAS*.bat`), 471 s en total.
 
 | # | Prueba | Resultado | Tiempo |
 |---|---|---|---|
-| 1 | `prueba_arranque.py` | **OK** | 3 s |
-| 2 | `prueba_motor_grabado.py` | **OK** | 5 s |
-| 3 | `prueba_ambiente.py` | **OK** | 486 s |
-| 4 | `prueba_danos_coche.py` | **OK** | 0 s |
+| 1 | `herramientas/foto_pelea_blender.py` | **OK** | 423 s |
+| 2 | `prueba_pelea_especiales.py` | **OK** | 15 s |
+| 3 | `prueba_prologo_1427.py` | **OK** | 3 s |
+| 4 | `herramientas/foto_aro_pies.py -541 -366` | **OK** | 0 s |
 
 ## Detalle
 
-### 1. prueba_arranque.py — OK
+### 1. herramientas/foto_pelea_blender.py — OK
 
 ```
-30 pasos (ms): {'mediana': 81, 'peor': 529, 'estado': 'play'}
-errores JS []
-ARRANQUE OK
+PELEA hombre ok true {"a":"chopa","b":"rival","fase":"fight"}
+PELEA mujer ok true {"a":"chopa","b":"luchadora-monos","fase":"fight"}
+FOTOS PELEA OK
 ```
 
-### 2. prueba_motor_grabado.py — OK
+### 2. prueba_pelea_especiales.py — OK
 
 ```
-motor {'familias': {'gasolina': [[28.3, 1.41], [76.7, 1.41], [173.3, 1.41]], 'v8': [[60, 1.47], [166.7, 1.39], [373.3, 1.39]], 'diesel': [[26, 1.38], [63.3, 1.39], [130, 1.38]], 'camion': [[30, 1.4], [65, 1.38], [115, 1.41]], 'scooter': [[28.3, 1.41], [75, 1.4], [133.3, 1.4]], 'moto_v2': [[16.7, 1.44], [48.3, 1.41], [96.7, 1.41]], 'tres_cil': [[20, 1.35], [60, 1.4], [140, 1.39]], 'gti': [[30, 1.47], [93.3, 1.41], [216.7, 1.4]], 'l6': [[37.5, 1.44], [130, 1.38], [340, 1.39]], 'v6': [[37.5, 1.44], [120, 1.4], [310, 1.39]], 'v8plano': [[66.7, 1.44], [233.3, 1.41], [566.7, 1.4]], 'v12': [[100, 1.44], [350, 1.41], [850, 1.4]], 'moto_4c': [[43.3, 1.38], [173.3, 1.41], [366.7, 1.4]]}, 'motos': {'fredom50': 'scooter', 'pci125': 'scooter', 'hplus125': 'scooter', 'np750z': 'moto_v2', 'notenes700': 'moto_v2', 'zyp750': 'moto_4c', 'cbd1000': 'moto_4c'}, 'estado': 2, 'voces': '1', 'oye': 'moto_4c', 'oyeCoche': 'diesel', 'rmsCoche': 0.021466758337567497, 'picoCoche': 0.03492036461830139}
-BUCLES OK · FAMILIAS OK · CARGADOS EN EL JUEGO OK
-NIVEL MOTOR COCHE OK
+true
+{"ph":"fight","ev":{"walk":0},"ay":166}
+gofio OK {"walk":12.399999999999999,"gofio":true}
+teide OK {"walk":27.4,"gofio":true,"teide":true}
+gancho OK {"walk":27.4,"gofio":true,"teide":true,"combo":true,"gancho":true}
+pastor OK {"walk":27.4,"gofio":true,"teide":true,"combo":true,"gancho":true,"pastor":true}
+ESPECIALES OK
 ```
 
-### 3. prueba_ambiente.py — OK
+### 3. prueba_prologo_1427.py — OK
 
 ```
-{"estado":"running","errores":0,"hora":"10.05"}
+{'steps': [799, 624, 386, 60], 'triggered': True, 'start': 18, 'finish': 56, 'length': 1134, 'checkpoints': 4, 'sign': 9, 'cafe': 16, 'legalGrid': True, 'grid': {'same': True, 'oneway': True, 'ahead': 12, 'fwd': True, 'dot': 1, 'se': 2984, 'pe': 2984}, 'bothFaceRace': True} {'reward': 2500, 'side': 1}
+PRÓLOGO Y CARRERA OK
 ```
 
-### 4. prueba_danos_coche.py — OK
+### 4. herramientas/foto_aro_pies.py -541 -366 — OK
 
 ```
-daños {'sano': 1, 'tocado': 0.8, 'casi': 0.1, 'humo': 10, 'fuego': 10, 'aviso': '¡El motor está ardiendo! Sal del coche', 'explota': True, 'dano': 42}
-DAÑOS OK
+FOTOS ARO OK
 ```
+
+Fotos/archivos nuevos en `tests/shots/`: aro_pies_-541_-366.jpg, pelea_hombre_agachado.png, pelea_hombre_especiales.png, pelea_hombre_gofio.png, pelea_hombre_guardia.png, pelea_hombre_patada.png, pelea_hombre_punetazo.png, pelea_hombre_reaccion.png, pelea_mujer_agachado.png, pelea_mujer_especiales.png, pelea_mujer_gofio.png, pelea_mujer_guardia.png, pelea_mujer_patada.png, pelea_mujer_punetazo.png, pelea_mujer_reaccion.png

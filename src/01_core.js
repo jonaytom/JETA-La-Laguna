@@ -1373,6 +1373,12 @@ function actorInfo(r, dr, thr, sd, body, clothes) {
 const ACULL = []; // v1.0.0: people, cars and rooms drawn only up to a distance (actorCull, 05w_optimiza.js)
 const scene = new THREE.Scene();
 const bgScene = new THREE.Scene();
+// v1.4.94 (Codex, 4-dic: «three.js ejecuta los bundles opacos al final de la pasada»; Jonay: «el hud se corta en el adoquín»,
+// «los círculos de misión no se ven»): the marks over the ground (the compass at the feet, the arrow over the car, the
+// mission circles) are drawn in a pass of their own right after the scene, against its depth: nothing recorded in a
+// bundle (the terrain, the paving, the buildings) can paint over them, and they are still hidden by what truly stands
+// in front of them. Set at their real height (no lifting, no drawing over everything)
+const marksScene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.25, 3200);
 const bgCamera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 50, 90000);
 // Leave the distant land and skyline in bgScene. Finish the foreground haze a little earlier.

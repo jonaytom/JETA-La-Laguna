@@ -19,9 +19,9 @@ const GUIDE = (() => {
       polygonOffset: true,
       polygonOffsetFactor: -4,
       polygonOffsetUnits: -4,
-      // v1.4.91 (Jonay, 3-dic, C. Adelantado X −760, Y −363: «el hud sigue mal, se corta en el adoquín»): the compass is part
-      // of the interface: always drawn over everything, at its feet as in the car (no ground can hide half of it)
-      depthTest: false
+      // (v1.4.94: tested against depth again —over everything it looked like floating, Jonay—; what cut it was the terrain
+      // drawn in a bundle after it, 05w_optimiza.js)
+      depthTest: !onTop
     }));
   const rmats = {};
   const ringMat = (css) => rmats[css] || (rmats[css] = Object.assign(mat(css).clone(), { opacity: 0.5 }));
@@ -88,18 +88,18 @@ const GUIDE = (() => {
     );
     carArrow.renderOrder = 20;
     carArrow.visible = false;
-    scene.add(carArrow);
+    marksScene.add(carArrow); // (v1.4.94: in the pass of the marks)
     g = new THREE.Group();
     ring = new THREE.Mesh(rg, ringMat('#f5b72e'));
-    ring.renderOrder = 20;
+    ring.renderOrder = 2;
     g.add(ring);
     g.visible = false;
-    scene.add(g);
+    marksScene.add(g);
   }
   function tip(i) {
     while (tips.length <= i) {
       const m = new THREE.Mesh(tipGeo, mat('#f5b72e'));
-      m.renderOrder = 20;
+      m.renderOrder = onTop ? 20 : 2;
       g.add(m);
       tips.push(m);
     }
@@ -196,11 +196,11 @@ const GUIDE = (() => {
       if (onTop !== !!car) {
         onTop = !!car;
         for (const m of [...Object.values(mats), ...Object.values(rmats)]) {
-          m.depthTest = false;
+          m.depthTest = !onTop;
           m.needsUpdate = true;
         }
         g.traverse((o2) => {
-          o2.renderOrder = 20;
+          o2.renderOrder = onTop ? 20 : 2;
         });
         ring.geometry = onTop ? rgCar : rgFoot;
       }
