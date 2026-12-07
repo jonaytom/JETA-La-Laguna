@@ -9,6 +9,7 @@ el título de la entrada más reciente como mensaje del commit.
 - **Pelea 2D.** Atlas actualizados y selección de pelo largo, moños o rapado para la luchadora. Las patadas salen antes y la bola de gofio mantiene la altura entre la carga y el vuelo.
 - **HUD.** WebGPU ejecuta los grupos opacos antes de los marcadores transparentes. La brújula recupera su posición anterior y los aros de misión siguen la geometría del pavimento, con sus colores y tamaños de juego. Comprobados el aro amarillo de Boca Papa y la flecha del coche en La Trinidad.
 - **Audio.** La ganancia del motor de los coches de combustión sube 1,94 dB respecto de la 1.4.93.
+- **Corrección sobre el motor de la 1.4.90** (diagnóstico de Codex, `Diagnóstico volumen motor.md`): la subida «×2,5» que anunció la 1.4.90 solo ganó unos 8 dB, y en marcha los coches seguían 9–13 dB por debajo de la 1.4.69 (con la radio por delante); el tráfico, ×2 (+6 dB). La pérdida venía de la 1.4.70 (grabaciones, −17 a −20 dB) y siguió con los bucles generados de la 1.4.83. Lo resolvieron la 1.4.93 (unos 10 dB más) y esta versión (+1,94 dB). La prueba del motor mide ahora el nivel a la salida del motor del coche.
 
 ## 1.4.94 — 2026-12-07 — Alpha 1.4.94: la pelea 2D revisada de Codex
 
@@ -45,7 +46,7 @@ el título de la entrada más reciente como mensaje del commit.
 - **La carrera del Canarión, más avenida** (Jonay: «pon al personaje más al principio, para disfrutar la carrera por la avenida»): el Canarión espera cerca del extremo norte de la Av. de La Trinidad, a unos 115 m de la rampa del aparcamiento, con la carretera hacia la avenida por delante.
 - **El creador de personaje** (Jonay: «pon al personaje más en medio de la calle y con algo de zoom out… y si camina y se mueve, mejor»): en medio de la calle, la cámara más lejos y el personaje andando de un lado a otro mientras eliges (en las tiendas, en su sitio y con un paseo más corto).
 - **Los árboles, desde el nivel medio** (Jonay: «los árboles a media distancia ya tienen suficiente calidad… así nos ahorramos cargarlos cerca»): el nivel de cerca ya no se usa ni se carga; `vegetacion.json` pasa de 4 a 1,7 MB.
-- **Los motores, más fuertes** (Jonay: «los coches y motos sí suenan, pero está bajísimo»): los bucles sintetizados de la 1.4.83 sonaban mucho más flojos que las grabaciones a las que sustituyeron: el de tu vehículo, ×2,5; el del tráfico, ×2.
+- **Los motores, más fuertes** (Jonay: «los coches y motos sí suenan, pero está bajísimo»): los bucles sintetizados de la 1.4.83 sonaban mucho más flojos que las grabaciones a las que sustituyeron: el de tu vehículo, ×2,5; el del tráfico, ×2. *(Corregido después: solo ganó unos 8 dB y seguía bajo; ver BETA 0.0.01 y 1.4.93.)*
 - **La carpeta del Escritorio**: la versión con `Jugar.bat` del Escritorio se pone al día en cada publicación (orden `escritorio` del trabajador).
 - Herramientas nuevas: `sonda_nudo_fondos.py`, `sonda_perfil_calles.py`, `sonda_gores.py`, `foto_camara.py`, `sonda_manzana.py`.
 
