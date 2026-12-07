@@ -865,7 +865,6 @@ function render() {
   pm('r.cielo', tg);
   const ts = performance.now();
   renderer.render(scene, camera);
-  renderer.render(marksScene, camera); // (v1.4.94: the marks over the ground, after the bundles: 01_core.js)
   pm('r.scene', ts);
   pm('render', tt);
 }
@@ -1591,6 +1590,7 @@ window.__dbg = {
         unseatHuman,
         animateMotoRider,
         humanBuild,
+        randomCharGarment,
         humanLoGeo,
         BEACON,
         ringClear,
@@ -1707,7 +1707,6 @@ window.__snap = () => {
   renderer.render(bgScene, bgCamera);
   renderer.clearDepth();
   renderer.render(scene, camera);
-  renderer.render(marksScene, camera);
   return renderer.domElement.toDataURL('image/jpeg', 0.85);
 };
 window.__setYaw = (y) => {

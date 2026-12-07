@@ -128,6 +128,7 @@ function newPedHuman(can, long = Math.random() < 0.45) {
     ? makeHuman({ random: true, shirt: 0xffd400, pants: 0x1f4ea8, female: false, sleeve: false, cap: Math.random() < 0.5 ? 0xffd400 : undefined })
     : makeHuman({
         random: true,
+        variedClothes: true,
         female: long,
         shirt: long && Math.random() < 0.5 ? pick([0xc2185b, 0x7b1fa2, 0xf06292, 0xffffff, 0x80cbc4]) : undefined
       });

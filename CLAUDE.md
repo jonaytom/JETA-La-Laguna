@@ -124,10 +124,11 @@ El resultado queda igual en `cola\hecho\<id>.md`. La orden se mueve a `cola\hech
 segundo plano y se lee el informe al terminar, sin esperas a ciegas. Para una prueba suelta:
 `python tools/pruebas_locales.py <lista>` (listas en `scripts/pruebas/<lista>.txt`).
 
-## Nombre de las versiones (Jonay, 3-nov)
+## Nombre de las versiones (Jonay, 5-dic)
 
-El número sigue como está (`VERSION`, p. ej. 1.1.1), pero el juego está en **Alpha**: en pantalla sale «Alpha 1.1.1».
-Más adelante habrá una **Beta 1.0** y luego la **Final 1.0** (lo decide Jonay); hasta entonces todo es Alpha.
+La primera versión de la nueva etapa es **BETA 0.0.01**. En `VERSION` va `0.0.01`,
+en pantalla «BETA 0.0.01» y en Git la etiqueta `v0.0.01`.
+Las entradas previas conservan la denominación Alpha.
 
 ## Rutina al publicar una versión nueva
 

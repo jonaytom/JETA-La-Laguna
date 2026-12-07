@@ -1082,6 +1082,63 @@ function surfAt(x, z) {
 // surfAt), but the people and the mission characters were put at the terrain's height (heightAt), which in those places
 // is the street above or the hollow below. Everyone who walks uses this rule (py: where they stood, to tell the levels
 // apart); the people keep the tunnel part a few frames (pedGroundY, 09_peds.js)
+// Keep only the positions of the drawn floor chunks. A beacon narrows that list to the triangles it straddles.
+const MARKER_SURFACES = [],
+  MARKER_SURFACE_KINDS = new Set([
+    'asphalt',
+    'asphaltTop',
+    'asphaltLines',
+    'auxLane',
+    'paving',
+    'sidewalk',
+    'footway',
+    'dirt',
+    'tram',
+    'disc',
+    'discPave',
+    'grass'
+  ]);
+function markerFloorSampler(x, z, radius) {
+  const x0 = x - radius,
+    x1 = x + radius,
+    z0 = z - radius,
+    z1 = z + radius,
+    triangles = [];
+  for (const { bounds, positions: p } of MARKER_SURFACES) {
+    if (bounds.max.x < x0 || bounds.min.x > x1 || bounds.max.z < z0 || bounds.min.z > z1) continue;
+    for (let k = 0; k < p.length; k += 9) {
+      const ax = p[k],
+        az = p[k + 2],
+        bx = p[k + 3],
+        bz = p[k + 5],
+        cx = p[k + 6],
+        cz = p[k + 8];
+      if (Math.max(ax, bx, cx) < x0 || Math.min(ax, bx, cx) > x1 || Math.max(az, bz, cz) < z0 || Math.min(az, bz, cz) > z1) continue;
+      const ex = bx - ax,
+        ez = bz - az,
+        fx = cx - ax,
+        fz = cz - az,
+        det = ex * fz - ez * fx;
+      if (Math.abs(det) < 1e-8) continue;
+      const ay = p[k + 1];
+      triangles.push([ax, ay, az, fz / det, -fx / det, -ez / det, ex / det, p[k + 4] - ay, p[k + 7] - ay]);
+    }
+  }
+  return (px, pz) => {
+    const ground = heightAt(px, pz);
+    let y = ground;
+    for (const t of triangles) {
+      const dx = px - t[0],
+        dz = pz - t[2],
+        u = t[3] * dx + t[4] * dz,
+        v = t[5] * dx + t[6] * dz;
+      if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
+      const h = t[1] + t[7] * u + t[8] * v;
+      if (h <= ground + 0.6) y = Math.max(y, h);
+    }
+    return y;
+  };
+}
 function walkGroundY(x, z, py) {
   const h = heightAt(x, z),
     lw = lowAt(x, z, py === undefined ? h + 0.17 : py);
@@ -6156,6 +6213,7 @@ function finalizeChunks() {
       const a = c[mk];
       if (!a.p.length) continue;
       const g = a.geo(mk === 'facade' ? 2 : 0, MAT[mk]);
+      if (MARKER_SURFACE_KINDS.has(mk)) MARKER_SURFACES.push({ bounds: g.boundingBox, positions: g.attributes.position.array });
       a.p = a.n = a.uv = a.c = a.e = null;
       const m = new THREE.Mesh(g, MAT[mk]);
       const isRoad =

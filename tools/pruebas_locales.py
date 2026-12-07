@@ -20,8 +20,13 @@ def servidor():
         def log_message(self, *a): pass  # no «GET /test.html» lines in the window
     h = functools.partial(Quiet, directory=os.path.join(ROOT, 'dist'))
     socketserver.TCPServer.allow_reuse_address = True
-    try: s = socketserver.ThreadingTCPServer(('127.0.0.1', 8765), h)
-    except OSError: print('   (el puerto 8765 ya tiene un servidor: uso ese)'); return None
+    port = int(os.environ.get('JETA_TEST_PORT', '8765'))
+    try: s = socketserver.ThreadingTCPServer(('127.0.0.1', port), h)
+    except OSError:
+        if port != 8765: raise
+        print('   (el puerto 8765 ya tiene un servidor: uso ese)'); return None
+    if port != 8765:
+        ENV['JETA_TEST_URL'] = f'http://127.0.0.1:{s.server_address[1]}'
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return s
 

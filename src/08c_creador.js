@@ -31,20 +31,22 @@ const CHAR_DEFAULT = {
 // when the body changes. New garments made by Codex go in this list
 const CHAR_GARMENTS = {
   top: [
-    ['Camisa', 'Camiseta', ''],
-    ['Tirantes', 'De tirantes', 'f', 'Baloncesto'],
-    ['Baloncesto', 'Sin mangas', 'm', 'Tirantes'],
-    ['Bikini', 'Bikini', 'f', 'Cadenas'], // v1.4.88: Codex's summer clothes
-    ['Cadenas', 'Cadenas de oro', 'm', 'Bikini']
+    ['Camisa', 'Camiseta', '', null, 64],
+    ['Tirantes', 'De tirantes', 'f', 'Baloncesto', 23],
+    ['Baloncesto', 'Sin mangas', 'm', 'Tirantes', 22],
+    ['Bikini', 'Bikini', 'f', 'Cadenas', 4],
+    ['Cadenas', 'Cadenas de oro', 'm', 'Bikini', 4],
+    ['TopPalabraHonor', 'Top palabra de honor', 'f', 'CamisaMangaLarga', 9],
+    ['CamisaMangaLarga', 'Camisa de manga larga', 'm', 'TopPalabraHonor', 10]
   ],
   bottom: [
-    ['Vaqueros', 'Pantalón largo', ''],
-    ['Falda', 'Falda', 'f', 'Corto'],
-    ['Corto', 'Pantalón corto', 'm', 'Falda'],
-    ['Leggings', 'Leggings', 'f', 'Kilt'],
-    ['Kilt', 'Kilt escocés', 'm', 'Leggings'],
-    ['MinipantalonVaquero', 'Minipantalón', 'f', 'PantalonPescador'], // v1.4.95: Codex's
-    ['PantalonPescador', 'Pantalón pirata', 'm', 'MinipantalonVaquero']
+    ['Vaqueros', 'Pantalón largo', '', null, 62],
+    ['Falda', 'Falda', 'f', 'Corto', 16],
+    ['Corto', 'Pantalón corto', 'm', 'Falda', 24],
+    ['Leggings', 'Leggings', 'f', 'Kilt', 13],
+    ['Kilt', 'Kilt escocés', 'm', 'Leggings', 3],
+    ['MinipantalonVaquero', 'Minipantalón vaquero', 'f', 'Corto', 9],
+    ['PantalonPescador', 'Pantalón pescador', 'm', 'Vaqueros', 11]
   ],
   feet: [
     ['Running', 'Zapatillas', ''],
@@ -58,6 +60,15 @@ function charGarment(c, k) {
     g = CHAR_GARMENTS[k].find((q) => q[0] === v);
   if (!g || !g[2] || g[2] === (c.female ? 'f' : 'm')) return v;
   return g[3] || CHAR_DEFAULT[k];
+}
+const CHAR_GARMENT_WEIGHTS = Object.fromEntries(
+  ['top', 'bottom'].map((slot) => [
+    slot,
+    Object.fromEntries(['f', 'm'].map((sex) => [sex, CHAR_GARMENTS[slot].filter((g) => !g[2] || g[2] === sex).map((g) => [g[0], g[4]])]))
+  ])
+);
+function randomCharGarment(slot, female) {
+  return pickW(CHAR_GARMENT_WEIGHTS[slot][female ? 'f' : 'm']);
 }
 let PLAYER_CHAR = { ...CHAR_DEFAULT };
 const CHAR_FEMALE_NAME = 'Nayra'; // (provisional: Jonay chooses)
@@ -387,8 +398,8 @@ const CREATOR = (() => {
         shirt: pick(HCOL.shirt),
         pants: pick(HCOL.pants),
         shoes: pick(HCOL.shoes),
-        top: pick(['Camisa', 'Camisa', female ? 'Tirantes' : 'Baloncesto']),
-        bottom: pick(['Vaqueros', 'Vaqueros', female ? 'Falda' : 'Corto']),
+        top: randomCharGarment('top', female),
+        bottom: randomCharGarment('bottom', female),
         feet: pick(['Running', 'Running', female ? 'Tacón' : 'Diario']),
         capStyle: Math.random() < 0.25 ? pick(['frontal', 'lado', 'reves']) : null,
         cap: pick(HCOL.shirt)

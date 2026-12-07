@@ -2,6 +2,8 @@
 
 ## Flujo actual en Windows
 
+La primera Beta usa `0.0.01` en `VERSION`, «BETA 0.0.01» en pantalla y `v0.0.01` como etiqueta Git.
+
 El trabajador del PC ejecuta `build`, las pruebas de la versión y `auditar` en ese orden. Un
 dictamen **NO APTO** detiene la publicación. Con **APTO CON AVISOS** se anotan los avisos nuevos
 en `PENDIENTES.md`. Consulta `CLAUDE.md` y `TRASPASO.md` para el procedimiento completo.

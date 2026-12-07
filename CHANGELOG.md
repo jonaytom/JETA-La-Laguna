@@ -3,7 +3,16 @@
 El formato es: `## versión — fecha — título`, seguido de los cambios. El script de publicación usa
 el título de la entrada más reciente como mensaje del commit.
 
+## 0.0.01 — 2026-12-05 — BETA 0.0.01: vestuario, pelea 2D y marcadores
+
+- **Vestuario.** Top palabra de honor, camisa de manga larga, minipantalón vaquero y pantalón pescador en las siete tallas correspondientes. Disponibles en el creador, las tiendas y los peatones corrientes, con colores de tela independientes. El kilt usa el tartán monocromo teñido con el color elegido.
+- **Pelea 2D.** Atlas actualizados y selección de pelo largo, moños o rapado para la luchadora. Las patadas salen antes y la bola de gofio mantiene la altura entre la carga y el vuelo.
+- **HUD.** WebGPU ejecuta los grupos opacos antes de los marcadores transparentes. La brújula recupera su posición anterior y los aros de misión siguen la geometría del pavimento, con sus colores y tamaños de juego. Comprobados el aro amarillo de Boca Papa y la flecha del coche en La Trinidad.
+- **Audio.** La ganancia del motor de los coches de combustión sube 1,94 dB respecto de la 1.4.93.
+
 ## 1.4.94 — 2026-12-07 — Alpha 1.4.94: la pelea 2D revisada de Codex
+
+> Publicada por Claude en paralelo a la BETA 0.0.01 de Codex. Sus cambios de pelea y de HUD quedan sustituidos por los de la BETA 0.0.01, que se monta sobre la 1.4.93 (la segunda pasada de marcas de esta versión ya no se usa).
 
 - **Pelea 2D, revisión de Codex**: el barrido bajo, la patada media y la alta, redibujados en los cinco atlas (más flexión, la cadera más baja, la pierna recta en el contacto).
 - **La luchadora, según su peinado**: pelo largo, moños o rapado, cada uno con su atlas completo (antes, una sola silueta para todas).

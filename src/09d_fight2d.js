@@ -452,8 +452,8 @@ const FIGHT2D = (() => {
   const MOVES = {
     jab: { su: 3, ac: 3, re: 7, dmg: 10, hs: 14, lv: 'high', box: [10, -62, 34, -50], p: ['jab0', 'jab1'] },
     cross: { su: 6, ac: 3, re: 12, dmg: 10, hs: 18, lv: 'high', box: [10, -62, 37, -50], p: ['cross0', 'cross1'] },
-    kick: { su: 6, ac: 4, re: 13, dmg: 20, hs: 18, lv: 'mid', box: [12, -46, 40, -34], p: ['kick0', 'kick1'] },
-    round: { su: 9, ac: 4, re: 16, dmg: 20, hs: 22, lv: 'high', box: [12, -74, 44, -58], p: ['round0', 'round1'] },
+    kick: { su: 4, ac: 4, re: 13, dmg: 20, hs: 18, lv: 'mid', box: [12, -46, 40, -34], p: ['kick0', 'kick1'] },
+    round: { su: 6, ac: 4, re: 16, dmg: 20, hs: 22, lv: 'high', box: [12, -74, 44, -58], p: ['round0', 'round1'] },
     cpunch: { su: 4, ac: 3, re: 8, dmg: 10, hs: 14, lv: 'low', box: [10, -40, 34, -28], p: ['crouch', 'cpunch'], crouch: true },
     sweep: { su: 8, ac: 4, re: 18, dmg: 20, hs: 30, lv: 'low', box: [8, -14, 44, 0], p: ['crouch', 'sweep'], crouch: true, kd: true },
     jkick: { su: 4, ac: 10, re: 2, dmg: 20, hs: 20, lv: 'over', box: [8, -40, 36, -20], p: ['jump', 'jkick'], air: true },
@@ -572,8 +572,7 @@ const FIGHT2D = (() => {
   function b2dFor(look, nose) {
     if (!B2D) return null;
     const M = B2D.mapa.atlas,
-      // (v1.4.94, Codex: a woman fighter's atlas by her hairstyle: long hair, buns or buzzed; atlasFemeninoPorPelo)
-      body = look.female ? (B2D.mapa.atlasFemeninoPorPelo || {})[look.hairStyle] || 'luchadora' : nose ? 'chopa' : 'rival';
+      body = look.female ? B2D.mapa.atlasFemeninoPorPelo?.[look.hairStyle] || 'luchadora' : nose ? 'chopa' : 'rival';
     const cols = [
       look.skin ?? 0xd9a47c,
       look.hair ?? 0x2a1a10,
@@ -587,13 +586,7 @@ const FIGHT2D = (() => {
       const main = b2dTinted(M[body], cols),
         sp = body === 'chopa' ? b2dTinted(M.especiales, cols) : main;
       if (!main || !sp) return null;
-      T = {
-        body,
-        main,
-        sp,
-        seq: M[body].secuencias,
-        spSeq: body === 'chopa' ? M.especiales.secuencias : M[body].secuencias || M.luchadora.secuencias
-      };
+      T = { body, main, sp, seq: M[body].secuencias, spSeq: body === 'chopa' ? M.especiales.secuencias : M[body].secuencias };
       B2D_TINT.set(key, T);
       // (a set is 12 MB of canvas: keep the last four)
       while (B2D_TINT.size > 4) B2D_TINT.delete(B2D_TINT.keys().next().value);
@@ -930,7 +923,7 @@ const FIGHT2D = (() => {
         }
       } else f.mt++;
       if (M.proj && f.mt === M.su) {
-        st.proj.push({ x: f.x + f.dir * 26 * SZ, y: GROUND - 52 * SZ, vx: f.dir * 3.6, owner: f, t: 0 });
+        st.proj.push({ x: f.x + f.dir * 26 * SZ, y: f.y - 52 * SZ, vx: f.dir * 3.6, owner: f, t: 0 });
         voice('¡Gofio!');
       }
       if (M.hits && f.hitDone && f.hitsLeft > 0 && (f.mt - M.su) % Math.round(M.ac / M.hits) === 0) f.hitDone = false; // spinning kick: a new hit every third of the spin
@@ -1232,7 +1225,6 @@ const FIGHT2D = (() => {
         cx.restore();
       };
       for (const f of [st.a, st.b])
-        // (v1.4.94, Codex: the charge in the hands at the very height and place where the ball then sets off: one ball, a straight line)
         if (f.mv === 'gofio' && f.mt < MOVES.gofio.su)
           cell(Math.min(2, Math.floor((f.mt / MOVES.gofio.su) * 3)), f.x + f.dir * 26 * SZ, f.y - 52 * SZ, f.dir);
       for (const p of st.proj) cell(p.dead ? 4 : 3, p.x, p.y, Math.sign(p.vx) || 1);

@@ -12,8 +12,17 @@ const BEACON = (() => {
   });
   const g = new THREE.CylinderGeometry(1, 1, 1, 32, 1, true);
   g.translate(0, 0.5, 0);
-  const ring = new THREE.RingGeometry(0.85, 1, 40);
-  ring.rotateX(-Math.PI / 2);
+  function groundRing(x, z, r, base, surfaceAt) {
+    const geo = new THREE.RingGeometry(0.85, 1, 128, 4);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const px = x + r * pos.getX(i),
+        pz = z + r * pos.getZ(i);
+      pos.setY(i, surfaceAt(px, pz) - base);
+    }
+    return geo;
+  }
   return {
     make(x, z, r, h, color = 0xf5b72e) {
       // v1.4.84 (Jonay, 2-dic, X −780, Y −272: «no se ve bien la zona roja, es raro todo»): a 6 m circle in a 4 m street was
@@ -45,35 +54,40 @@ const BEACON = (() => {
       m.material.color.set(color);
       m.scale.set(r, h, r);
       grp.add(m);
-      const rg = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, depthWrite: false }));
-      rg.scale.setScalar(r);
-      rg.position.y = 0.25;
+      const surfaceAt = markerFloorSampler(x, z, r),
+        ground = surfaceAt(x, z);
+      const rg = new THREE.Mesh(
+        groundRing(x, z, r, ground, surfaceAt),
+        new THREE.MeshBasicMaterial({
+          color,
+          transparent: true,
+          opacity: 0.8,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -6,
+          polygonOffsetUnits: -12
+        })
+      );
+      rg.scale.set(r, 1, r);
       grp.add(rg);
-      // v1.4.81 (Jonay, 2-dic: «el círculo de misión no se ve… el del Canarión sí se ve pero sale cortado»): on the drawn
-      // paving (paintedGround, 04_world.js), and at the highest ground under its edge (a tram platform or a kerb on one side
-      // hid half of it)
-      // (v1.4.94, Jonay: «tú habías elevado el círculo; le pedí a Codex que lo dejara como estaba inicialmente»: back on the
-      // terrain, as before the 1.4.81; what hid it was the terrain in a bundle, now solved by the pass of the marks)
-      const gy = heightAt(x, z);
-      grp.position.set(x, gy + 0.1, z);
-      marksScene.add(grp); // (v1.4.94: in the pass of the marks, 01_core.js)
+      grp.position.set(x, ground, z);
+      scene.add(grp);
       grp.userData.t = Math.random() * 6;
       return grp;
     },
     free(b) {
       if (!b) return;
       if (b.parent) b.parent.remove(b);
+      b.children[1].geometry.dispose();
       b.traverse((o) => {
         if (o.material) o.material.dispose();
       });
-    } /* shared geometry, own materials (audit P0.3) */,
+    },
     anim(b, dt) {
       if (!b) return;
       b.userData.t += dt;
       b.children[0].material.opacity = 0.25 + Math.sin(b.userData.t * 3) * 0.1;
-      b.rotation.y += dt;
-      // (v1.4.94: the ring over everything within 30 m, of the 1.4.91, is gone: it looked like floating; the terrain in a
-      // bundle was what hid it, 05w_optimiza.js)
+      b.children[0].rotation.y += dt;
     }
   };
 })();

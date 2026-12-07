@@ -19,8 +19,6 @@ const GUIDE = (() => {
       polygonOffset: true,
       polygonOffsetFactor: -4,
       polygonOffsetUnits: -4,
-      // (v1.4.94: tested against depth again —over everything it looked like floating, Jonay—; what cut it was the terrain
-      // drawn in a bundle after it, 05w_optimiza.js)
       depthTest: !onTop
     }));
   const rmats = {};
@@ -88,13 +86,13 @@ const GUIDE = (() => {
     );
     carArrow.renderOrder = 20;
     carArrow.visible = false;
-    marksScene.add(carArrow); // (v1.4.94: in the pass of the marks)
+    scene.add(carArrow);
     g = new THREE.Group();
     ring = new THREE.Mesh(rg, ringMat('#f5b72e'));
     ring.renderOrder = 2;
     g.add(ring);
     g.visible = false;
-    marksScene.add(g);
+    scene.add(g);
   }
   function tip(i) {
     while (tips.length <= i) {

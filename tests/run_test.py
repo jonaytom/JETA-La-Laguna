@@ -1,4 +1,4 @@
-import asyncio, sys, json
+import asyncio, sys, json, os
 from playwright.async_api import async_playwright
 MUDO = """(()=>{ window.__JETA_TEST = true; try { if (window.speechSynthesis) { window.speechSynthesis.speak = () => {}; } } catch (e) {}
   try { const P = window.BaseAudioContext && BaseAudioContext.prototype, d = P && Object.getOwnPropertyDescriptor(P, 'destination');
@@ -11,7 +11,7 @@ async def main():
         logs=[]
         pg.on('console', lambda m: logs.append(m.type+': '+m.text))
         pg.on('pageerror', lambda e: logs.append('PAGEERROR: '+str(e)))
-        await pg.goto('http://localhost:8765/test.html?q=baja')
+        await pg.goto(os.environ.get('JETA_TEST_URL', 'http://localhost:8765') + '/test.html?q=baja')
         try:
             await pg.wait_for_function('window.__GAME_READY', timeout=180000)
         except Exception as e:  # v0.69: the game didn't load: say why and stop (don't wait for the test's own time-outs)

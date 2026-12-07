@@ -30,6 +30,8 @@ AUTO = r"""() => {
     if (/fuente|recarga|llena/i.test(document.getElementById('objective').innerText) && d.RIFLE.water > d.RIFLE.max - 1) d.RIFLE.water = 20;
   }
   if (d.AGUA && d.AGUA.prompt) { const pr = d.AGUA.prompt(); if ((/juguetería/.test(pr) && !d.RIFLE.has) || /fuente/.test(pr)) { d.AGUA.use(); return 'shop'; } } // v0.77: toy shop (buy the rifle) / fountain (refill)
+  // The waypoint can be moved clear of obstacles. Walk to the actual fountain to use it.
+  if (m.title === 'El rifle de agua' && S.step === 5 && S.f) { put(S.f[0], S.f[1]); return 'fuente'; }
   const g = M.target(); if (g) { put(g[0], g[1]); return 'goto'; }
   return 'wait';
 }"""

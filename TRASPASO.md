@@ -28,8 +28,8 @@ Para el detalle de cada versión, mira `CHANGELOG.md`. Para los coches propios, 
     Fierilla (Ferrari), Piki (Kia), Seta (Seat), Pancho (Porsche), Ole (Opel), Damian (Dacia), Newton (Tesla),
     Raul (Renault).
   - Los emblemas son inventados.
-- **Versiones**: el número va en `VERSION`, y en pantalla sale «Alpha X.Y.Z». La Beta 1.0 y la Final 1.0 las
-  decide Jonay.
+- **Versiones**: el número va en `VERSION`, y en pantalla sale «BETA 0.0.01» desde el 5-dic-2026. Las versiones anteriores
+  conservan «Alpha» en el historial.
 - **Coordenadas**: siempre «X, Y» en pantalla, informes y PENDIENTES; la altura va aparte. La Y de Jonay es la `z`
   del código.
 
@@ -112,7 +112,7 @@ epo` directamente. Otros chats y Jonay pueden tocar los mismos
 1. **Preparar**:
    - edita `src/` y pasa Prettier;
    - sube `VERSION`;
-   - escribe la entrada de `CHANGELOG.md` (fecha, «Alpha X.Y.Z: título», qué y por qué, citando a Jonay);
+   - escribe la entrada de `CHANGELOG.md` (fecha, «BETA X.Y.Z: título», qué y por qué, citando a Jonay);
    - apunta en `PENDIENTES.md` lo hecho y lo nuevo.
 2. **Encargo** `cola\pubXXXX.orden` (ver sección 3), con una orden por línea:
    `build`, `pruebas` (o `pruebas <lista>`), `auditar`, `copiar_html`, `zip_testers`, `escritorio`, `publicar X.Y.Z`, `subir_git`.

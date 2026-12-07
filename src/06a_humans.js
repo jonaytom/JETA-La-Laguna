@@ -476,22 +476,6 @@ function makeHumanSkinnedPart3(o, bones, fem, body, B, mat, skeleton, geometry, 
   const bone = (n) => bones.find((x) => x.name === n);
   return { hairCol, bodyMesh, head, spine, hs, bone };
 }
-/** v1.4.95: the top of a person dressed at random: a T-shirt mostly; else a vest, and once in a while the bikini top or
- *  the gold chains */
-function randomTop(fem) {
-  const r = Math.random();
-  if (r < 0.64) return 'Camisa';
-  if (r < 0.96) return fem ? 'Tirantes' : 'Baloncesto';
-  return fem ? 'Bikini' : 'Cadenas';
-}
-/** v1.4.95: the bottom of a person dressed at random: jeans mostly; else a skirt, leggings or denim shorts for her, shorts,
- *  fisherman's trousers or (rarely) a kilt for him */
-function randomBottom(fem) {
-  const r = Math.random();
-  if (r < 0.62) return 'Vaqueros';
-  if (fem) return r < 0.76 ? 'Falda' : r < 0.88 ? 'Leggings' : 'MinipantalonVaquero';
-  return r < 0.82 ? 'Corto' : r < 0.97 ? 'PantalonPescador' : 'Kilt';
-}
 // v1.4.88: Codex's cap: one geometry per style (made once), three materials per colour
 const CODEX_CAP = { geo: {}, mats: {}, hair: {} };
 /** v1.4.89: the entry of DATA.GORRA2[kind] for this body: its size, else its sex's (normal first), else any */
@@ -560,14 +544,11 @@ function makeHumanSkinnedPart2(skinCol, o, B, fem) {
   const shirt = o.shirt ?? pick(HCOL.shirt),
     pants = o.pants ?? pick(HCOL.pants),
     shoes = o.shoes ?? pick(HCOL.shoes);
+  const top = o.variedClothes && o.sleeve === undefined ? randomCharGarment('top', fem) : null;
+  const bottom = o.variedClothes && o.longPants === undefined ? randomCharGarment('bottom', fem) : null;
   const outfit = {
-    // (v1.4.88: o.topName / o.bottomName: a garment by its name, the new ones of Codex too)
-    // (v1.4.95, Jonay: «se tienen que haber añadido a los NPC»: people chosen at random wear Codex's garments too, now and then)
-    top:
-      o.jacket !== undefined
-        ? null
-        : o.topName || (o.sleeve !== undefined ? (o.sleeve ? 'Camisa' : fem ? 'Tirantes' : 'Baloncesto') : randomTop(fem)),
-    bottom: o.bottomName || (o.longPants !== undefined ? (o.longPants ? 'Vaqueros' : fem ? 'Falda' : 'Corto') : randomBottom(fem)),
+    top: o.jacket !== undefined ? null : o.topName || top || ((o.sleeve ?? Math.random() < 0.64) ? 'Camisa' : fem ? 'Tirantes' : 'Baloncesto'),
+    bottom: o.bottomName || bottom || ((o.longPants ?? Math.random() < 0.72) ? 'Vaqueros' : fem ? 'Falda' : 'Corto'),
     footwear: o.shoeStyle ?? (Math.random() < 0.72 ? 'Running' : fem ? 'Tacón' : 'Diario')
   };
   const sleeve = outfit.top === 'Camisa' || o.jacket !== undefined;

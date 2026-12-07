@@ -729,6 +729,23 @@ function thawStep() {
 // Left out: the trees (their crowns change with the distance), what is transparent, the road marks (they need their
 // drawing order) and what moves. ?sinbundle=1 to measure
 // without them.
+// three.js r187 records the opaque bundles first but submits them in finishRender, after the transparent world.
+// They must write their depth before the transparent pass so things like the compass blend with the ground.
+if (USE_GPU && THREE.REVISION === '187') {
+  const renderBundles = renderer._renderBundles;
+  renderer._renderBundles = function (bundles, root, lights) {
+    renderBundles.call(this, bundles, root, lights);
+    const backend = this.backend,
+      context = this._currentRenderContext,
+      pass = backend.get(context);
+    // Array-camera depth targets use their own per-layer encoders.
+    if (!pass.renderBundles.length || backend._isRenderCameraDepthArray(context)) return;
+    pass.currentPass.executeBundles(pass.renderBundles);
+    pass.renderBundles.length = 0;
+    // executeBundles invalidates the pipeline, vertex buffers and bind groups cached for subsequent draws.
+    backend._resetRenderContextData(pass);
+  };
+}
 const BUNDLES = { list: [], F: new THREE.Frustum(), FS: new THREE.Frustum(), M: new THREE.Matrix4(), regrab: 0 };
 function buildBundles() {
   if (!USE_GPU || !THREE.GPU || !THREE.GPU.BundleGroup || /[?&]sinbundle=1/.test(location.search)) return {};
@@ -780,9 +797,7 @@ function buildBundles() {
 // the bundles are drawn after what does not write depth, so everything laid over the pavements, the paving and the paths
 // that writes no depth —the compass at the feet, the mission circles and their columns, the lamps' pools of light— was
 // drawn over by them (on the asphalt, not in a bundle, it showed). The ground stays out of the bundles (?suelobundle=1: in)
-// v1.4.94: back into the bundles (?sinsuelobundle=1 to compare): the marks over the ground now have a pass of their own
-// after the scene, so nothing in a bundle paints over them (marksScene, 01_core.js)
-const GROUND_BUNDLE = !/[?&]sinsuelobundle=1/.test(location.search);
+const GROUND_BUNDLE = /[?&]suelobundle=1/.test(location.search);
 // (only the pavements, paths, dirt, grass and paving: with the asphalt, its junction discs and its lines in a bundle too, the
 // road marks drawn over them —STOP, zebra crossings, arrows— vanished, as in v1.4.44: foto_webgpu.py --variante)
 const GROUND_KINDS = new Set(['chunk:sidewalk', 'chunk:footway', 'chunk:dirt', 'chunk:grass', 'chunk:paving', 'chunk:discPave']);

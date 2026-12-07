@@ -16,7 +16,7 @@ Los efectos se sintetizan con Web Audio. Las tres emisoras reproducen canciones 
 ## Motor del vehículo conducido (`10e_motor.js` y `10f_motor_sintesis.js`)
 
 - Los coches de combustión y las motos mezclan dos bucles generados con Web Audio según las revoluciones y la carga. Los osciladores de combustión sirven de respaldo mientras los bucles no estén disponibles. Los eléctricos usan tonos de inversor y ruido de rodadura.
-- En la 1.4.93 se recalibró la ganancia de los bucles de coche antes de su bus de salida. `prueba_motor_grabado.py` mide ese bus con un coche en marcha y verifica que se seleccionan las familias correctas en coches y motos.
+- En la 1.4.93 se recalibró la ganancia de los bucles de coche antes de su bus de salida. La BETA 0.0.01 añade 1,94 dB al motor de combustión del coche conducido. `prueba_motor_grabado.py` mide ese bus con un coche en marcha y verifica que se seleccionan las familias correctas en coches y motos.
 - Los coches cercanos controlados por el tráfico usan voces propias (`NEAR_ENGINES`).
 
 ## Pasos (`10c_steps.js`, objeto `STEPS` y función `footContacts`)

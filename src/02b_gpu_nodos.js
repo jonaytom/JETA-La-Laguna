@@ -349,6 +349,11 @@ function gpuGarment(m) {
         T.If(g.equal(i + 1), () => {
           c.assign(T.materialReference('jtG' + i, 'color'));
         });
+      if (m.userData.tartan) {
+        T.If(g.greaterThanEqual(7).and(g.lessThanEqual(8)), () => {
+          c.mulAssign(T.texture(tartanTexture, T.uv()).r);
+        });
+      }
       T.diffuseColor.rgb.assign(c);
     });
   });

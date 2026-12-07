@@ -52,11 +52,10 @@ function humanWardrobeData() {
           const b = humanWardrobe.bodies[sx] && humanWardrobe.bodies[sx][size];
           if (!b) continue;
           Object.assign(b.clothes, R2.bodies[sx][size]);
+          const exportedMasks = R2.masks?.[sx]?.[size];
+          if (exportedMasks) Object.assign((b.masks ||= {}), exportedMasks);
           // (the ones that hide nothing get an empty mask; the leggings' and the kilt's are made in humanAtlas)
           // (v1.4.89: a garment that replaces one of the wardrobe, the skirt refitted by Codex, keeps its mask)
-          // (v1.4.95: the masks that come made, Codex's minipantalón and pirate trousers)
-          const mk = R2.masks && R2.masks[sx] && R2.masks[sx][size];
-          if (mk) Object.assign((b.masks = b.masks || {}), mk);
           for (const nm in R2.bodies[sx][size]) if (!GARMENT_HIDE[nm] && !(b.masks && b.masks[nm])) (b.masks = b.masks || {})[nm] = '';
         }
     }
@@ -64,7 +63,7 @@ function humanWardrobeData() {
   return humanWardrobe;
 }
 const HUMAN_SHOES = ['Running', 'Diario', 'Tacón'];
-const HUMAN_BOTTOMS = ['Vaqueros', 'Corto', 'Falda', 'Leggings', 'Kilt', 'MinipantalonVaquero', 'PantalonPescador']; // (v1.4.88, v1.4.95: + Codex's)
+const HUMAN_BOTTOMS = ['Vaqueros', 'Corto', 'Falda', 'Leggings', 'Kilt', 'MinipantalonVaquero', 'PantalonPescador']; // (v1.4.88: + Codex's)
 // v1.4.88: what each new garment hides of the body (as the masks of the wardrobe's own: the body's triangles inside), in
 // the body's frame (y up, x across); the bikini and the chains hide nothing
 const GARMENT_HIDE = {
@@ -88,6 +87,7 @@ function garmentGeometry(part) {
         4
       )
     );
+    if (part.uv_f32) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(HUM.bin(part.uv_f32)), 2));
     geo.setIndex(new THREE.Uint16BufferAttribute(new Uint16Array(HUM.bin(part.i)), 1));
     for (const group of part.g) geo.addGroup(...group);
     geo.computeVertexNormals();
@@ -102,11 +102,10 @@ function garmentColors(part, name, color, sole) {
   return part.c.map((rgb, index) => {
     const c = new THREE.Color(...rgb);
     if (name === 'Cadenas') return c.getHex(); // (v1.4.88: the gold chains keep their gold)
-    // (v1.4.95, Codex: the denim of the minipantalón, pieces 0–1; the cloth, back, turn-up and its edge of the pirate trousers,
-    // 0, 1, 4 and 5; the seams and the rivets keep theirs)
+    if (name === 'CamisaMangaLarga' && index !== 0) return c.getHex();
     if (name === 'MinipantalonVaquero' || name === 'PantalonPescador') {
-      const k = [1, 0.78, -1, -1, 0.7, 0.6][index] ?? -1;
-      return k < 0 ? c.getHex() : c.copy(tint).multiplyScalar(k).getHex();
+      if (index === 0 || index === 1 || index >= 4) c.copy(tint).multiplyScalar([1, 0.72, 1, 1, 0.82, 0.67][index]);
+      return c.getHex();
     }
     if (shoe && index === 3 && sole !== undefined) c.set(sole);
     else if (index === 0) c.copy(tint);
@@ -284,8 +283,16 @@ function humanOutfit(asset, worn, drawn) {
   return result;
 }
 /** the person's palette on the body material: the colours of each worn garment (aGar picks them) */
-function garmentPalette(m) {
+let tartanTexture;
+function garmentPalette(m, hasKilt) {
   if (m.userData.gar) return m.userData.gar;
+  if (hasKilt && DATA.ROPA2?.tartan) {
+    if (!tartanTexture) {
+      tartanTexture = new THREE.TextureLoader().load('data:image/png;base64,' + DATA.ROPA2.tartan);
+      tartanTexture.wrapS = tartanTexture.wrapT = THREE.RepeatWrapping;
+    }
+    m.userData.tartan = true;
+  }
   const gar = (m.userData.gar = Array.from({ length: 18 }, () => new THREE.Color(1, 1, 1)));
   m.side = THREE.DoubleSide; // (the garments are open: sleeves, skirts, collars)
   const prev = m.onBeforeCompile;
@@ -299,8 +306,20 @@ function garmentPalette(m) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform vec3 uGar[18]; varying float vGar;')
       .replace('#include <color_fragment>', '#include <color_fragment>\nif (vGar > 0.5) diffuseColor.rgb = uGar[int(vGar + 0.5) - 1];');
+    if (m.userData.tartan) {
+      sh.uniforms.uTartan = { value: tartanTexture };
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vTartan;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTartan = uv;');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uTartan; varying vec2 vTartan;')
+        .replace(
+          '#include <alphamap_fragment>',
+          'if (vGar > 6.5 && vGar < 8.5) diffuseColor.rgb *= texture2D(uTartan, vTartan).r;\n#include <alphamap_fragment>'
+        );
+    }
   };
-  m.customProgramCacheKey = () => (skin ? 'jetaSkinGar' : 'jetaGar');
+  m.customProgramCacheKey = () => (skin ? 'jetaSkinGar' : 'jetaGar') + (m.userData.tartan ? 'Tartan' : '');
   if (USE_GPU) {
     gpuGarmentProps(m);
     gpuLazy(m, gpuGarment);
@@ -314,7 +333,7 @@ function humanClothing(female, size, outfit, colors, sole, mat) {
   const names = [outfit.top, outfit.bottom, outfit.footwear].map((name, i) =>
     !name ? null : asset.clothes[name] ? name : i === 2 ? 'Running' : null
   );
-  const gar = garmentPalette(mat);
+  const gar = garmentPalette(mat, names[1] === 'Kilt');
   const paint = (slot, name) => {
     const cols = garmentColors(W.parts[asset.clothes[name]], name, colors[slot], sole);
     for (let k = 0; k < 6; k++) gar[slot * 6 + k].set(cols[k] ?? 0xffffff);

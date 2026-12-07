@@ -347,7 +347,7 @@ const ENGINE = (() => {
         w = j === i ? 0 : Math.min(1, Math.max(0, (hz - set[i].hz) / (set[j].hz - set[i].hz)));
       // Buffers have 0.22 RMS and still pass through the common engine output.
       // Bring the loop path back to the level of the original oscillators.
-      const loopGain = k === 'moto' ? 2.5 * 0.55 : k === 'bigdiesel' ? 8 * 0.6 : 8 * 0.45;
+      const loopGain = k === 'moto' ? 2.5 * 0.55 : k === 'bigdiesel' ? 10 * 0.6 : 10 * 0.45;
       const lv = loopGain * (0.6 + 0.4 * L) * (S.shiftT > 0.12 ? 0.7 : 1);
       recVoice(ctx, N.rv[0], set, i, hz / set[i].hz, lv * (1 - w), t);
       recVoice(ctx, N.rv[1], set, j, hz / set[j].hz, lv * w, t);
